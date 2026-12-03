@@ -1,14 +1,13 @@
-"""Estimation de la tonalité (algorithme de Krumhansl–Schmuckler sur chromagramme CQT, profils de Sha'ath).
+"""Estimation de la tonalité (algorithme de Krumhansl–Schmuckler sur chromagramme CQT).
 
 Méthode :
 1. Profil de classes de hauteur du morceau : moyenne des trames du chromagramme normalisées
    (somme = 1), pondérée par la racine de leur énergie. Les trames silencieuses (< 1 % de l'énergie
    médiane non nulle) sont ignorées.
-2. Corrélation de Pearson avec 24 profils de tonalité, 12 majeurs et 12 mineurs, obtenus par rotation.
-   La tonalité retenue est la meilleure corrélation. Profils : Sha'ath (2011, logiciel KeyFinder), une
-   variante de Krumhansl–Kessler (1982) ajustée sur des enregistrements (tonique renforcée, 7ᵉ mineure
-   du mode mineur naturel plus probable). Moteur 1.1 : remplace KK, mesuré sur le corpus réel
-   (docs/MUSICAL_BENCHMARK.md) : score MIREX 0,50 → 0,67 sur le split d'ajustement, seuils inchangés.
+2. Corrélation de Pearson avec les 24 profils de Krumhansl–Kessler (1982), 12 majeurs et 12 mineurs,
+   obtenus par rotation. La tonalité retenue est la meilleure corrélation. Les profils de Sha'ath (2011)
+   ont été évalués sur le corpus réel (docs/MUSICAL_BENCHMARK.md) : meilleurs sur le split d'ajustement,
+   moins bons sur le split d'évaluation (3 extraits changés sur 24) ; non retenus faute de gain confirmé.
 3. Indéterminé si :
    - le profil est presque uniforme : entropie normalisée > `MAX_ENTROPY`, signe de bruit, de
      percussions ou de très peu de contenu harmonique ;
@@ -42,15 +41,15 @@ import numpy as np
 
 from .features import Features
 
-# Krumhansl & Kessler (1982), tonique en position 0 : profils du moteur 1.0, gardés pour comparaison.
+# Krumhansl & Kessler (1982), tonique en position 0.
 KK_MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
 KK_MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
-# Sha'ath (2011), « Estimation of key in digital music recordings », MSc, Birkbeck (valeurs de KeyFinder,
-# reprises par Essentia `Key(profileType="shaath")`). Profils du moteur 1.1.
+# Sha'ath (2011), « Estimation of key in digital music recordings », MSc, Birkbeck (valeurs de KeyFinder, reprises
+# par Essentia `Key(profileType="shaath")`). Évalués par le benchmark, non retenus (gain non confirmé hors ajustement).
 SHAATH_MAJOR = np.array([6.6, 2.0, 3.5, 2.3, 4.6, 4.0, 2.5, 5.2, 2.4, 3.7, 2.3, 3.4])
 SHAATH_MINOR = np.array([6.5, 2.7, 3.5, 5.4, 2.6, 3.5, 2.5, 5.2, 4.0, 2.7, 4.3, 3.2])
-PROFILE_NAME = "shaath-2011"
-PROFILES = {"major": SHAATH_MAJOR, "minor": SHAATH_MINOR}
+PROFILE_NAME = "krumhansl-kessler-1982"
+PROFILES = {"major": KK_MAJOR, "minor": KK_MINOR}
 SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 # Orthographe usuelle des tonalités (Fa majeur avec bémols, etc.).
 MAJOR_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
