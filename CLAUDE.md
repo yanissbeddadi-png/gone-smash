@@ -10,4 +10,4 @@
 - Le parent racine reste en `overflow-x-clip`.
 - Tests : `e2e.test.cjs` (35, Playwright, `npm run test:e2e` sur la preview). Lighthouse mobile : Perf ~98, A11y 100.
 
-- `sonar/` = projet SONAR (Next.js 15, analyse musicale, mode démo), indépendant de GONE SMASH. Doc : `sonar/README.md`, `sonar/docs/` (ARCHITECTURE, API_CONTRACTS, ROADMAP, PROGRESS). Vérifs : `cd sonar && npm run check && npm run test:e2e` (serveur lancé). Ne pas lancer `build` pendant `dev`.
+- `sonar/` = projet SONAR (Next.js 15 + backend FastAPI/Celery/PostgreSQL/Redis/MinIO dans `sonar/backend` et `sonar/infra`), indépendant de GONE SMASH. Mode démo conservé ; le backend ne fait que du traitement technique (aucune donnée musicale inventée). Doc : `sonar/README.md`, `sonar/docs/` (ARCHITECTURE, API_CONTRACTS, BACKEND, LOCAL_DEVELOPMENT, ROADMAP, PROGRESS). Vérifs : `cd sonar && npm run check && npm run test:e2e && npm run test:e2e:api` (serveurs lancés) ; `cd sonar/backend && pytest && ruff check . && mypy app`. Ne pas lancer `build` pendant `dev`. Jamais de secret commité (`infra/.env`, `backend/.env` ignorés).

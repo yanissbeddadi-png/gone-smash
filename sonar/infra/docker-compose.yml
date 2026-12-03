@@ -87,7 +87,7 @@ services:
     image: sonar-backend:dev
     environment: *backend-env
     tmpfs:
-      - /tmp/sonar
+      - /tmp/sonar:uid=10001,gid=10001,mode=0700  # utilisateur non root de l’image
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -109,7 +109,7 @@ services:
     command: ["celery", "-A", "app.worker", "worker", "-l", "info", "-c", "${WORKER_CONCURRENCY:-2}", "-Q", "sonar.processing"]
     environment: *backend-env
     tmpfs:
-      - /tmp/sonar
+      - /tmp/sonar:uid=10001,gid=10001,mode=0700  # utilisateur non root de l’image
     depends_on:
       migrate:
         condition: service_completed_successfully

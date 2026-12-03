@@ -1,8 +1,10 @@
 import type { AudioFormat } from '@/types';
 
 /**
- * Mode de données. Seul `demo` est implémenté dans ce lot : aucune requête réseau
- * n'est émise. `api` est réservé au futur backend FastAPI (voir docs/API_CONTRACTS.md).
+ * Mode d'import par défaut (modifiable à l'exécution dans Paramètres) :
+ * - `demo` : tout reste dans le navigateur (IndexedDB + simulateur de traitement), aucune requête réseau ;
+ * - `api`  : les fichiers importés sont envoyés au backend SONAR (FastAPI) et traités par le worker.
+ * Les projets de démonstration fournis restent disponibles dans les deux modes.
  */
 export type DataMode = 'demo' | 'api';
 
@@ -10,10 +12,10 @@ const rawMode = process.env.NEXT_PUBLIC_SONAR_DATA_MODE;
 
 export const appConfig = {
   name: 'SONAR',
-  version: '0.1.0',
+  version: '0.2.0',
   dataMode: (rawMode === 'api' ? 'api' : 'demo') as DataMode,
-  /** URL du futur backend — affichée en paramètres, jamais appelée en mode démo. */
-  apiUrl: process.env.NEXT_PUBLIC_SONAR_API_URL ?? 'http://localhost:8000/api/v1',
+  /** URL de base de l'API (préfixe /api/v1 inclus). Aucune clé ni secret côté client. */
+  apiUrl: (process.env.NEXT_PUBLIC_SONAR_API_URL ?? 'http://localhost:8000/api/v1').replace(/\/$/, ''),
   storageKey: 'sonar.v1',
 } as const;
 

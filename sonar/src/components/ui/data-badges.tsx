@@ -23,7 +23,13 @@ export function OriginBadge({ origin, className }: { origin: DataOrigin; classNa
         </Badge>
       </Tooltip>
     );
-  return <Badge tone="accent" className={className}>Backend</Badge>;
+  return (
+    <Tooltip content="Valeur réellement mesurée par le backend SONAR (ffmpeg / ffprobe) sur votre fichier.">
+      <Badge tone="local" className={className}>
+        <Gauge size={11} /> Mesuré (serveur)
+      </Badge>
+    </Tooltip>
+  );
 }
 
 export function ProvenanceBadge({ provenance, className }: { provenance: Provenance; className?: string }) {

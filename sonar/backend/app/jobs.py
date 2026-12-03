@@ -109,27 +109,37 @@ def job_out(job: ProcessingJob, last_seq: int | None = None) -> JobOut:
 
 
 def _enqueue(session: Session, job: ProcessingJob) -> None:
-    """Passe le job en file. En cas d'échec du broker, le job est marqué en échec (récupérable)."""
+    """Passe le job en file puis publie la tâche.
+
+    Le statut `queued` est validé AVANT la publication : un worker rapide peut recevoir la tâche
+    immédiatement et ne réclame que des jobs `queued` (sinon il l'ignorerait et le job resterait bloqué).
+    En cas d'échec du broker, le job est marqué en échec (récupérable via /retry).
+    """
+    job.status = JobStatus.queued.value
+    record_event(session, job.id, "job_queued", {"at": iso_now()}, "Job placé en file d'attente.")
+    session.commit()
     try:
         task_id = dispatch(str(job.id), 0.0)
     except Exception as e:
         log.warning("enqueue_failed", extra={"job_id": str(job.id), "error": str(e)})
-        job.status = JobStatus.failed.value
-        job.error_code = "QUEUE_UNAVAILABLE"
-        job.error_message = "La file de traitement (Redis/Celery) est indisponible. Réessayez plus tard."
-        job.error_recoverable = True
-        job.completed_at = datetime.now(UTC)
-        error = {"stageId": None, "code": job.error_code, "message": job.error_message, "recoverable": True}
-        record_event(session, job.id, "job_failed", {"at": iso_now(), "error": error}, job.error_message)
+        message = "La file de traitement (Redis/Celery) est indisponible. Réessayez plus tard."
+        res = session.execute(
+            update(ProcessingJob)
+            .where(ProcessingJob.id == job.id, ProcessingJob.status == JobStatus.queued.value)
+            .values(
+                status=JobStatus.failed.value,
+                error_code="QUEUE_UNAVAILABLE",
+                error_message=message,
+                error_recoverable=True,
+                completed_at=datetime.now(UTC),
+            )
+        )
+        if res.rowcount:  # type: ignore[attr-defined]
+            error = {"stageId": None, "code": "QUEUE_UNAVAILABLE", "message": message, "recoverable": True}
+            record_event(session, job.id, "job_failed", {"at": iso_now(), "error": error}, message)
         session.commit()
-        raise ApiError(503, "QUEUE_UNAVAILABLE", job.error_message, {"jobId": str(job.id)}) from e
-    # Le worker a pu réclamer le job avant ce commit : on ne rétrograde jamais un job déjà pris.
-    session.execute(
-        update(ProcessingJob)
-        .where(ProcessingJob.id == job.id, ProcessingJob.status == JobStatus.pending.value)
-        .values(status=JobStatus.queued.value, celery_task_id=task_id)
-    )
-    record_event(session, job.id, "job_queued", {"at": iso_now()}, "Job placé en file d'attente.")
+        raise ApiError(503, "QUEUE_UNAVAILABLE", message, {"jobId": str(job.id)}) from e
+    session.execute(update(ProcessingJob).where(ProcessingJob.id == job.id).values(celery_task_id=task_id))
     session.commit()
     session.refresh(job)
 

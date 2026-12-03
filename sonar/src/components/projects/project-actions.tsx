@@ -7,6 +7,7 @@ import { Button, LinkButton } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
+import { describeError } from '@/services/api/client';
 import { deleteProject, renameProject, toggleFavorite } from '@/services/projects/project-service';
 import { toast } from '@/store/toast-store';
 import type { Project } from '@/types';
@@ -92,6 +93,7 @@ export function ProjectActions({ project }: { project: Project }) {
           <>
             « {project.name} » et son analyse seront supprimés de ce navigateur.
             {project.track.source.kind === 'upload' && ' Le fichier audio stocké localement sera aussi effacé.'}
+            {project.backend && ' Le projet, le fichier audio et les traitements seront aussi supprimés du backend SONAR.'}
             {project.isDemoSeed && ' Les projets de démonstration peuvent être restaurés depuis les paramètres.'}
           </>
         }
@@ -102,8 +104,14 @@ export function ProjectActions({ project }: { project: Project }) {
               variant="danger"
               onClick={async () => {
                 setDeleting(false);
+                try {
+                  await deleteProject(project.id);
+                } catch (e) {
+                  // Backend injoignable : rien n'est supprimé, l'utilisateur est prévenu.
+                  toast({ tone: 'error', title: 'Suppression impossible', description: describeError(e) });
+                  return;
+                }
                 router.push('/projects');
-                await deleteProject(project.id);
                 toast({ tone: 'info', title: 'Projet supprimé', description: project.name });
               }}
             >

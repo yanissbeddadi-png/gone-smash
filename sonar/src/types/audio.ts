@@ -25,15 +25,15 @@ export interface AudioMetadata {
  * Provenance du fichier audio d'un morceau.
  * - upload : fichier importé, conservé dans IndexedDB sous `storageKey`.
  * - demo-synth : audio de démonstration synthétisé dans le navigateur.
- * - remote : (futur) fichier servi par le stockage S3 via une URL signée.
+ * - remote : fichier stocké par le backend SONAR, lu via `GET /audio/{id}/stream` (`url`).
  */
 export type AudioSourceKind = 'upload' | 'demo-synth' | 'remote';
 
 export interface AudioSource {
   kind: AudioSourceKind;
-  /** Clé IndexedDB (upload) ou identifiant de profil de synthèse (demo-synth). */
+  /** Clé IndexedDB (upload), identifiant de profil (demo-synth) ou identifiant audio backend (remote). */
   storageKey: string;
-  /** URL distante (remote uniquement, futur). */
+  /** URL de lecture (remote uniquement). */
   url?: string;
 }
 
@@ -63,9 +63,12 @@ export interface AudioStem {
   peaks: number[];
 }
 
-/** Mesures objectives calculées dans le navigateur sur le vrai signal. */
+/**
+ * Mesures objectives calculées sur le vrai signal : dans le navigateur (`local`)
+ * ou par le worker du backend (`backend`, même définition — voir backend/app/audio.py).
+ */
 export interface LocalAudioMeasurements {
-  origin: 'local';
+  origin: 'local' | 'backend';
   decodedSampleRate: number;
   channels: number;
   duration: Seconds;
@@ -81,4 +84,8 @@ export interface LocalAudioMeasurements {
   peaks: number[];
   /** RMS court terme en dBFS, échantillonné régulièrement. */
   energyCurve: { t: Seconds; db: number }[];
+  /** Loudness EBU R128 (backend uniquement). */
+  integratedLufs?: number | null;
+  loudnessRangeLu?: number | null;
+  truePeakDbtp?: number | null;
 }

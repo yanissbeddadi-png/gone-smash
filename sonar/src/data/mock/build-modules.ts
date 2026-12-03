@@ -293,11 +293,11 @@ function buildMix(p: DemoProfile, st: MusicalStructure, local?: LocalAudioMeasur
   const stereoWidth = bands.map((band, i) => ({ band, width: Math.round(Math.min(1, i < 2 ? 0.1 : p.mix.width * (0.6 + i * 0.1)) * 100) / 100 }));
   const localMeasures: Measure[] = local
     ? [
-        { id: nid('m'), label: 'Crête mesurée', value: formatDb(local.peakDbfs).replace(' dB', ''), unit: 'dBFS', provenance: 'measurement', origin: 'local' },
-        { id: nid('m'), label: 'RMS mesuré', value: formatDb(local.rmsDbfs).replace(' dB', ''), unit: 'dBFS', provenance: 'measurement', origin: 'local' },
-        { id: nid('m'), label: 'Facteur de crête', value: local.crestDb, unit: 'dB', provenance: 'measurement', origin: 'local' },
+        { id: nid('m'), label: 'Crête mesurée', value: formatDb(local.peakDbfs).replace(' dB', ''), unit: 'dBFS', provenance: 'measurement', origin: local.origin },
+        { id: nid('m'), label: 'RMS mesuré', value: formatDb(local.rmsDbfs).replace(' dB', ''), unit: 'dBFS', provenance: 'measurement', origin: local.origin },
+        { id: nid('m'), label: 'Facteur de crête', value: local.crestDb, unit: 'dB', provenance: 'measurement', origin: local.origin },
         ...(local.stereoCorrelation !== null
-          ? [{ id: nid('m'), label: 'Corrélation stéréo', value: local.stereoCorrelation, provenance: 'measurement' as const, origin: 'local' as const }]
+          ? [{ id: nid('m'), label: 'Corrélation stéréo', value: local.stereoCorrelation, provenance: 'measurement' as const, origin: local.origin }]
           : []),
       ]
     : [];
@@ -365,9 +365,9 @@ function buildAcoustics(p: DemoProfile, st: MusicalStructure, local?: LocalAudio
   }));
   const localMeasures: Measure[] = local
     ? [
-        { id: nid('m'), label: 'Dispersion dynamique', value: local.dynamicSpreadDb, unit: 'dB', provenance: 'measurement', origin: 'local', hint: 'Écart P95–P10 du RMS court terme.' },
-        { id: nid('m'), label: 'Écrêtage', value: Math.round(local.clippedRatio * 100000) / 1000, unit: '%', provenance: 'measurement', origin: 'local' },
-        { id: nid('m'), label: 'Fréquence décodée', value: local.decodedSampleRate, unit: 'Hz', provenance: 'measurement', origin: 'local' },
+        { id: nid('m'), label: 'Dispersion dynamique', value: local.dynamicSpreadDb, unit: 'dB', provenance: 'measurement', origin: local.origin, hint: 'Écart P95–P10 du RMS court terme.' },
+        { id: nid('m'), label: 'Écrêtage', value: Math.round(local.clippedRatio * 100000) / 1000, unit: '%', provenance: 'measurement', origin: local.origin },
+        { id: nid('m'), label: 'Fréquence décodée', value: local.decodedSampleRate, unit: 'Hz', provenance: 'measurement', origin: local.origin },
       ]
     : [];
   return {

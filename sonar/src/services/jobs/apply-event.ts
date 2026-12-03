@@ -4,8 +4,11 @@
  */
 import type { AnalysisJob, JobEvent, JobStage } from '@/types';
 
+/** Poids des étapes dans la progression globale (identiques à backend/app/pipeline/steps.py pour les étapes serveur). */
+const WEIGHTS: Partial<Record<JobStage['id'], number>> = { separation: 2, measure: 2, loudness: 1.5, probe: 0.5 };
+
 function weight(stage: JobStage): number {
-  return stage.id === 'separation' ? 2 : 1;
+  return WEIGHTS[stage.id] ?? 1;
 }
 
 export function computeProgress(stages: JobStage[]): number {
@@ -45,6 +48,21 @@ export function applyJobEvent(job: AnalysisJob, event: JobEvent): AnalysisJob {
       return { ...job, status: 'completed', progress: 1, finishedAt: event.at };
     case 'job_failed':
       return { ...job, status: 'failed', finishedAt: event.at, errors: job.errors.some((e) => e.code === event.error.code && e.stageId === event.error.stageId) ? job.errors : [...job.errors, event.error] };
+    // --- Événements du backend ---
+    case 'job_snapshot':
+      // État complet renvoyé par l'API (source de vérité) : remplace l'état local, garde les insights reçus.
+      return { ...job, ...event.job };
+    case 'job_queued':
+      return job.status === 'running' ? job : { ...job, status: 'queued' };
+    case 'job_requeued':
+      return { ...job, status: 'queued', stages: job.stages.map((s) => ({ ...s, status: 'pending' as const, progress: 0, message: undefined })), progress: 0 };
+    case 'job_cancelled':
+      return {
+        ...job,
+        status: 'cancelled',
+        finishedAt: event.at,
+        stages: job.stages.map((s) => (s.status === 'running' ? { ...s, status: 'pending' as const, progress: 0 } : s)),
+      };
   }
 }
 

@@ -200,6 +200,27 @@ def test_cors_allows_frontend_origin_only(client: TestClient) -> None:
     assert "access-control-allow-origin" not in bad.headers
 
 
+def test_internal_error_is_json_with_cors_headers(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Une erreur inattendue doit rester lisible par le navigateur (en-têtes CORS) et au format de l'API."""
+    from app.api import projects as projects_api
+
+    def boom(*_: object, **__: object) -> None:
+        raise PermissionError("disque en lecture seule")
+
+    monkeypatch.setattr(projects_api, "import_audio", boom)
+    p = make_project(client)
+    r = client.post(
+        f"/api/v1/projects/{p['id']}/audio",
+        files={"file": ("a.wav", b"RIFF0000WAVE", "audio/wav")},
+        headers={"Origin": "http://localhost:3000"},
+    )
+    assert r.status_code == 500
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    body = r.json()["error"]
+    assert body["code"] == "INTERNAL" and "disque" not in body["message"]  # pas de fuite de détail interne
+    assert body["requestId"]
+
+
 def test_rate_limit(settings, dispatched) -> None:  # type: ignore[no-untyped-def]
     from app.main import create_app
 

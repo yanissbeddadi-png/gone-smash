@@ -227,7 +227,7 @@ export function buildDemoAnswer(req: AssistantRequest): AssistantBlock[] {
     ];
   }
   const blocks = answer(intent, req.analysis, req.project).filter((b) => b.type !== 'timestamps' || b.refs.length > 0);
-  if (req.project.track.source.kind === 'upload') {
+  if (req.project.track.source.kind === 'upload' || req.project.track.source.kind === 'remote') {
     blocks.push({ type: 'note', text: 'Ce projet est un fichier importé : seules les mesures « mesurées » proviennent de votre fichier, le reste est un exemple.' });
   }
   blocks.push({ type: 'note', text: DEMO_NOTE });

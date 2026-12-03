@@ -1,8 +1,14 @@
-# SONAR — analyse musicale (frontend, mode démo)
+# SONAR — analyse musicale (frontend + backend local)
 
 SONAR est un SaaS d’analyse musicale : on importe un morceau, on lance une analyse, puis on explore un rapport, un studio multipiste, huit rubriques d’analyse détaillée et un assistant conversationnel.
 
-> **Ce lot est un frontend autonome en mode démonstration.** Aucun backend, aucun moteur d’analyse et aucun modèle de langage ne sont connectés. Tout ce qui relève de l’analyse musicale (genre, BPM, tonalité, structure, stems, interprétations, réponses de l’assistant) provient de **données de démonstration** centralisées, et l’interface l’indique partout (badges « Démo », bandeaux). Seules les mesures de signal faites dans le navigateur sur un fichier importé sont réelles : décodage, crête, RMS, dynamique, corrélation stéréo, écrêtage et forme d’onde.
+> **Deux modes d’import.**
+> - **Démonstration** (par défaut) : tout reste dans le navigateur.
+> - **Backend SONAR** (mission 02) : le fichier est envoyé à un backend FastAPI. Il y est stocké (MinIO) et traité de façon asynchrone par un worker Celery, avec une progression en direct (SSE).
+>
+> Le backend ne fait que du **traitement technique réel** : vérification, ffprobe, mesures du signal, loudness EBU R128 et préparation pour de futurs moteurs.
+>
+> **Aucun moteur d’analyse musicale ni modèle de langage n’est connecté.** Genre, BPM, tonalité, structure, stems, interprétations et réponses de l’assistant sont des **données de démonstration**, signalées partout dans l’interface. Pour un fichier traité par le backend, ces valeurs sont affichées « Non disponible ».
 
 ## Démarrer
 
@@ -21,8 +27,11 @@ npm run dev          # http://localhost:3000 (redirige vers /dashboard)
 | `npm run typecheck` | `tsc --noEmit` (TypeScript strict) |
 | `npm run lint` | ESLint (`next/core-web-vitals` + `next/typescript`), zéro avertissement toléré |
 | `npm test` | tests unitaires (runner natif `node --test`) |
-| `npm run test:e2e` | 12 scénarios Playwright sur un serveur lancé (`SONAR_URL=http://localhost:3001 npm run test:e2e` pour une autre URL) |
-| `npm run check` | typecheck + lint + tests unitaires |
+| `npm run test:e2e` | 12 scénarios Playwright en mode démo, sur un serveur lancé (`SONAR_URL=http://localhost:3001 npm run test:e2e` pour une autre URL) |
+| `npm run test:e2e:api` | 9 scénarios Playwright contre le backend réel (à démarrer d’abord) |
+| `npm run check` | typecheck + lint + tests unitaires + build |
+
+Backend (FastAPI, Celery, PostgreSQL, Redis, MinIO, ffmpeg) : `cd infra && cp .env.example .env && docker compose up -d --build`, puis choisir « Backend SONAR » dans **Paramètres**. Détails : [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md).
 
 `npm run dev` et `npm run build` écrivent tous deux dans `.next/` : ne les lancez pas en même temps.
 
@@ -30,13 +39,13 @@ npm run dev          # http://localhost:3000 (redirige vers /dashboard)
 
 1. **/dashboard** : statistiques, analyses en cours et récentes, projets. Quatre projets de démo sont fournis ; l’un est « en file » et son traitement démarre au chargement.
 2. **/analyze/new** : glisser-déposer ou sélecteur (MP3, WAV, FLAC, 200 Mo max, 5 s à 20 min). Le fichier est validé (extension, signature binaire), ses métadonnées sont extraites (en-têtes WAV/FLAC/MP3 et ID3), et il est lu par un vrai lecteur HTML5 avec forme d’onde.
-3. **/analyze/configure** : type de morceau, genre, profondeur et options avancées. Le lancement crée un projet local.
-4. **/projects/[id]/processing** : les étapes, la progression, les modules, les erreurs (échec simulable, avec relance) et les premiers résultats. Les étapes « Réception » et « Décodage & mesures » s’exécutent réellement ; les autres sont simulées.
+3. **/analyze/configure** : type de morceau, genre, profondeur et options avancées. Le lancement crée un projet local (mode démo) ou envoie le fichier au backend avec une progression d’envoi (mode backend) ; en cas d’échec, l’erreur est affichée et rien n’est simulé.
+4. **/projects/[id]/processing** : les étapes, la progression, les modules, les erreurs (échec simulable, avec relance) et les premiers résultats. En mode démo, les étapes « Réception » et « Décodage & mesures » s’exécutent réellement et les autres sont simulées. En mode backend, les 5 étapes sont exécutées par le serveur (badge « Serveur »).
 5. **/projects/[id]/report** : fiche du morceau, synthèses, structure, événements cliquables (saut au timestamp), graphiques.
 6. **/projects/[id]/studio** : forme d’onde multipiste (Original, Voix, Batterie, Basse, Autres), transport, zoom, sélection de zone, boucle, mute/solo, panneau contextuel.
 7. **/projects/[id]/analysis** : les 8 rubriques d’analyse, chacune avec synthèse, explication accessible, interprétation avancée, mesures, observations horodatées et confiance.
 8. **/assistant** : conversations par projet, suggestions, réponses structurées avec références temporelles et extraits écoutables.
-9. **/settings** : préférences, stockage local, restauration des démos.
+9. **/settings** : mode d’import (démo ou backend), URL de l’API et test de connexion, stockage local, restauration des démos.
 
 Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 
@@ -48,7 +57,9 @@ Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 | Métadonnées (durée, fréquence, canaux, bitrate, tags) | **réel** (lecture des en-têtes et décodage) |
 | Crête, RMS, facteur de crête, dynamique, corrélation stéréo, écrêtage, courbe d’énergie | **réel** (badge « Local ») |
 | Audio des projets de démo et leurs 4 stems | synthétisés dans le navigateur à partir des profils de démo, donc structure et stems correspondent à ce qu’on entend |
-| Stems d’un fichier importé | **indisponibles** (pas de séparation de sources sans backend) |
+| Envoi, stockage, métadonnées ffprobe, mesures du signal et loudness LUFS/true peak d’un fichier (mode backend) | **réel** (serveur, badge « Mesuré (serveur) ») |
+| Progression du traitement (mode backend) | **réelle** (événements du worker, SSE, reprise après coupure) |
+| Stems d’un fichier importé | **indisponibles** (aucun moteur de séparation, y compris côté backend) |
 | Genre, BPM, tonalité, sections, accords, voix, paroles, interprétations | **démo** |
 | Réponses de l’assistant | **démo** (aucun LLM connecté) |
 | Persistance | `localStorage` pour les projets et les conversations, IndexedDB pour les fichiers audio |
@@ -56,6 +67,10 @@ Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 ## Documentation
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) : organisation du code, flux de données, points d’extension.
-- [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) : contrats du futur backend (proposition, non implémentée).
+- [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) : contrats de l’API implémentée (routes, erreurs, événements SSE).
+- [`docs/BACKEND.md`](docs/BACKEND.md) : architecture du backend, garanties du pipeline, variables, **limites de sécurité**.
+- [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md) : lancer backend et frontend, tests, dépannage.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) : lots suivants et priorités.
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) : état d’avancement, vérifications, problèmes connus, comment reprendre.
+
+> **Sécurité** : le backend local n’a pas d’authentification. Il n’est **pas prêt pour une exposition publique** (voir `docs/BACKEND.md`).

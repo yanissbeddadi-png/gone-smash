@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-reporter=spec \"tests/**/*.test.ts\"",
     "test:e2e": "node e2e/run.cjs",
+    "test:e2e:api": "node e2e/api.cjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {

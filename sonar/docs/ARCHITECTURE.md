@@ -1,4 +1,4 @@
-# Architecture du frontend SONAR
+# Architecture SONAR (frontend et liaison au backend)
 
 Ce document explique **comment le code est organisé et pourquoi**. Les contrats serveur sont dans `API_CONTRACTS.md`, l’état d’avancement dans `PROGRESS.md`.
 
@@ -89,21 +89,54 @@ L’audio des projets de démo est **synthétisé** (`demo-synth.ts`, OfflineAud
 | --- | --- |
 | `localStorage` `sonar.v1.projects` | projets et jobs (Zustand persist, `skipHydration` et réhydratation manuelle dans `AppProviders`) |
 | `localStorage` `sonar.v1.assistant` | conversations |
+| `localStorage` `sonar.v1.connection` | mode d’import et URL de l’API |
 | `sessionStorage` `sonar.v1.draft` | brouillon d’import (métadonnées seulement) |
 | IndexedDB `sonar-audio/files` | fichiers audio importés (`AudioBlobStore`) |
 
 L’audio synthétisé des démos n’est pas persisté ; il est régénéré à la demande et mis en cache en mémoire.
 
-## Points d’extension (où brancher le backend)
+## Liaison au backend (mission 02)
+
+```
+navigateur (Next.js)                       backend (infra/docker-compose.yml)
+───────────────────                        ─────────────────────────────────
+configure-view ──createBackendProjectFromDraft──► POST /projects ─► PostgreSQL
+                 (XHR, progression d’envoi)      POST /projects/{id}/audio ─► contrôles + ffprobe ─► MinIO
+                                                 POST /projects/{id}/jobs ─► Redis ─► worker Celery
+job-controller ─► api-job-runner (EventSource) ◄─ GET /jobs/{id}/stream (SSE : snapshot + événements)
+                                                  ▲ le worker écrit job + ProcessingEvent en base
+report / studio ─► <audio src=streamUrl> ◄────── GET /audio/{id}/stream (Range)
+```
+
+| Élément | Fichier | Rôle |
+| --- | --- | --- |
+| Préférences de connexion | `store/connection-store.ts` | mode d’import (`demo` ou `api`) et URL de l’API (Paramètres), persistés dans `sonar.v1.connection` |
+| Client HTTP | `services/api/client.ts` | délais, `ApiError` (code, détails, `requestId`, `unreachable`), envoi multipart avec progression |
+| Endpoints typés | `services/api/sonar-api.ts`, `types/api.ts` | miroir de `backend/app/schemas.py` |
+| Conversion | `services/api/mappers.ts` | fonctions pures (testées) : statuts, étapes `executedBy: 'server'`, mesures `origin: 'backend'`, événements SSE → `JobEvent` |
+| Création | `services/projects/project-service.ts` | `createBackendProjectFromDraft` : projet → envoi → job. Si l’envoi échoue, le projet distant est supprimé. `deleteProject` supprime aussi côté serveur, `syncBackendProjects` synchronise le miroir local |
+| Suivi | `services/jobs/api-job-runner.ts` | `JobRunner` « backend » : SSE, reprise `Last-Event-ID`, relecture `GET /jobs/{id}` après erreur HTTP, état de connexion affiché |
+| Orchestration | `services/jobs/job-controller.ts` | choisit le runner selon `job.runner` ; relance et annulation passent par l’API pour les jobs backend |
+
+Le store local reste la source d’affichage. Pour un projet backend, c’est un **miroir** (`project.backend` : `apiUrl`, `projectId`, `audioId`, `jobId`, `lastEventSeq`, `technical`) ; l’API reste la source de vérité. L’audio d’un tel projet a une source `remote` (`url = streamUrl`).
+
+**Transition démo → backend** : les données de démonstration (`data/mock/`) ne sont pas supprimées. Elles alimentent les projets de démo et le mode démo, et servent de gabarit au rapport. Pour un projet backend :
+
+- les KPI musicaux et l’en-tête affichent « Non disponible » au lieu de valeurs d’exemple ;
+- les mesures réelles portent `origin: 'backend'` (badge « Mesuré (serveur) ») ;
+- la carte « Données techniques (serveur) » expose ffprobe, la loudness et le dérivé préparé.
+
+À chaque nouveau moteur backend, on remplace le module de démo correspondant par sa valeur `backend`.
+
+## Points d’extension restants
 
 | Interface | Fichier | Remplacement prévu |
 | --- | --- | --- |
-| `JobRunner` | `services/jobs/job-runner.ts` | `ApiJobRunner` : SSE `GET /jobs/{id}/events` |
-| `AnalysisProvider` | `services/analysis/analysis-service.ts` | `GET /projects/{id}/analysis` (devient asynchrone) |
-| `AssistantProvider` | `services/assistant/assistant-service.ts` | `POST /assistant/messages` en streaming |
-| `AudioBlobStore` | `services/audio/audio-storage.ts` | upload via URL signée et lecture via URL signée |
-| `createProjectFromDraft` | `services/projects/project-service.ts` | `POST /projects` puis upload |
-| `appConfig.dataMode` | `config/app.ts` | `NEXT_PUBLIC_SONAR_DATA_MODE=api` pour choisir les implémentations |
+| `JobRunner` | `services/jobs/job-runner.ts` | ✅ `api-job-runner.ts` (SSE `GET /jobs/{id}/stream`) |
+| `createProjectFromDraft` | `services/projects/project-service.ts` | ✅ `createBackendProjectFromDraft` (mode `api`) |
+| Lecture audio d’un import | `services/audio/audio-source.ts` | ✅ source `remote` (`GET /audio/{id}/stream`) |
+| `AnalysisProvider` | `services/analysis/analysis-service.ts` | `GET /projects/{id}/analysis` quand des moteurs musicaux existeront (devient asynchrone) |
+| `AssistantProvider` | `services/assistant/assistant-service.ts` | `POST /assistant/messages` en streaming (LLM côté serveur) |
 
 ## Choix notables
 

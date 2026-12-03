@@ -207,7 +207,7 @@ function StudioContent({ a }: { a: ProjectAnalysis }) {
             onChange={(v) => void engine?.setSource(v)}
             options={[
               { value: 'original', label: 'Original' },
-              { value: 'stems', label: stemsStatus === 'loading' ? 'Stems…' : 'Stems', disabled: !stemsAvailable, title: stemsAvailable ? 'Mixer les stems séparés' : 'Stems indisponibles sans backend' },
+              { value: 'stems', label: stemsStatus === 'loading' ? 'Stems…' : 'Stems', disabled: !stemsAvailable, title: stemsAvailable ? 'Mixer les stems séparés' : 'Stems indisponibles : aucun moteur de séparation' },
             ]}
           />
           <div className="mx-1 h-5 w-px bg-line" />
@@ -249,7 +249,7 @@ function StudioContent({ a }: { a: ProjectAnalysis }) {
         {!stemsAvailable && (
           <div className="flex items-center gap-2 border-b border-line-soft bg-warning/[0.04] px-4 py-2 text-2xs text-fg-muted sm:px-6">
             <Info size={12} className="shrink-0 text-warning" />
-            Fichier importé : seule la piste originale est réelle. Les stems affichés sont simulés en attendant le moteur de séparation du backend.
+            Fichier importé : seule la piste originale est réelle. Aucun stem n’a été séparé (moteur de séparation prévu dans une prochaine version) ; les pistes affichées sont des silhouettes simulées.
           </div>
         )}
 

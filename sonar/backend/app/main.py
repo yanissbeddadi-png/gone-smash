@@ -16,7 +16,7 @@ from .api import audio, health, jobs, projects
 from .config import get_settings
 from .errors import install_error_handlers
 from .log_config import configure_logging
-from .middleware import BodySizeLimitMiddleware, RateLimitMiddleware, RequestContextMiddleware
+from .middleware import BodySizeLimitMiddleware, InternalErrorMiddleware, RateLimitMiddleware, RequestContextMiddleware
 from .storage import StorageError, get_storage
 
 log = logging.getLogger("sonar.api")
@@ -50,6 +50,7 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
     # Ordre : le dernier ajouté est le plus externe.
+    app.add_middleware(InternalErrorMiddleware)
     app.add_middleware(
         BodySizeLimitMiddleware, max_bytes=settings.max_upload_bytes + 1024 * 1024, path_pattern=r"/audio$"
     )

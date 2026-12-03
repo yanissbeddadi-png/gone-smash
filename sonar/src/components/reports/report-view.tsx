@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Brain, Gauge, ListMusic, Sparkles, Wrench, Zap } from 'lucide-react';
+import { ArrowUpRight, Brain, Gauge, ListMusic, Server, Sparkles, Wrench, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { DemoNotice } from '@/components/analysis/demo-notice';
@@ -15,8 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { ConfidenceMeter, OriginBadge, ProvenanceBadge } from '@/components/ui/data-badges';
 import { moduleMeta, moduleOrder } from '@/config/modules';
-import { formatDb, formatTime } from '@/lib/format';
-import type { ConfidenceScore, DataOrigin, ProjectAnalysis } from '@/types';
+import { formatBytes, formatDb, formatTime } from '@/lib/format';
+import type { BackendTechnicalInfo, ConfidenceScore, DataOrigin, ProjectAnalysis } from '@/types';
 import { usePlayerHotkeys } from '@/components/audio/player-bar';
 
 function Kpi({ label, value, sub, confidence, origin }: { label: string; value: string; sub?: string; confidence?: ConfidenceScore; origin: DataOrigin }) {
@@ -43,17 +43,32 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
   usePlayerHotkeys(a.structure.sections);
   const { overview, structure, modules } = a;
   const local = a.local;
-  const durationOrigin: DataOrigin = local ? 'local' : project.track.source.kind === 'upload' ? 'local' : 'demo';
+  const remote = project.track.source.kind === 'remote';
+  const measuredOrigin: DataOrigin = local?.origin ?? 'local';
+  const durationOrigin: DataOrigin = local ? measuredOrigin : project.track.source.kind === 'upload' ? 'local' : remote ? 'backend' : 'demo';
+  // Fichier traité par le backend : aucun moteur musical n'existe, on n'affiche pas de valeur d'exemple dans les KPI.
+  const na = 'Non disponible';
 
   return (
     <div className="space-y-6">
       <DemoNotice project={project} />
 
       <section aria-label="Informations du morceau" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi label="Genre" value={overview.genre.primary} sub={overview.genre.subgenres.join(' · ')} confidence={overview.genre.confidence} origin="demo" />
-        <Kpi label="Tempo" value={`${overview.bpm.value} BPM`} sub="Détection du tempo" confidence={overview.bpm.confidence} origin="demo" />
-        <Kpi label="Tonalité" value={overview.key.value} sub="Analyse harmonique" confidence={overview.key.confidence} origin="demo" />
-        <Kpi label="Signature" value={overview.timeSignature.value} sub="Mesure" confidence={overview.timeSignature.confidence} origin="demo" />
+        {remote ? (
+          <>
+            <Kpi label="Genre" value={na} sub="Aucun moteur de classification" origin="demo" />
+            <Kpi label="Tempo" value={na} sub="Aucun moteur de tempo" origin="demo" />
+            <Kpi label="Tonalité" value={na} sub="Aucun moteur harmonique" origin="demo" />
+            <Kpi label="Signature" value={na} sub="Aucun moteur rythmique" origin="demo" />
+          </>
+        ) : (
+          <>
+            <Kpi label="Genre" value={overview.genre.primary} sub={overview.genre.subgenres.join(' · ')} confidence={overview.genre.confidence} origin="demo" />
+            <Kpi label="Tempo" value={`${overview.bpm.value} BPM`} sub="Détection du tempo" confidence={overview.bpm.confidence} origin="demo" />
+            <Kpi label="Tonalité" value={overview.key.value} sub="Analyse harmonique" confidence={overview.key.confidence} origin="demo" />
+            <Kpi label="Signature" value={overview.timeSignature.value} sub="Mesure" confidence={overview.timeSignature.confidence} origin="demo" />
+          </>
+        )}
         <Kpi label="Durée" value={formatTime(overview.duration)} sub={`${structure.sections.length} sections`} origin={durationOrigin} />
       </section>
 
@@ -64,7 +79,9 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
             <p className="text-sm leading-relaxed text-fg-muted">{overview.artisticSummary}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {overview.moods.map((m) => (
-                <Badge key={m} tone="violet">{m}</Badge>
+                <Badge key={m} tone="violet">
+                  {m}
+                </Badge>
               ))}
             </div>
           </CardBody>
@@ -85,20 +102,9 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
       </div>
 
       <Card>
-        <CardHeader
-          title="Structure temporelle"
-          description={`Forme : ${structure.form}`}
-          icon={<ListMusic size={15} />}
-          action={<OriginBadge origin={structure.origin} />}
-        />
+        <CardHeader title="Structure temporelle" description={`Forme : ${structure.form}`} icon={<ListMusic size={15} />} action={<OriginBadge origin={structure.origin} />} />
         <CardBody>
-          <SectionTimeline
-            sections={structure.sections}
-            duration={overview.duration}
-            events={a.events}
-            selectedEventId={selected}
-            onSelectEvent={(e) => setSelected(e.id)}
-          />
+          <SectionTimeline sections={structure.sections} duration={overview.duration} events={a.events} selectedEventId={selected} onSelectEvent={(e) => setSelected(e.id)} />
           <div className="mt-4 flex flex-wrap gap-1.5">
             {structure.sections.map((s) => (
               <TimeRefButton key={s.id} refData={{ start: s.start, end: s.end, label: s.label }} autoplay={false} />
@@ -112,7 +118,7 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
           <CardHeader
             title="Courbe d’énergie"
             description={local ? 'RMS court terme calculé sur le fichier — cliquer pour se positionner.' : 'Énergie relative par section (démo) — cliquer pour se positionner.'}
-            action={<OriginBadge origin={local ? 'local' : 'demo'} />}
+            action={<OriginBadge origin={local ? measuredOrigin : 'demo'} />}
           />
           <CardBody>
             <EnergyChart data={a.energyCurve} sections={structure.sections} measured={Boolean(local)} />
@@ -128,7 +134,12 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
 
       {local && (
         <Card>
-          <CardHeader title="Mesures objectives du fichier" description="Calculées dans votre navigateur sur le signal décodé." icon={<Gauge size={15} className="text-success" />} action={<OriginBadge origin="local" />} />
+          <CardHeader
+            title="Mesures objectives du fichier"
+            description={local.origin === 'backend' ? 'Calculées par le backend SONAR (ffmpeg) sur le signal décodé.' : 'Calculées dans votre navigateur sur le signal décodé.'}
+            icon={<Gauge size={15} className="text-success" />}
+            action={<OriginBadge origin={local.origin} />}
+          />
           <CardBody>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               {[
@@ -138,6 +149,9 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
                 ['Dispersion dynamique', formatDb(local.dynamicSpreadDb)],
                 ['Corrélation stéréo', local.stereoCorrelation === null ? 'Mono' : local.stereoCorrelation.toFixed(2)],
                 ['Échantillons écrêtés', `${(local.clippedRatio * 100).toFixed(3)} %`],
+                ...(local.integratedLufs != null ? [['Loudness intégrée', `${local.integratedLufs.toFixed(1)} LUFS`]] : []),
+                ...(local.truePeakDbtp != null ? [['True peak', `${local.truePeakDbtp.toFixed(1)} dBTP`]] : []),
+                ...(local.loudnessRangeLu != null ? [['Plage de loudness', `${local.loudnessRangeLu.toFixed(1)} LU`]] : []),
               ].map(([k, v]) => (
                 <div key={k}>
                   <dt className="text-2xs uppercase tracking-wider text-fg-faint">{k}</dt>
@@ -148,6 +162,8 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
           </CardBody>
         </Card>
       )}
+
+      {project.backend?.technical && <TechnicalCard info={project.backend.technical} />}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
@@ -177,31 +193,40 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
             Modules d’analyse
           </h2>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {moduleOrder.map((k) => {
-            const m = modules[k];
-            const Icon = moduleMeta[k].icon;
-            return (
-              <Link
-                key={k}
-                href={`/projects/${project.id}/analysis?module=${k}`}
-                className="group flex flex-col rounded-xl border border-line bg-card p-4 transition-colors hover:border-line-strong hover:bg-card-hover"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    <Icon size={15} className="text-accent" /> {moduleMeta[k].label}
-                  </span>
-                  <ArrowUpRight size={14} className="text-fg-faint transition-colors group-hover:text-fg" />
-                </div>
-                <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-fg-muted">{m.summary}</p>
-                <div className="mt-3 flex items-center justify-between">
-                  <ConfidenceMeter confidence={m.confidence} />
-                  <span className="text-2xs text-fg-faint">{m.observations.length} observations</span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        {remote ? (
+          <Card className="p-4">
+            <p className="text-xs leading-relaxed text-fg-muted" data-testid="modules-unavailable">
+              Aucun moteur d’analyse musicale n’est encore branché sur le backend : production, composition, voix, paroles, arrangement, mixage, identité et acoustique ne sont
+              <strong className="font-medium text-fg"> pas analysés</strong> pour ce fichier. Les rubriques détaillées restent consultables à titre d’exemple (données de démonstration).
+            </p>
+          </Card>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {moduleOrder.map((k) => {
+              const m = modules[k];
+              const Icon = moduleMeta[k].icon;
+              return (
+                <Link
+                  key={k}
+                  href={`/projects/${project.id}/analysis?module=${k}`}
+                  className="group flex flex-col rounded-xl border border-line bg-card p-4 transition-colors hover:border-line-strong hover:bg-card-hover"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 text-sm font-medium">
+                      <Icon size={15} className="text-accent" /> {moduleMeta[k].label}
+                    </span>
+                    <ArrowUpRight size={14} className="text-fg-faint transition-colors group-hover:text-fg" />
+                  </div>
+                  <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-fg-muted">{m.summary}</p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <ConfidenceMeter confidence={m.confidence} />
+                    <span className="text-2xs text-fg-faint">{m.observations.length} observations</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );
@@ -209,4 +234,57 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
 
 export function ReportView() {
   return <RequireAnalysis>{(a) => <ReportContent a={a} />}</RequireAnalysis>;
+}
+
+function TechnicalCard({ info }: { info: BackendTechnicalInfo }) {
+  const rows: [string, string][] = [
+    ['Codec', info.codec ?? '—'],
+    ['Conteneur', info.formatName ?? '—'],
+    ['Fréquence', info.sampleRate ? `${info.sampleRate} Hz` : '—'],
+    ['Canaux', info.channels ? String(info.channels) : '—'],
+    ['Débit', info.bitrate ? `${Math.round(info.bitrate / 1000)} kb/s` : '—'],
+    ['Résolution', info.bitsPerSample ? `${info.bitsPerSample} bits` : '—'],
+    ['Taille', info.fileSize ? formatBytes(info.fileSize) : '—'],
+    ['Loudness intégrée', info.integratedLufs != null ? `${info.integratedLufs.toFixed(1)} LUFS` : '—'],
+    ['True peak', info.truePeakDbtp != null ? `${info.truePeakDbtp.toFixed(1)} dBTP` : '—'],
+    ['Plage de loudness', info.loudnessRangeLu != null ? `${info.loudnessRangeLu.toFixed(1)} LU` : '—'],
+    ['Audio préparé', info.analysisAudio ? `${info.analysisAudio.sampleRate} Hz · ${info.analysisAudio.channels} canal · ${formatBytes(info.analysisAudio.size)}` : '—'],
+  ];
+  return (
+    <Card data-testid="backend-technical">
+      <CardHeader
+        title="Données techniques (serveur)"
+        description={`Extraites par le backend SONAR${info.engine ? ` — ${info.engine}` : ''} (ffprobe, ffmpeg). Aucune donnée musicale.`}
+        icon={<Server size={15} className="text-success" />}
+        action={<OriginBadge origin="backend" />}
+      />
+      <CardBody className="space-y-4">
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <dt className="text-2xs uppercase tracking-wider text-fg-faint">{k}</dt>
+              <dd className="mt-1 font-mono text-sm text-fg">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {info.sha256 && (
+          <p className="break-all font-mono text-2xs text-fg-faint">
+            SHA-256 : <span className="text-fg-muted">{info.sha256}</span>
+          </p>
+        )}
+        {info.futureEngines && info.futureEngines.length > 0 && (
+          <div>
+            <p className="text-2xs uppercase tracking-wider text-fg-faint">Moteurs d’analyse musicale</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {info.futureEngines.map((e) => (
+                <li key={e.id}>
+                  <Badge>{e.label} — non disponible</Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </CardBody>
+    </Card>
+  );
 }

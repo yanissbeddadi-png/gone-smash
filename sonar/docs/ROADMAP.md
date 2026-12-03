@@ -6,21 +6,36 @@ Ce document fixe l’ordre des lots à venir et leur critère de fin. L’état 
 
 Toutes les routes et tous les parcours sont fonctionnels. Les données d’analyse sont de démo, mais la lecture, l’import et les mesures de signal sont réels. Voir `PROGRESS.md`.
 
-## Lot 2 — Backend minimal et upload réel
+## Lot 2 (mission 02) — Backend, stockage audio et pipeline de traitement : livré
 
-But : un fichier importé est stocké côté serveur et le job tourne réellement (même si les modules restent partiels).
+Livré :
 
-1. Service FastAPI : `POST /projects`, upload par URL signée (S3 ou MinIO en local), `upload/complete`, `GET /projects/{id}/audio`.
-2. File de jobs (Redis avec RQ, Celery ou Arq) et flux SSE `GET /jobs/{id}/events` conforme à `API_CONTRACTS.md`.
-3. Côté frontend : `ApiJobRunner`, `ApiAnalysisProvider` (asynchrone : `useAnalysis` passe en chargement et erreur), `ApiAudioStore`, choix par `NEXT_PUBLIC_SONAR_DATA_MODE`.
-4. Authentification (mécanisme à choisir) et isolation des projets par utilisateur.
+- FastAPI, PostgreSQL (migrations Alembic), Redis, Celery, MinIO, ffmpeg, Docker Compose ;
+- import réel (contrôle du format côté serveur) et job asynchrone de traitement technique ;
+- SSE avec reprise après coupure ;
+- frontend connecté en mode `api`, le mode démo étant conservé.
 
-Critère de fin : un WAV importé produit un job `runner: "backend"` dont les étapes `ingest` et `decode` s’exécutent sur le serveur, avec une reprise après rechargement par `Last-Event-ID`.
+Voir `BACKEND.md` et `PROGRESS.md`.
 
-## Lot 3 — Moteur d’analyse, première vague (détections algorithmiques)
+Écarts assumés par rapport au plan initial :
 
-- Séparation de sources (modèle open source de type Demucs, sur GPU) et stems servis par URL signée.
-- Tempo et grille (beat tracking), tonalité et accords (chroma), segmentation en sections, loudness (EBU R128 / LUFS), balance spectrale, largeur stéréo.
+- upload multipart relayé par l’API, et non par URL signée ;
+- **pas d’authentification** : la version est locale uniquement.
+
+`ApiAnalysisProvider` attend l’existence de moteurs musicaux.
+
+## Lot 2 bis — Durcissement avant toute exposition
+
+- Authentification (sessions ou OIDC) et isolation des projets par utilisateur ; quotas.
+- URL signées à durée limitée pour la lecture, ou contrôle d’accès sur `/audio/{id}/stream`.
+- Limiteur de débit partagé (Redis), proxy TLS, isolement des workers ffmpeg.
+- Tests e2e en CI avec la stack compose ; construction et scan des images.
+
+## Lot 3 (mission 03) — Moteurs d’analyse, première vague (détections algorithmiques)
+
+- Brancher chaque moteur comme une étape du pipeline (`backend/app/pipeline/steps.py`), en partant du dérivé 22 050 Hz déjà préparé ; retirer le moteur de `FUTURE_ENGINES`.
+- Séparation de sources (modèle open source de type Demucs, sur GPU, file Celery dédiée) et stems servis par le backend.
+- Tempo et grille (beat tracking), tonalité et accords (chroma), segmentation en sections, balance spectrale, largeur stéréo. La loudness EBU R128 est déjà mesurée.
 - Remplacer progressivement les modules `demo` par `backend`, module par module : l’UI gère déjà un mélange d’origines par mesure.
 - Jeu d’évaluation interne (morceaux annotés) pour calibrer `ConfidenceScore`.
 

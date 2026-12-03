@@ -112,5 +112,10 @@ export async function readSourceBlob(source: AudioSource): Promise<Blob> {
     const mix = (await synthesize(source.storageKey)).mix;
     return fetch(mix.url).then((r) => r.blob());
   }
-  throw new Error('Source distante non disponible en mode démonstration.');
+  if (source.url) {
+    const res = await fetch(source.url).catch(() => null);
+    if (!res || !res.ok) throw new Error('Fichier audio indisponible sur le backend SONAR (serveur arrêté ou fichier supprimé).');
+    return res.blob();
+  }
+  throw new Error('Source distante sans URL.');
 }

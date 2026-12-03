@@ -2,7 +2,8 @@ import { FlaskConical } from 'lucide-react';
 import type { Project } from '@/types';
 
 export function DemoNotice({ project }: { project: Project }) {
-  const upload = project.track.source.kind === 'upload';
+  const upload = project.track.source.kind === 'upload' || project.track.source.kind === 'remote';
+  const server = project.track.source.kind === 'remote';
   return (
     <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/[0.05] px-4 py-3 text-xs leading-relaxed">
       <FlaskConical size={15} className="mt-0.5 shrink-0 text-warning" />
@@ -10,7 +11,7 @@ export function DemoNotice({ project }: { project: Project }) {
         <p className="text-fg-muted">
           <span className="font-medium text-fg">Rapport d’exemple.</span> Aucun moteur d’analyse musicale n’est encore connecté : genre, tempo, tonalité, structure et interprétations sont
           des données de démonstration qui <strong className="font-medium text-fg">ne décrivent pas votre fichier</strong>. Les valeurs marquées <span className="text-success">Mesuré</span> (crête,
-          RMS, dynamique, stéréo, courbe d’énergie, waveform) sont réellement calculées sur votre audio.
+          RMS, dynamique, stéréo, courbe d’énergie, waveform{server ? ', loudness' : ''}) sont réellement calculées sur votre audio{server ? ' par le backend SONAR' : ''}.
         </p>
       ) : (
         <p className="text-fg-muted">

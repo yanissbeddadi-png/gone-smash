@@ -73,6 +73,29 @@ def test_queue_unavailable_marks_job_failed(client: TestClient, audio_dir: Path)
     assert job["status"] == "failed" and job["error"]["recoverable"] is True
 
 
+def test_worker_receiving_task_immediately_can_claim_job(client: TestClient, audio_dir: Path) -> None:
+    """Régression : la tâche peut être exécutée avant le retour de POST /jobs. Le job doit déjà être
+    `queued` (validé en base) au moment de la publication, sinon le worker l'ignore et il reste bloqué."""
+    from app import jobs as jobs_module
+
+    p = make_project(client)
+    upload(client, p["id"], audio_dir / "tone.wav")
+    outcomes: list[str] = []
+
+    def eager(job_id: str, countdown: float) -> str:
+        outcomes.append(run_job(job_id).status)  # exécution synchrone, comme un worker très rapide
+        return "eager-task"
+
+    jobs_module.set_dispatcher(eager)
+    r = client.post(f"/api/v1/projects/{p['id']}/jobs", json={})
+    assert r.status_code == 202
+    assert outcomes == ["completed"]
+    state = client.get(f"/api/v1/jobs/{r.json()['id']}").json()
+    assert state["status"] == "completed"
+    types = [e["type"] for e in client.get(f"/api/v1/jobs/{r.json()['id']}/events").json()["items"]]
+    assert types.index("job_queued") < types.index("job_started") < types.index("job_completed")
+
+
 @pytest.mark.parametrize("name", ["tone.wav", "tone.mp3", "tone.flac"])
 def test_pipeline_completes_with_real_measurements(client: TestClient, audio_dir: Path, name: str) -> None:
     _, a, job = setup_job(client, audio_dir, name)

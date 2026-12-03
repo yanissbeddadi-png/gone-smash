@@ -1,4 +1,5 @@
-"""Middlewares ASGI : identifiant de requête + journal d'accès, limite de taille du corps, limitation de débit."""
+"""Middlewares ASGI : identifiant de requête + journal d'accès, erreurs internes, limite de taille du corps,
+limitation de débit."""
 
 from __future__ import annotations
 
@@ -76,6 +77,38 @@ class RequestContextMiddleware:
                     },
                 )
             request_id_var.reset(token)
+
+
+class InternalErrorMiddleware:
+    """Convertit une exception non gérée en réponse JSON 500 au format d'erreur de l'API.
+
+    Placé à l'intérieur de CORS : sans lui, la réponse 500 de Starlette est produite à l'extérieur
+    de CORSMiddleware, sans en-tête Access-Control-Allow-Origin, et le navigateur ne montre qu'une
+    « erreur CORS » au lieu de l'erreur réelle.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def tracking_send(message: Message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, tracking_send)
+        except Exception:
+            log.exception("unhandled_error", extra={"path": scope.get("path")})
+            if started:
+                raise
+            await _send_json(send, 500, error_body("INTERNAL", "Erreur interne du serveur."))
 
 
 class BodySizeLimitMiddleware:

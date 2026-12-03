@@ -1,6 +1,6 @@
 'use client';
 
-import { FlaskConical, FolderKanban, LayoutDashboard, MessageSquareText, Plus, Settings, Star } from 'lucide-react';
+import { FlaskConical, FolderKanban, LayoutDashboard, MessageSquareText, Plus, Server, Settings, Star } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Artwork } from '@/components/projects/artwork';
@@ -8,6 +8,7 @@ import { LinkButton } from '@/components/ui/button';
 import { Kbd, Skeleton } from '@/components/ui/misc';
 import { useHydrated, useSortedProjects } from '@/hooks/use-projects';
 import { cn } from '@/lib/cn';
+import { useConnectionStore } from '@/store/connection-store';
 import { SonarLogo } from './logo';
 
 export const mainNav = [
@@ -25,6 +26,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const projects = useSortedProjects();
   const hydrated = useHydrated();
+  const importMode = useConnectionStore((s) => s.importMode);
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center px-4">
@@ -96,14 +98,25 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </ul>
         )}
       </div>
-      <div className="m-3 rounded-lg border border-warning/20 bg-warning/[0.05] p-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-warning">
-          <FlaskConical size={13} /> Mode démonstration
+      {importMode === 'api' ? (
+        <Link href="/settings" className="m-3 block rounded-lg border border-success/25 bg-success/[0.05] p-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-success">
+            <Server size={13} /> Backend SONAR
+          </div>
+          <p className="mt-1 text-2xs leading-relaxed text-fg-muted">
+            Vos imports sont traités par le serveur (mesures techniques réelles). Aucun moteur d’analyse musicale n’est encore connecté ; les projets de démo restent des exemples.
+          </p>
+        </Link>
+      ) : (
+        <div className="m-3 rounded-lg border border-warning/20 bg-warning/[0.05] p-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-warning">
+            <FlaskConical size={13} /> Mode démonstration
+          </div>
+          <p className="mt-1 text-2xs leading-relaxed text-fg-muted">
+            Aucun moteur d’analyse n’est connecté. Les résultats musicaux sont des exemples ; seules les mesures « Mesuré » viennent de vos fichiers.
+          </p>
         </div>
-        <p className="mt-1 text-2xs leading-relaxed text-fg-muted">
-          Aucun moteur d’analyse n’est connecté. Les résultats musicaux sont des exemples ; seules les mesures « Mesuré » viennent de vos fichiers.
-        </p>
-      </div>
+      )}
     </div>
   );
 }

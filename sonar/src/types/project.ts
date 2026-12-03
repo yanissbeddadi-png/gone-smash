@@ -25,6 +25,36 @@ export interface AnalysisConfig {
   simulateFailure: boolean;
 }
 
+/** Lien vers les ressources du backend (projets importés en mode API). */
+export interface BackendLink {
+  /** URL de base de l'API au moment de la création (ex. http://localhost:8000/api/v1). */
+  apiUrl: string;
+  projectId: string;
+  audioId: string;
+  jobId: string;
+  /** Dernière séquence d'événement reçue (reprise SSE). */
+  lastEventSeq?: number;
+  /** Données techniques réellement extraites par le backend (ffprobe, EBU R128, empreinte). */
+  technical?: BackendTechnicalInfo;
+}
+
+export interface BackendTechnicalInfo {
+  codec?: string | null;
+  formatName?: string | null;
+  sampleRate?: number | null;
+  channels?: number | null;
+  bitrate?: number | null;
+  bitsPerSample?: number | null;
+  fileSize?: number;
+  sha256?: string | null;
+  integratedLufs?: number | null;
+  loudnessRangeLu?: number | null;
+  truePeakDbtp?: number | null;
+  analysisAudio?: { sampleRate: number; channels: number; size: number } | null;
+  futureEngines?: { id: string; label: string; status: string }[];
+  engine?: string;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -38,8 +68,10 @@ export interface Project {
   isDemoSeed: boolean;
   favorite: boolean;
   tags: string[];
-  /** Mesures locales réelles (calculées pendant le traitement). */
+  /** Mesures réelles (navigateur en mode démo, serveur en mode API). */
   local?: LocalAudioMeasurements;
+  /** Présent si le projet vit sur le backend SONAR (import en mode API). */
+  backend?: BackendLink;
 }
 
 /* ------------------------------------------------------------------ */
@@ -61,7 +93,12 @@ export type StageId =
   | 'production'
   | 'mix'
   | 'acoustics'
-  | 'synthesis';
+  | 'synthesis'
+  // Étapes du pipeline technique du backend (mission 02) — réellement exécutées par le worker.
+  | 'probe'
+  | 'measure'
+  | 'loudness'
+  | 'prepare';
 
 export interface JobStage {
   id: StageId;
@@ -74,6 +111,8 @@ export interface JobStage {
   finishedAt?: ISODate;
   /** true si l'étape est réellement exécutée dans le navigateur. */
   executedLocally: boolean;
+  /** Où l'étape s'exécute réellement : navigateur, serveur SONAR, ou simulation (démo). */
+  executedBy?: 'browser' | 'server' | 'simulated';
   message?: string;
 }
 
@@ -83,12 +122,13 @@ export interface JobInsight {
   stageId: StageId;
   label: string;
   value: string;
-  /** `local` = mesure réelle ; `demo` = valeur de démonstration. */
-  origin: 'local' | 'demo';
+  /** `local` = mesure réelle (navigateur) ; `backend` = mesure réelle (serveur) ; `demo` = valeur de démonstration. */
+  origin: 'local' | 'demo' | 'backend';
 }
 
 export interface JobError {
-  stageId: StageId;
+  /** null quand l'erreur ne concerne pas une étape (ex. file d'attente indisponible). */
+  stageId: StageId | null;
   code: string;
   message: string;
   recoverable: boolean;
@@ -120,4 +160,9 @@ export type JobEvent =
   | { type: 'insight'; insight: JobInsight }
   | { type: 'local_measurements'; measurements: LocalAudioMeasurements }
   | { type: 'job_completed'; at: ISODate }
-  | { type: 'job_failed'; at: ISODate; error: JobError };
+  | { type: 'job_failed'; at: ISODate; error: JobError }
+  // Événements propres au backend (flux SSE) :
+  | { type: 'job_snapshot'; job: Pick<AnalysisJob, 'status' | 'progress' | 'stages' | 'errors' | 'startedAt' | 'finishedAt'> }
+  | { type: 'job_queued'; at: ISODate }
+  | { type: 'job_cancelled'; at: ISODate }
+  | { type: 'job_requeued'; at: ISODate; reason: string };

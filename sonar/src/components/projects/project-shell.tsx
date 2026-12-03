@@ -78,7 +78,7 @@ export function ProjectShell({ id, children }: { id: string; children: ReactNode
                     </div>
                     <p className="mt-0.5 truncate text-xs text-fg-muted">
                       {project.track.artist} · {formatTime(project.track.duration)} · {project.track.metadata.format.toUpperCase()}
-                      {analysis && ` · ${analysis.overview.bpm.value} BPM · ${analysis.overview.key.value}`}
+                      {analysis && project.track.source.kind !== 'remote' && ` · ${analysis.overview.bpm.value} BPM · ${analysis.overview.key.value}`}
                     </p>
                   </div>
                 </div>

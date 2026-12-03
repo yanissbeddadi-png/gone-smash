@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowLeft, ChevronDown, FlaskConical, Loader2, Rocket, Settings2, Timer } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronDown, FlaskConical, Loader2, RefreshCw, Rocket, Server, Settings2, Timer } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { PeaksSvg } from '@/components/audio/peaks-svg';
@@ -18,36 +19,102 @@ import { cn } from '@/lib/cn';
 import { formatBytes, formatTime } from '@/lib/format';
 import { hashString } from '@/lib/random';
 import { stageDuration, STAGE_DEFS } from '@/services/jobs/stages';
-import { createProjectFromDraft } from '@/services/projects/project-service';
+import { describeError, ApiError } from '@/services/api/client';
+import { createBackendProjectFromDraft, createProjectFromDraft, type LaunchPhase } from '@/services/projects/project-service';
+import { currentApiUrl, useConnectionStore } from '@/store/connection-store';
 import { useDraftStore } from '@/store/draft-store';
 import type { AdvancedOptionKey, AnalysisConfig, AnalysisDepth, TrackType } from '@/types';
 import { StepIndicator } from './step-indicator';
 
 const trackTypes: { value: TrackType; label: string; description: string }[] = [
-  { value: 'full_track', label: 'Morceau complet', description: 'Mix final avec voix et instruments.' },
-  { value: 'instrumental', label: 'Instrumental', description: 'Sans voix : modules vocaux désactivés.' },
+  {
+    value: 'full_track',
+    label: 'Morceau complet',
+    description: 'Mix final avec voix et instruments.',
+  },
+  {
+    value: 'instrumental',
+    label: 'Instrumental',
+    description: 'Sans voix : modules vocaux désactivés.',
+  },
   { value: 'a_cappella', label: 'A cappella', description: 'Voix seule.' },
-  { value: 'beat', label: 'Beat / prod', description: 'Instrumental destiné à être rappé ou chanté.' },
+  {
+    value: 'beat',
+    label: 'Beat / prod',
+    description: 'Instrumental destiné à être rappé ou chanté.',
+  },
 ];
 
 const depths: { value: AnalysisDepth; label: string; description: string }[] = [
-  { value: 'complete', label: 'Complète', description: 'Tous les modules, précision maximale.' },
-  { value: 'standard', label: 'Standard', description: 'Modules principaux, plus rapide.' },
-  { value: 'quick', label: 'Rapide', description: 'Aperçu : tempo, tonalité, structure.' },
+  {
+    value: 'complete',
+    label: 'Complète',
+    description: 'Tous les modules, précision maximale.',
+  },
+  {
+    value: 'standard',
+    label: 'Standard',
+    description: 'Modules principaux, plus rapide.',
+  },
+  {
+    value: 'quick',
+    label: 'Rapide',
+    description: 'Aperçu : tempo, tonalité, structure.',
+  },
 ];
 
-const advanced: { key: AdvancedOptionKey; label: string; description: string }[] = [
-  { key: 'sourceSeparation', label: 'Séparation des sources', description: 'Isole voix, batterie, basse et autres instruments (stems).' },
-  { key: 'detailedTiming', label: 'Analyse temporelle détaillée', description: 'Grille des temps, micro-timing et swing.' },
-  { key: 'vocalAnalysis', label: 'Analyse vocale', description: 'Tessiture, flow, placement, techniques.' },
-  { key: 'lyricsAnalysis', label: 'Analyse textuelle', description: 'Transcription, rimes, thèmes.' },
-  { key: 'acousticAnalysis', label: 'Analyse acoustique', description: 'Descripteurs spectraux et énergie.' },
-  { key: 'productionAnalysis', label: 'Analyse de la production', description: 'Instruments, traitements, densité.' },
+const advanced: {
+  key: AdvancedOptionKey;
+  label: string;
+  description: string;
+}[] = [
+  {
+    key: 'sourceSeparation',
+    label: 'Séparation des sources',
+    description: 'Isole voix, batterie, basse et autres instruments (stems).',
+  },
+  {
+    key: 'detailedTiming',
+    label: 'Analyse temporelle détaillée',
+    description: 'Grille des temps, micro-timing et swing.',
+  },
+  {
+    key: 'vocalAnalysis',
+    label: 'Analyse vocale',
+    description: 'Tessiture, flow, placement, techniques.',
+  },
+  {
+    key: 'lyricsAnalysis',
+    label: 'Analyse textuelle',
+    description: 'Transcription, rimes, thèmes.',
+  },
+  {
+    key: 'acousticAnalysis',
+    label: 'Analyse acoustique',
+    description: 'Descripteurs spectraux et énergie.',
+  },
+  {
+    key: 'productionAnalysis',
+    label: 'Analyse de la production',
+    description: 'Instruments, traitements, densité.',
+  },
 ];
 
 const noVoice: AdvancedOptionKey[] = ['vocalAnalysis', 'lyricsAnalysis'];
 
-function RadioCards<T extends string>({ name, value, onChange, options, columns }: { name: string; value: T; onChange: (v: T) => void; options: { value: T; label: string; description: string }[]; columns: string }) {
+function RadioCards<T extends string>({
+  name,
+  value,
+  onChange,
+  options,
+  columns,
+}: {
+  name: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; description: string }[];
+  columns: string;
+}) {
   return (
     <div role="radiogroup" aria-label={name} className={cn('grid gap-2', columns)}>
       {options.map((o) => {
@@ -86,6 +153,15 @@ export function ConfigureView() {
   const [config, setConfig] = useState<AnalysisConfig>(savedConfig ?? defaultConfig);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [launching, setLaunching] = useState(false);
+  const importMode = useConnectionStore((s) => s.importMode);
+  const apiMode = importMode === 'api';
+  const [phase, setPhase] = useState<LaunchPhase | null>(null);
+  const [uploadRatio, setUploadRatio] = useState(0);
+  const [launchError, setLaunchError] = useState<{
+    message: string;
+    unreachable: boolean;
+    requestId: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (savedConfig) setConfig(savedConfig);
@@ -104,10 +180,7 @@ export function ConfigureView() {
     update({ trackType, options });
   };
 
-  const estimate = useMemo(
-    () => STAGE_DEFS.filter((d) => !d.requires || config.options[d.requires]).reduce((s, d) => s + stageDuration(d.id, config), 0) / 1000,
-    [config],
-  );
+  const estimate = useMemo(() => STAGE_DEFS.filter((d) => !d.requires || config.options[d.requires]).reduce((s, d) => s + stageDuration(d.id, config), 0) / 1000, [config]);
   const enabledCount = Object.values(config.options).filter(Boolean).length;
 
   if (!hydrated) {
@@ -128,25 +201,60 @@ export function ConfigureView() {
             icon={<Settings2 size={18} />}
             title="Aucun fichier à configurer"
             description="Importez d’abord un morceau : la configuration s’applique au fichier en attente."
-            action={<LinkButton href="/analyze/new" variant="primary">Importer un fichier</LinkButton>}
+            action={
+              <LinkButton href="/analyze/new" variant="primary">
+                Importer un fichier
+              </LinkButton>
+            }
           />
         </Card>
       </PageContainer>
     );
   }
 
-  const launch = () => {
+  const launch = async () => {
     setLaunching(true);
-    const project = createProjectFromDraft(draft, config);
-    useDraftStore.getState().setDraft(null);
-    router.push(`/projects/${project.id}/processing`);
+    setLaunchError(null);
+    if (!apiMode) {
+      const project = createProjectFromDraft(draft, config);
+      useDraftStore.getState().setDraft(null);
+      router.push(`/projects/${project.id}/processing`);
+      return;
+    }
+    // Mode API : envoi réel au backend. Aucune réussite simulée en cas d'échec.
+    try {
+      setUploadRatio(0);
+      const project = await createBackendProjectFromDraft(draft, config, {
+        onPhase: setPhase,
+        onUploadProgress: setUploadRatio,
+      });
+      useDraftStore.getState().setDraft(null);
+      router.push(`/projects/${project.id}/processing`);
+    } catch (e) {
+      setLaunchError({
+        message: describeError(e),
+        unreachable: e instanceof ApiError && e.unreachable,
+        requestId: e instanceof ApiError ? e.requestId : null,
+      });
+      setLaunching(false);
+      setPhase(null);
+    }
+  };
+  const phaseLabel: Record<LaunchPhase, string> = {
+    project: 'Création du projet…',
+    upload: `Envoi du fichier… ${Math.round(uploadRatio * 100)} %`,
+    job: 'Démarrage du traitement…',
   };
 
   const voiceless = config.trackType === 'instrumental' || config.trackType === 'beat';
 
   return (
     <PageContainer className="max-w-4xl">
-      <PageHeader eyebrow={<StepIndicator current={2} />} title="Configuration de l’analyse" description="Choisissez ce que SONAR doit examiner. Les réglages par défaut conviennent à la plupart des morceaux." />
+      <PageHeader
+        eyebrow={<StepIndicator current={2} />}
+        title="Configuration de l’analyse"
+        description="Choisissez ce que SONAR doit examiner. Les réglages par défaut conviennent à la plupart des morceaux."
+      />
 
       <Card className="mt-6 p-4">
         <div className="flex items-center gap-4">
@@ -175,7 +283,9 @@ export function ConfigureView() {
           <Card>
             <CardHeader title="Genre" description="Guide les modèles ; la détection automatique est recommandée." />
             <CardBody>
-              <label htmlFor="genre" className="sr-only">Genre</label>
+              <label htmlFor="genre" className="sr-only">
+                Genre
+              </label>
               <div className="relative">
                 <select id="genre" className="input appearance-none pr-9" value={config.genre} onChange={(e) => update({ genre: e.target.value })}>
                   {genreOptions.map((g) => (
@@ -206,7 +316,9 @@ export function ConfigureView() {
           >
             <span>
               <span className="block text-sm font-semibold">Options avancées</span>
-              <span className="mt-0.5 block text-xs text-fg-muted">{enabledCount} module(s) sur {advanced.length} activé(s)</span>
+              <span className="mt-0.5 block text-xs text-fg-muted">
+                {enabledCount} module(s) sur {advanced.length} activé(s)
+              </span>
             </span>
             <ChevronDown size={16} className={cn('text-fg-muted transition-transform', showAdvanced && 'rotate-180')} />
           </button>
@@ -236,24 +348,72 @@ export function ConfigureView() {
         </Card>
 
         <div className="flex flex-col gap-3 rounded-xl border border-line bg-bg-2/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 text-xs text-fg-muted">
-            <Timer size={15} />
-            <span>
-              Durée de la simulation : ~{Math.round(estimate)} s
-            </span>
-            <Badge tone="demo">
-              <FlaskConical size={11} /> Traitement simulé
-            </Badge>
-          </div>
+          {apiMode ? (
+            <div className="flex items-center gap-3 text-xs text-fg-muted">
+              <Server size={15} />
+              <span>Envoi au backend SONAR ({currentApiUrl()})</span>
+              <Badge tone="success">Traitement serveur</Badge>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 text-xs text-fg-muted">
+              <Timer size={15} />
+              <span>Durée de la simulation : ~{Math.round(estimate)} s</span>
+              <Badge tone="demo">
+                <FlaskConical size={11} /> Traitement simulé
+              </Badge>
+            </div>
+          )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <LinkButton href="/analyze/new" variant="ghost" leftIcon={<ArrowLeft size={15} />}>
               Retour
             </LinkButton>
-            <Button variant="primary" onClick={launch} disabled={launching} leftIcon={launching ? <Loader2 size={15} className="animate-spin" /> : <Rocket size={15} />}>
-              Lancer l’analyse
+            <Button
+              variant="primary"
+              onClick={() => void launch()}
+              disabled={launching}
+              leftIcon={launching ? <Loader2 size={15} className="animate-spin" /> : launchError ? <RefreshCw size={15} /> : <Rocket size={15} />}
+            >
+              {launching && phase ? phaseLabel[phase] : launchError ? 'Réessayer' : apiMode ? 'Envoyer et traiter' : 'Lancer l’analyse'}
             </Button>
           </div>
         </div>
+        {apiMode && launching && phase === 'upload' && (
+          <div
+            className="h-1.5 overflow-hidden rounded-full bg-bg-3"
+            role="progressbar"
+            aria-label="Envoi du fichier"
+            aria-valuenow={Math.round(uploadRatio * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(uploadRatio * 100)}%` }} />
+          </div>
+        )}
+        {launchError && (
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/[0.06] px-4 py-3 text-sm">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" />
+            <div className="space-y-1">
+              <p className="font-medium text-fg">Le fichier n’a pas pu être traité par le backend.</p>
+              <p className="text-fg-muted">{launchError.message}</p>
+              {launchError.unreachable && (
+                <p className="text-xs text-fg-faint">
+                  Démarrez le backend (<code>docker compose up</code> dans <code>sonar/infra</code>), vérifiez l’URL dans{' '}
+                  <Link className="underline" href="/settings">
+                    Paramètres
+                  </Link>
+                  , ou repassez en mode démo.
+                </p>
+              )}
+              {launchError.requestId && <p className="text-xs text-fg-faint">Référence : {launchError.requestId}</p>}
+            </div>
+          </div>
+        )}
+        {apiMode && (
+          <p className="text-xs leading-relaxed text-fg-faint">
+            Le backend vérifie le format, lit les métadonnées (ffprobe), mesure le signal et la loudness (ffmpeg) et prépare l’audio pour de futurs moteurs. Il ne produit
+            <strong className="font-medium text-fg-muted"> aucune analyse musicale</strong> (tempo, tonalité, genre, stems…) : ces modules restent des exemples de démonstration.
+          </p>
+        )}
       </div>
     </PageContainer>
   );
