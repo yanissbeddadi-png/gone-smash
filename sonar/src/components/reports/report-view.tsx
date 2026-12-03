@@ -1,0 +1,212 @@
+'use client';
+
+import { ArrowUpRight, Brain, Gauge, ListMusic, Sparkles, Wrench, Zap } from 'lucide-react';
+import Link from 'next/link';
+import { useState } from 'react';
+import { DemoNotice } from '@/components/analysis/demo-notice';
+import { EventList } from '@/components/analysis/event-list';
+import { EnergyChart } from '@/components/charts/energy-chart';
+import { MoodRadar, SectionDurationChart, SpectrumChart } from '@/components/charts/misc-charts';
+import { useProjectContext } from '@/components/projects/project-context';
+import { RequireAnalysis } from '@/components/projects/project-shell';
+import { SectionTimeline } from '@/components/timeline/section-timeline';
+import { TimeRefButton } from '@/components/timeline/time-ref';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardBody, CardHeader } from '@/components/ui/card';
+import { ConfidenceMeter, OriginBadge, ProvenanceBadge } from '@/components/ui/data-badges';
+import { moduleMeta, moduleOrder } from '@/config/modules';
+import { formatDb, formatTime } from '@/lib/format';
+import type { ConfidenceScore, DataOrigin, ProjectAnalysis } from '@/types';
+import { usePlayerHotkeys } from '@/components/audio/player-bar';
+
+function Kpi({ label, value, sub, confidence, origin }: { label: string; value: string; sub?: string; confidence?: ConfidenceScore; origin: DataOrigin }) {
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-2xs font-medium uppercase tracking-wider text-fg-faint">{label}</span>
+        <OriginBadge origin={origin} />
+      </div>
+      <div className="mt-2 truncate font-mono text-xl font-medium text-fg" title={value}>
+        {value}
+      </div>
+      <div className="mt-1.5 flex items-center justify-between gap-2">
+        <span className="truncate text-2xs text-fg-muted">{sub}</span>
+        {confidence && <ConfidenceMeter confidence={confidence} />}
+      </div>
+    </Card>
+  );
+}
+
+function ReportContent({ a }: { a: ProjectAnalysis }) {
+  const { project } = useProjectContext();
+  const [selected, setSelected] = useState<string | null>(null);
+  usePlayerHotkeys(a.structure.sections);
+  const { overview, structure, modules } = a;
+  const local = a.local;
+  const durationOrigin: DataOrigin = local ? 'local' : project.track.source.kind === 'upload' ? 'local' : 'demo';
+
+  return (
+    <div className="space-y-6">
+      <DemoNotice project={project} />
+
+      <section aria-label="Informations du morceau" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <Kpi label="Genre" value={overview.genre.primary} sub={overview.genre.subgenres.join(' · ')} confidence={overview.genre.confidence} origin="demo" />
+        <Kpi label="Tempo" value={`${overview.bpm.value} BPM`} sub="Détection du tempo" confidence={overview.bpm.confidence} origin="demo" />
+        <Kpi label="Tonalité" value={overview.key.value} sub="Analyse harmonique" confidence={overview.key.confidence} origin="demo" />
+        <Kpi label="Signature" value={overview.timeSignature.value} sub="Mesure" confidence={overview.timeSignature.confidence} origin="demo" />
+        <Kpi label="Durée" value={formatTime(overview.duration)} sub={`${structure.sections.length} sections`} origin={durationOrigin} />
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader title="Synthèse artistique" icon={<Sparkles size={15} className="text-violet" />} action={<ProvenanceBadge provenance="ai_interpretation" />} />
+          <CardBody>
+            <p className="text-sm leading-relaxed text-fg-muted">{overview.artisticSummary}</p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {overview.moods.map((m) => (
+                <Badge key={m} tone="violet">{m}</Badge>
+              ))}
+            </div>
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Synthèse technique" icon={<Wrench size={15} className="text-accent" />} action={<ProvenanceBadge provenance="algorithmic" />} />
+          <CardBody>
+            <p className="text-sm leading-relaxed text-fg-muted">{overview.technicalSummary}</p>
+            <ul className="mt-4 space-y-1.5">
+              {overview.highlights.map((h) => (
+                <li key={h} className="flex gap-2 text-xs text-fg-muted">
+                  <Zap size={12} className="mt-0.5 shrink-0 text-warning" /> {h}
+                </li>
+              ))}
+            </ul>
+          </CardBody>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader
+          title="Structure temporelle"
+          description={`Forme : ${structure.form}`}
+          icon={<ListMusic size={15} />}
+          action={<OriginBadge origin={structure.origin} />}
+        />
+        <CardBody>
+          <SectionTimeline
+            sections={structure.sections}
+            duration={overview.duration}
+            events={a.events}
+            selectedEventId={selected}
+            onSelectEvent={(e) => setSelected(e.id)}
+          />
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {structure.sections.map((s) => (
+              <TimeRefButton key={s.id} refData={{ start: s.start, end: s.end, label: s.label }} autoplay={false} />
+            ))}
+          </div>
+        </CardBody>
+      </Card>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader
+            title="Courbe d’énergie"
+            description={local ? 'RMS court terme calculé sur le fichier — cliquer pour se positionner.' : 'Énergie relative par section (démo) — cliquer pour se positionner.'}
+            action={<OriginBadge origin={local ? 'local' : 'demo'} />}
+          />
+          <CardBody>
+            <EnergyChart data={a.energyCurve} sections={structure.sections} measured={Boolean(local)} />
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Événements remarquables" description="Sélectionner un événement pour s’y rendre." action={<OriginBadge origin="demo" />} />
+          <CardBody className="max-h-[420px] overflow-y-auto">
+            <EventList events={a.events} projectId={project.id} selectedId={selected} onSelect={(e) => setSelected(e.id)} />
+          </CardBody>
+        </Card>
+      </div>
+
+      {local && (
+        <Card>
+          <CardHeader title="Mesures objectives du fichier" description="Calculées dans votre navigateur sur le signal décodé." icon={<Gauge size={15} className="text-success" />} action={<OriginBadge origin="local" />} />
+          <CardBody>
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {[
+                ['Crête', formatDb(local.peakDbfs) + 'FS'],
+                ['RMS', formatDb(local.rmsDbfs) + 'FS'],
+                ['Facteur de crête', formatDb(local.crestDb)],
+                ['Dispersion dynamique', formatDb(local.dynamicSpreadDb)],
+                ['Corrélation stéréo', local.stereoCorrelation === null ? 'Mono' : local.stereoCorrelation.toFixed(2)],
+                ['Échantillons écrêtés', `${(local.clippedRatio * 100).toFixed(3)} %`],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-2xs uppercase tracking-wider text-fg-faint">{k}</dt>
+                  <dd className="mt-1 font-mono text-sm text-fg">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </CardBody>
+        </Card>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card>
+          <CardHeader title="Durée par section" action={<OriginBadge origin="demo" />} />
+          <CardBody>
+            <SectionDurationChart sections={structure.sections} />
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Profil artistique" action={<ProvenanceBadge provenance="ai_interpretation" />} />
+          <CardBody>
+            <MoodRadar data={modules.identity.details.moods} />
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Balance spectrale" description="Morceau vs référence du genre" action={<OriginBadge origin="demo" />} />
+          <CardBody>
+            <SpectrumChart data={modules.mix.details.spectralBalance} />
+          </CardBody>
+        </Card>
+      </div>
+
+      <section aria-labelledby="modules-title">
+        <div className="mb-3 flex items-center gap-2">
+          <Brain size={15} className="text-fg-muted" />
+          <h2 id="modules-title" className="text-sm font-semibold">
+            Modules d’analyse
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {moduleOrder.map((k) => {
+            const m = modules[k];
+            const Icon = moduleMeta[k].icon;
+            return (
+              <Link
+                key={k}
+                href={`/projects/${project.id}/analysis?module=${k}`}
+                className="group flex flex-col rounded-xl border border-line bg-card p-4 transition-colors hover:border-line-strong hover:bg-card-hover"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    <Icon size={15} className="text-accent" /> {moduleMeta[k].label}
+                  </span>
+                  <ArrowUpRight size={14} className="text-fg-faint transition-colors group-hover:text-fg" />
+                </div>
+                <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-fg-muted">{m.summary}</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <ConfidenceMeter confidence={m.confidence} />
+                  <span className="text-2xs text-fg-faint">{m.observations.length} observations</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function ReportView() {
+  return <RequireAnalysis>{(a) => <ReportContent a={a} />}</RequireAnalysis>;
+}
