@@ -104,6 +104,19 @@ def markdown(r: dict[str, Any]) -> str:
         f"- Faux changements de tempo (plusieurs segments sur un extrait à tempo constant) : "
         f"{a['tempoChangeFalsePositives']['flagged']} / {a['tempoChangeFalsePositives']['constantItems']}.",
         "",
+        "## Justesse par niveau de confiance affiché",
+        "",
+        "| Analyse | Niveau | n | Acc1 / exacte | Acc2 / MIREX moyen |",
+        "|---|---|---|---|---|",
+        *[
+            f"| tempo | {lvl} | {d['n']} | {pct(d['acc1'] / d['n'])} | {pct(d['acc2'] / d['n'])} |"
+            for lvl, d in sorted(s.get("byConfidence", {}).get("tempo", {}).items())
+        ],
+        *[
+            f"| tonalité | {lvl} | {d['n']} | {pct(d['exact'] / d['n'])} | {num(d['mirex'] / d['n'])} |"
+            for lvl, d in sorted(s.get("byConfidence", {}).get("key", {}).items())
+        ],
+        "",
         "## Par split",
         "",
         *summary_rows(s["bySplit"]),

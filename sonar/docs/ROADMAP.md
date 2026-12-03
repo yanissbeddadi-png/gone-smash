@@ -38,10 +38,17 @@ Voir `BACKEND.md` et `PROGRESS.md`.
 - Frontend : KPI tempo et tonalité réels, carte « Analyse musicale », grille rythmique synchronisée et navigation temps par temps dans le Studio.
 - Validé sur signaux synthétiques uniquement.
 
+## Mission 03 bis — Validation sur enregistrements réels : livrée
+
+- Benchmark reproductible `sonar/benchmark/` : 59 extraits annotés (GuitarSet, Freesound Loop Dataset, ASAP/MAESTRO), licences vérifiées, aucun audio versionné, split dev/test, métriques `mir_eval`, rapports JSON/Markdown et comparaison de versions.
+- Moteur 1.1.0 : peigne métrique du tempo, validation des changements de tempo, grille plus rigide. Sur test : tempo Acc1 51 → 68 %, F des temps 0,53 → 0,60, faux changements de tempo 4 → 0 ; tonalité inchangée (MIREX 0,55).
+- Libellés de fiabilité de l’UI alignés sur les mesures. Détails : `MUSICAL_BENCHMARK.md`.
+
 ## Lot 3 bis — Suite des moteurs
 
-- **Évaluation sur enregistrements réels** (priorité) : petit corpus annoté sous licence libre, F-mesure des temps, exactitude du tempo (à ±4 %, octave incluse) et score MIREX de la tonalité ; ajuster les seuils, voire calibrer les indices de confiance.
-- Temps forts et signature rythmique (premier temps), swing et mesures composées.
+- **Corpus élargi** (priorité) : morceaux complets mixés avec voix (pop, rap, électro) sous licence libre, annotés tempo/temps/premiers temps/tonalité ; recalibrer ensuite les niveaux de confiance du tempo, qui ne prédisent pas la justesse aujourd’hui.
+- Temps forts et signature rythmique (premier temps) : corrige aussi les grilles décalées d’un demi-temps sur le grattage en contretemps. Swing et mesures composées (erreurs d’octave du jazz rapide).
+- Tonalité : séparation harmonique/percussive avant le chroma (faux positifs sur percussions), modes (funk, mixolydien), refus sur les solos trop pauvres en notes.
 - Accords (chroma + modèle de Markov caché ou modèle appris), modes, segmentation en sections.
 - Séparation de sources (modèle open source de type Demucs, sur GPU, file Celery dédiée) et stems servis par le backend.
 - Balance spectrale, largeur stéréo. La loudness EBU R128 est déjà mesurée.

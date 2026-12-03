@@ -6,7 +6,7 @@ SONAR est un SaaS d’analyse musicale : on importe un morceau, on lance une ana
 > - **Démonstration** (par défaut) : tout reste dans le navigateur.
 > - **Backend SONAR** (mission 02) : le fichier est envoyé à un backend FastAPI. Il y est stocké (MinIO) et traité de façon asynchrone par un worker Celery, avec une progression en direct (SSE).
 >
-> Le backend fait un **traitement technique réel** (vérification, ffprobe, mesures du signal, loudness EBU R128). Depuis la mission 03, il fait aussi tourner un **premier moteur musical réel**, qui **estime** le tempo, la grille rythmique et la tonalité. Ces estimations portent un niveau de confiance ; elles sont « Indéterminé » quand le signal ne permet pas de conclure. Voir [`docs/MUSICAL_ANALYSIS.md`](docs/MUSICAL_ANALYSIS.md).
+> Le backend fait un **traitement technique réel** (vérification, ffprobe, mesures du signal, loudness EBU R128). Depuis la mission 03, il fait aussi tourner un **premier moteur musical réel**, qui **estime** le tempo, la grille rythmique et la tonalité. Ces estimations portent un niveau de confiance ; elles sont « Indéterminé » quand le signal ne permet pas de conclure. Fiabilité mesurée sur un petit corpus réel annoté (59 extraits) : voir [`docs/MUSICAL_ANALYSIS.md`](docs/MUSICAL_ANALYSIS.md) et [`docs/MUSICAL_BENCHMARK.md`](docs/MUSICAL_BENCHMARK.md).
 >
 > **Aucun modèle de langage ni autre moteur n’est connecté.** Genre, signature, structure, accords, stems, interprétations et réponses de l’assistant sont des **données de démonstration**, signalées partout dans l’interface. Pour un fichier traité par le backend, ces valeurs sont « Non disponible » ou marquées « Démo ».
 
@@ -71,6 +71,7 @@ Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 - [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) : contrats de l’API implémentée (routes, erreurs, événements SSE).
 - [`docs/BACKEND.md`](docs/BACKEND.md) : architecture du backend, garanties du pipeline, variables, **limites de sécurité**.
 - [`docs/MUSICAL_ANALYSIS.md`](docs/MUSICAL_ANALYSIS.md) : moteur musical (algorithmes, paramètres, sens de la confiance, limites, performances, ajouter un moteur).
+- [`docs/MUSICAL_BENCHMARK.md`](docs/MUSICAL_BENCHMARK.md) : corpus réel annoté, licences, métriques, résultats par version et par famille, outil `benchmark/` (`python -m sonar_bench`).
 - [`docs/LOCAL_DEVELOPMENT.md`](docs/LOCAL_DEVELOPMENT.md) : lancer backend et frontend, tests, dépannage.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) : lots suivants et priorités.
 - [`docs/PROGRESS.md`](docs/PROGRESS.md) : état d’avancement, vérifications, problèmes connus, comment reprendre.

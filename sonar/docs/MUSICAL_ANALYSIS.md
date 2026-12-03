@@ -1,6 +1,6 @@
-# Moteur d’analyse musicale — `sonar-musical` 1.0.0
+# Moteur d’analyse musicale — `sonar-musical` 1.1.0
 
-Premier moteur musical réel de SONAR (mission 03). Il tourne **côté serveur, dans le worker Celery**, sur le dérivé mono 22 050 Hz produit par l’étape `prepare`. Il estime :
+Premier moteur musical réel de SONAR (mission 03, révisé en 1.1.0 par la mission 03 bis après évaluation sur enregistrements réels). Il tourne **côté serveur, dans le worker Celery**, sur le dérivé mono 22 050 Hz produit par l’étape `prepare`. Il estime :
 
 - le **tempo** : BPM, ambiguïtés moitié/double, confiance, stabilité, variations ;
 - la **grille rythmique** : positions des temps, intervalle, régularité ;
@@ -8,7 +8,7 @@ Premier moteur musical réel de SONAR (mission 03). Il tourne **côté serveur, 
 
 Il ne fait rien d’autre. Genre, signature rythmique, accords, structure, stems et paroles **ne sont pas** estimés. Quand le signal ne permet pas de conclure, le résultat est `unavailable` avec une raison, jamais une valeur par défaut.
 
-> Ce sont des **estimations algorithmiques**. Elles sont validées sur des **signaux synthétiques** de vérité terrain connue, **pas** sur un corpus de morceaux commerciaux (voir « Limites »).
+> Ce sont des **estimations algorithmiques**. Elles sont validées sur des signaux synthétiques de vérité terrain connue, et **mesurées sur un corpus réel annoté de 59 extraits** (guitare, boucles, piano ; voir `MUSICAL_BENCHMARK.md`) : tempo juste à ±4 % environ 7 fois sur 10, tonalité exacte environ 1 fois sur 2. Aucun morceau pop/rap mixé avec voix n’a encore été évalué (voir « Fiabilité mesurée » et « Limites »).
 
 ## Bibliothèques
 
@@ -47,9 +47,9 @@ Les descripteurs sont calculés **par blocs de 60 s** (avec recouvrement pour la
 
 1. Enveloppe d’onsets désaccentuée (moyenne glissante de 1 s retranchée), puis autocorrélation par FFT, corrigée du biais et normalisée (valeur 1 au décalage nul).
 2. Pics entre **30 et 300 BPM**, position affinée par interpolation parabolique.
-3. Score = force du pic × a priori log-normal centré sur **120 BPM** (écart-type 1 octave). Le meilleur score donne le tempo.
-4. **Ambiguïté moitié/double** : le tempo ×2 ou ×½ est listé en alternative si son score atteint au moins **0,7** fois le meilleur. On ne tranche pas arbitrairement : `ambiguous = true` et les alternatives sont exposées.
-5. **Tempo local** : même estimation sur des fenêtres de 8 s (pas de 2 s), ramenée à l’octave du tempo global. Une médiane glissante détecte les **changements soutenus > 5 %** (segments). S’il y a plusieurs segments, l’octave est rechoisie sur toute la courbe et le tempo principal devient celui du segment le plus long (`bpmSource = "local-tempo"`).
+3. Score = **peigne métrique** × a priori log-normal centré sur **120 BPM** (écart-type 1 octave). Le peigne (1.1.0) est la moyenne de l’autocorrélation à 1, 2, 3 et 4 fois la période du candidat (multiples disponibles seulement ; autocorrélation calculée jusqu’à 4 × la période maximale), plus 0,25 × sa valeur à la demi-période. Un vrai tempo est confirmé par ses multiples ; un pic de figure pointée (rapport 4/3 ou 2/3) ne l’est pas. Le meilleur score donne le tempo.
+4. **Ambiguïté moitié/double** : le tempo ×2 ou ×½ est listé en alternative si son score (peigne × a priori) atteint au moins **0,7** fois le meilleur. On ne tranche pas arbitrairement : `ambiguous = true` et les alternatives sont exposées.
+5. **Tempo local** : même estimation sur des fenêtres de 8 s (pas de 2 s), ramenée à l’octave du tempo global. Une médiane glissante détecte les **changements soutenus > 5 %** (segments). Chaque segment qui s’écarte du tempo global est ensuite **validé** (1.1.0) : il n’est conservé que si le peigne du nouveau tempo, sur la section, vaut au moins **1,5 ×** celui du tempo global (`CHANGE_EVIDENCE`) ; sinon il revient au tempo global et les segments égaux adjacents fusionnent (vrai changement 100 → 130 : rapport ≈ 2,4 ; segments parasites du corpus : ≈ 1,1). S’il reste plusieurs segments, l’octave est rechoisie sur toute la courbe et le tempo principal devient celui du segment le plus long (`bpmSource = "local-tempo"`).
 6. Garde-fous, qui rendent le tempo `unavailable` :
    - `NO_ONSETS` : le 99ᵉ centile de l’enveloppe est < **0,5 dB**. Cas d’un son tenu ou d’une sinusoïde : l’autocorrélation normalisée y verrait une « pulsation parfaite » dans des fluctuations infimes. Mesures : sinusoïdes < 0,12 dB, cadences d’accords ≈ 2 dB, batterie > 10 dB.
    - `NO_CLEAR_PULSE` : la clarté (valeur d’autocorrélation au pic) est < **max(0,08 ; 3/√N)**, N étant le nombre de trames. C’est le plancher de bruit de l’autocorrélation : sans lui, un bruit blanc de 5 s donnait un tempo.
@@ -57,10 +57,10 @@ Les descripteurs sont calculés **par blocs de 60 s** (avec recouvrement pour la
 
 ### Grille rythmique (`beats.py`)
 
-1. `librosa.beat.beat_track` (programmation dynamique, Ellis 2007), tightness 100, initialisé au tempo estimé. Si le tempo varie, la courbe de tempo local lui est passée trame par trame.
-2. Chaque temps est recalé sur le maximum local de l’enveloppe à ±2 trames (±23 ms), avec interpolation parabolique. Les temps sont donnés en **secondes absolues** (0,1 ms près), indépendamment de toute résolution d’affichage.
+1. `librosa.beat.beat_track` (programmation dynamique, Ellis 2007), **tightness 400** (100 en 1.0.0 ; balayage sur le split dev du corpus réel : F 0,40 → 0,49), initialisé au tempo estimé. Si le tempo varie, la courbe de tempo local lui est passée trame par trame.
+2. Chaque temps est recalé sur le maximum local de l’enveloppe à ±2 trames (±23 ms), avec interpolation parabolique. Les temps sont donnés en **secondes absolues** (0,1 ms près), indépendamment de toute résolution d’affichage, et restent strictement croissants (deux temps recalés sur le même pic n’en font qu’un ; correctif 1.1.0).
 3. Statistiques des intervalles (IBI) : moyenne, médiane, écart-type, min, max.
-   - **gigue** = MAD/médiane ;
+   - **gigue** = MAD/médiane, mesurée sur un second suivi souple (tightness 100) : la grille rigide lisse les écarts et masquerait une pulsation irrégulière ;
    - **régularité** = 1 − gigue/0,12 (bornée entre 0 et 1) ;
    - **dérive** = (P90 − P10)/médiane de la courbe de tempo local.
 4. **Stabilité** (distincte de la confiance) :
@@ -75,7 +75,7 @@ Les descripteurs sont calculés **par blocs de 60 s** (avec recouvrement pour la
 ### Tonalité (`key.py`)
 
 1. **Profil de hauteurs** : moyenne des trames du chroma normalisées (somme = 1), pondérée par la racine de leur énergie. Les trames < 1 % de l’énergie médiane sont ignorées.
-2. **Corrélation de Pearson** avec les 24 profils de **Krumhansl–Kessler (1982)** ; la meilleure corrélation (r₁) donne la tonalité.
+2. **Corrélation de Pearson** avec les 24 profils de **Krumhansl–Kessler (1982)** ; la meilleure corrélation (r₁) donne la tonalité. Les profils de Sha’ath (Essentia) ont été essayés en 1.1 : meilleurs sur le split dev (MIREX 0,50 → 0,67) mais moins bons sur test (0,55 → 0,50), donc rejetés.
 3. **Indéterminée** (`unavailable`) si :
 
    | Raison | Condition |
@@ -95,7 +95,10 @@ Les deux indices sont **heuristiques et non calibrés : ce ne sont pas des proba
 - **Tempo** : clarté de la pulsation, c’est-à-dire l’autocorrélation normalisée au tempo retenu (≈ 1 pour un métronome, ≈ 0 pour du bruit). Niveaux : `high` ≥ 0,5, `medium` ≥ 0,25, `low` ≥ 0,08, sinon `insufficient` (tempo indisponible).
 - **Tonalité** : `0,5 × clip((r₁ − 0,5)/0,4) + 0,5 × clip((r₁ − r₂)/0,15)`. Le premier terme mesure l’ajustement au profil, le second l’écart avec la 2ᵉ tonalité. Niveaux : `high` ≥ 0,65, `medium` ≥ 0,4, `low` ≥ 0,2, sinon `insufficient`.
 
-L’interface n’affiche **que le niveau en mots** (« Confiance élevée »), jamais de pourcentage, et précède les tempos de « ≈ ».
+L’interface n’affiche **que le niveau en mots**, jamais de pourcentage, et précède les tempos de « ≈ ». Depuis la mission 03 bis, les mots décrivent ce que l’indice mesure réellement :
+
+- tempo : « Pulsation nette / moyenne / faible ». Sur le corpus réel, le niveau ne prédit **pas** la justesse du BPM (Acc1 : élevé 75 %, moyen 82 %, faible 70 %) ; il dit seulement si la pulsation est marquée ;
+- tonalité : « Indice élevé / moyen / faible ». Le niveau faible discrimine (25 % d’exactes), le niveau élevé plafonne à 60 % d’exactes.
 
 ## Statuts et isolation des échecs
 
@@ -137,7 +140,7 @@ Contrat JSON v1 : `backend/app/analysis/schemas.py`, routes dans `API_CONTRACTS.
 
 ## Validation (signaux synthétiques)
 
-`backend/tests/test_analysis.py` (40 tests) et `test_musical_pipeline.py` (8 tests), avec les générateurs de `tests/synth.py`. Tolérances :
+`backend/tests/test_analysis.py` (43 tests, dont 3 ajoutés en 1.1.0 : beats strictement croissants, segment parasite fusionné, figure pointée) et `test_musical_pipeline.py` (8 tests), avec les générateurs de `tests/synth.py`. Tolérances :
 
 | Cas | Attendu |
 | --- | --- |
@@ -164,6 +167,27 @@ L’e2e API vérifie aussi deux parcours de bout en bout :
 - une sinusoïde de 120 s reste « Indéterminé » ;
 - un morceau généré en JavaScript (`e2e/synth-song.cjs` : batterie 100 BPM, cadences en La mineur) donne « ≈ 100 BPM » (ambiguïté avec 200 signalée), « La mineur », la grille et la navigation temps par temps.
 
+## Fiabilité mesurée (corpus réel, 1.1.0)
+
+Détails, protocole et limites : `MUSICAL_BENCHMARK.md`. Split test (37 extraits tenus à l’écart du réglage), 1.0.0 → 1.1.0 :
+
+| Mesure | 1.0.0 | 1.1.0 |
+| --- | --- | --- |
+| Tempo à ±4 % (Acc1, indéterminés comptés faux) | 51 % | 68 % |
+| Tempo à ±4 % à l’octave près (Acc2) | 73 % | 84 % |
+| Couverture du tempo | 97 % | 92 % |
+| F-mesure des temps à ±70 ms | 0,53 | 0,60 |
+| Tonalité, score MIREX (indéterminés = 0) | 0,55 | 0,55 |
+| Faux changements de tempo | 4 / 30 | 0 / 30 |
+
+Points faibles mesurés :
+
+- classique en rubato (tempo juste 36 %, souvent `NO_CLEAR_PULSE` ou croche au lieu de noire) ;
+- jazz/swing rapide (moitié du tempo) ;
+- grattage accentué sur les contretemps (grille juste en période, décalée d’un demi-temps) ;
+- tonalité du funk (accords de 7ᵉ, mixolydien) et des solos monodiques ;
+- tonalité affirmée sur 3 boucles de percussions sur 9.
+
 ## Performances mesurées
 
 Mesures sur une machine à 4 cœurs, sur un signal synthétique (batterie + accords).
@@ -189,11 +213,12 @@ Job complet dans Docker, FLAC 44,1 kHz stéréo, du `job_started` au `job_comple
 - La mémoire du worker est échantillonnée par `docker stats` toutes les ~2 s ; le job de 2 min, trop court, n’a pas été capturé.
 - Sur 20 min, l’étape la plus longue reste la loudness ffmpeg (5,8 s).
 - **Premier job d’un worker** : environ 3 s de compilation numba restante (21 s sans le cache précompilé dans l’image).
+- **1.1.0** : surcoût d’environ +0,15 s sur 20 min (autocorrélation plus longue pour le peigne, second suivi pour la gigue) ; les descripteurs dominent toujours (3,4 s), mémoire inchangée. Voir `MUSICAL_BENCHMARK.md` › Performances.
 - **Concurrence** : avec `WORKER_CONCURRENCY=2` (défaut), prévoir environ 1 Go de RAM de marge par processus pour des fichiers de 20 min. Les descripteurs utilisent un seul cœur par job.
 
 ## Limites connues
 
-- **Aucune validation sur des enregistrements réels** du commerce : les seuils ont été réglés sur des signaux synthétiques. Il faut s’attendre à plus d’erreurs sur de la musique réelle. La prochaine étape est un petit corpus annoté, sous licence libre.
+- **Évaluation réelle limitée** : 59 extraits (guitare seule, boucles, piano), aucun morceau mixé complet avec voix. Les chiffres de « Fiabilité mesurée » ne se transposent pas tels quels à de la pop ou du rap produits.
 - **Tempo** :
   - les erreurs d’octave restent possibles ; elles sont signalées par `ambiguous`, mais le choix principal dépend de l’a priori à 120 BPM ;
   - la musique sans attaques nettes (nappes, rubato, classique) donne souvent `unavailable` ;

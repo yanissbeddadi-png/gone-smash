@@ -145,6 +145,24 @@ def summarize(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def by_confidence(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Justesse par niveau de confiance affiché : vérifie que « élevée » est réellement plus fiable."""
+    out: dict[str, Any] = {"tempo": {}, "key": {}}
+    for r in rows:
+        t, k, p = r["metrics"]["tempo"], r["metrics"]["key"], r["prediction"]
+        if t and t["answered"]:
+            d = out["tempo"].setdefault(p["tempo"]["confidence"], {"n": 0, "acc1": 0, "acc2": 0})
+            d["n"] += 1
+            d["acc1"] += int(t["acc1"])
+            d["acc2"] += int(t["acc2"])
+        if k and k["answered"]:
+            d = out["key"].setdefault(p["key"]["confidence"], {"n": 0, "exact": 0, "mirex": 0.0})
+            d["n"] += 1
+            d["exact"] += int(k["category"] == "exact")
+            d["mirex"] = round(d["mirex"] + k["score"], 2)
+    return out
+
+
 def group(rows: list[dict[str, Any]], field: str) -> dict[str, Any]:
     out: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
@@ -207,6 +225,7 @@ def run(label: str, split: str = "all", only: set[str] | None = None, jobs: int 
             "bySplit": group(rows, "split"),
             "byFamily": group(rows, "family"),
             "byDataset": group(rows, "dataset"),
+            "byConfidence": by_confidence(rows),
         },
         "items": rows,
     }

@@ -1,0 +1,7924 @@
+{
+ "label": "experiment-v1.1-shaath",
+ "engine": {
+  "name": "sonar-musical",
+  "version": "1.1.0",
+  "gitRev": "59db370",
+  "info": {
+   "name": "sonar-musical",
+   "version": "1.1.0",
+   "schemaVersion": 1,
+   "libraries": {
+    "librosa": "0.11.0",
+    "numpy": "2.3.5",
+    "scipy": "1.18.1"
+   },
+   "parameters": {
+    "sampleRate": 22050,
+    "onset": {
+     "nFft": 2048,
+     "hop": 256,
+     "nMels": 128
+    },
+    "chroma": {
+     "hop": 2048,
+     "binsPerOctave": 36
+    },
+    "tempo": {
+     "rangeBpm": [
+      30.0,
+      300.0
+     ],
+     "priorCenterBpm": 120.0,
+     "combMultiples": 4,
+     "subdivisionWeight": 0.25
+    },
+    "key": {
+     "profiles": "shaath-2011",
+     "windowSeconds": 20.0
+    }
+   }
+  }
+ },
+ "createdAt": "2026-12-03T19:27:46+0000",
+ "platform": {
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "cpus": 4,
+  "jobs": 4
+ },
+ "wallSeconds": 20.2,
+ "split": "all",
+ "summary": {
+  "all": {
+   "n": 59,
+   "tempo": {
+    "n": 59,
+    "coverage": 0.915,
+    "acc1": 0.712,
+    "acc2": 0.847,
+    "acc1Answered": 0.778,
+    "acc2Answered": 0.926,
+    "acc1Tol2": 0.678,
+    "acc1Tol8": 0.712,
+    "acc1OrAlternative": 0.814,
+    "medianAbsError": 0.15,
+    "medianRelError": 0.0016,
+    "categories": {
+     "correct": 42,
+     "other": 4,
+     "half": 4,
+     "unavailable": 5,
+     "double": 4
+    }
+   },
+   "beats": {
+    "n": 36,
+    "coverage": 0.861,
+    "f": 0.555,
+    "precision": 0.566,
+    "recall": 0.57,
+    "cemgil": 0.403,
+    "cmlt": 0.452,
+    "amlt": 0.676,
+    "pScore": 0.578,
+    "fByTolerance": {
+     "0.05": 0.493,
+     "0.07": 0.555,
+     "0.1": 0.581,
+     "0.15": 0.648
+    },
+    "medianAbsOffsetMs": 32.3,
+    "categories": {
+     "phase-offbeat": 4,
+     "correct": 15,
+     "wrong-period": 2,
+     "metrical-half": 3,
+     "unavailable": 5,
+     "drift-or-local-errors": 3,
+     "metrical-double": 3,
+     "constant-offset": 1
+    }
+   },
+   "key": {
+    "n": 41,
+    "coverage": 0.78,
+    "mirexAll": 0.573,
+    "mirexAnswered": 0.734,
+    "exactAll": 0.512,
+    "exactAnswered": 0.656,
+    "categories": {
+     "exact": 21,
+     "other": 3,
+     "parallel": 2,
+     "fifth-above": 3,
+     "undetermined": 9,
+     "fifth-below": 1,
+     "relative": 2
+    }
+   },
+   "keyFalsePositives": {
+    "nonHarmonicItems": 9,
+    "answered": 2
+   },
+   "tempoChangeFalsePositives": {
+    "constantItems": 48,
+    "flagged": 1
+   }
+  },
+  "bySplit": {
+   "dev": {
+    "n": 22,
+    "tempo": {
+     "n": 22,
+     "coverage": 0.909,
+     "acc1": 0.773,
+     "acc2": 0.864,
+     "acc1Answered": 0.85,
+     "acc2Answered": 0.95,
+     "acc1Tol2": 0.727,
+     "acc1Tol8": 0.773,
+     "acc1OrAlternative": 0.773,
+     "medianAbsError": 0.18,
+     "medianRelError": 0.002,
+     "categories": {
+      "correct": 17,
+      "other": 1,
+      "half": 1,
+      "double": 1,
+      "unavailable": 2
+     }
+    },
+    "beats": {
+     "n": 14,
+     "coverage": 0.857,
+     "f": 0.49,
+     "precision": 0.498,
+     "recall": 0.506,
+     "cemgil": 0.365,
+     "cmlt": 0.388,
+     "amlt": 0.669,
+     "pScore": 0.52,
+     "fByTolerance": {
+      "0.05": 0.439,
+      "0.07": 0.49,
+      "0.1": 0.516,
+      "0.15": 0.586
+     },
+     "medianAbsOffsetMs": 29.2,
+     "categories": {
+      "phase-offbeat": 3,
+      "correct": 4,
+      "wrong-period": 1,
+      "metrical-half": 1,
+      "drift-or-local-errors": 2,
+      "metrical-double": 1,
+      "unavailable": 2
+     }
+    },
+    "key": {
+     "n": 17,
+     "coverage": 0.765,
+     "mirexAll": 0.671,
+     "mirexAnswered": 0.877,
+     "exactAll": 0.647,
+     "exactAnswered": 0.846,
+     "categories": {
+      "exact": 11,
+      "parallel": 2,
+      "undetermined": 4
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 2,
+     "answered": 1
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 18,
+     "flagged": 1
+    }
+   },
+   "test": {
+    "n": 37,
+    "tempo": {
+     "n": 37,
+     "coverage": 0.919,
+     "acc1": 0.676,
+     "acc2": 0.838,
+     "acc1Answered": 0.735,
+     "acc2Answered": 0.912,
+     "acc1Tol2": 0.649,
+     "acc1Tol8": 0.676,
+     "acc1OrAlternative": 0.838,
+     "medianAbsError": 0.11,
+     "medianRelError": 0.0009,
+     "categories": {
+      "correct": 25,
+      "half": 3,
+      "unavailable": 3,
+      "other": 3,
+      "double": 3
+     }
+    },
+    "beats": {
+     "n": 22,
+     "coverage": 0.864,
+     "f": 0.597,
+     "precision": 0.609,
+     "recall": 0.611,
+     "cemgil": 0.427,
+     "cmlt": 0.493,
+     "amlt": 0.68,
+     "pScore": 0.615,
+     "fByTolerance": {
+      "0.05": 0.527,
+      "0.07": 0.597,
+      "0.1": 0.622,
+      "0.15": 0.688
+     },
+     "medianAbsOffsetMs": 32.6,
+     "categories": {
+      "correct": 11,
+      "metrical-half": 2,
+      "unavailable": 3,
+      "wrong-period": 1,
+      "drift-or-local-errors": 1,
+      "phase-offbeat": 1,
+      "metrical-double": 2,
+      "constant-offset": 1
+     }
+    },
+    "key": {
+     "n": 24,
+     "coverage": 0.792,
+     "mirexAll": 0.504,
+     "mirexAnswered": 0.637,
+     "exactAll": 0.417,
+     "exactAnswered": 0.526,
+     "categories": {
+      "exact": 10,
+      "other": 3,
+      "fifth-above": 3,
+      "undetermined": 5,
+      "fifth-below": 1,
+      "relative": 2
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 7,
+     "answered": 1
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 30,
+     "flagged": 0
+    }
+   }
+  },
+  "byFamily": {
+   "acoustique": {
+    "n": 5,
+    "tempo": {
+     "n": 5,
+     "coverage": 1.0,
+     "acc1": 1.0,
+     "acc2": 1.0,
+     "acc1Answered": 1.0,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 1.0,
+     "acc1Tol8": 1.0,
+     "acc1OrAlternative": 1.0,
+     "medianAbsError": 0.08,
+     "medianRelError": 0.0006,
+     "categories": {
+      "correct": 5
+     }
+    },
+    "beats": {
+     "n": 5,
+     "coverage": 1.0,
+     "f": 0.783,
+     "precision": 0.789,
+     "recall": 0.777,
+     "cemgil": 0.633,
+     "cmlt": 0.785,
+     "amlt": 0.979,
+     "pScore": 0.788,
+     "fByTolerance": {
+      "0.05": 0.741,
+      "0.07": 0.783,
+      "0.1": 0.794,
+      "0.15": 0.794
+     },
+     "medianAbsOffsetMs": 19.9,
+     "categories": {
+      "phase-offbeat": 1,
+      "correct": 4
+     }
+    },
+    "key": {
+     "n": 5,
+     "coverage": 1.0,
+     "mirexAll": 0.8,
+     "mirexAnswered": 0.8,
+     "exactAll": 0.8,
+     "exactAnswered": 0.8,
+     "categories": {
+      "exact": 4,
+      "other": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 5,
+     "flagged": 0
+    }
+   },
+   "cinematique": {
+    "n": 3,
+    "tempo": {
+     "n": 3,
+     "coverage": 1.0,
+     "acc1": 0.667,
+     "acc2": 1.0,
+     "acc1Answered": 0.667,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 0.667,
+     "acc1Tol8": 0.667,
+     "acc1OrAlternative": 1.0,
+     "medianAbsError": 0.01,
+     "medianRelError": 0.0001,
+     "categories": {
+      "half": 1,
+      "correct": 2
+     }
+    },
+    "beats": {
+     "n": 0
+    },
+    "key": {
+     "n": 1,
+     "coverage": 0.0,
+     "mirexAll": 0.0,
+     "mirexAnswered": null,
+     "exactAll": 0.0,
+     "exactAnswered": null,
+     "categories": {
+      "undetermined": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 1,
+     "answered": 1
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 3,
+     "flagged": 0
+    }
+   },
+   "classique": {
+    "n": 11,
+    "tempo": {
+     "n": 11,
+     "coverage": 0.727,
+     "acc1": 0.364,
+     "acc2": 0.636,
+     "acc1Answered": 0.5,
+     "acc2Answered": 0.875,
+     "acc1Tol2": 0.182,
+     "acc1Tol8": 0.364,
+     "acc1OrAlternative": 0.545,
+     "medianAbsError": 7.54,
+     "medianRelError": 0.0727,
+     "categories": {
+      "double": 3,
+      "unavailable": 3,
+      "correct": 4,
+      "other": 1
+     }
+    },
+    "beats": {
+     "n": 11,
+     "coverage": 0.727,
+     "f": 0.45,
+     "precision": 0.398,
+     "recall": 0.544,
+     "cemgil": 0.305,
+     "cmlt": 0.281,
+     "amlt": 0.524,
+     "pScore": 0.478,
+     "fByTolerance": {
+      "0.05": 0.418,
+      "0.07": 0.45,
+      "0.1": 0.472,
+      "0.15": 0.579
+     },
+     "medianAbsOffsetMs": 34.9,
+     "categories": {
+      "metrical-double": 3,
+      "unavailable": 3,
+      "correct": 4,
+      "constant-offset": 1
+     }
+    },
+    "key": {
+     "n": 11,
+     "coverage": 0.636,
+     "mirexAll": 0.573,
+     "mirexAnswered": 0.9,
+     "exactAll": 0.545,
+     "exactAnswered": 0.857,
+     "categories": {
+      "undetermined": 4,
+      "exact": 6,
+      "relative": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 0,
+     "flagged": 0
+    }
+   },
+   "electro": {
+    "n": 10,
+    "tempo": {
+     "n": 10,
+     "coverage": 1.0,
+     "acc1": 0.8,
+     "acc2": 0.9,
+     "acc1Answered": 0.8,
+     "acc2Answered": 0.9,
+     "acc1Tol2": 0.8,
+     "acc1Tol8": 0.8,
+     "acc1OrAlternative": 0.9,
+     "medianAbsError": 0.07,
+     "medianRelError": 0.0006,
+     "categories": {
+      "correct": 8,
+      "other": 1,
+      "double": 1
+     }
+    },
+    "beats": {
+     "n": 0
+    },
+    "key": {
+     "n": 1,
+     "coverage": 0.0,
+     "mirexAll": 0.0,
+     "mirexAnswered": null,
+     "exactAll": 0.0,
+     "exactAnswered": null,
+     "categories": {
+      "undetermined": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 2,
+     "answered": 1
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 10,
+     "flagged": 0
+    }
+   },
+   "funk": {
+    "n": 5,
+    "tempo": {
+     "n": 5,
+     "coverage": 1.0,
+     "acc1": 0.8,
+     "acc2": 0.8,
+     "acc1Answered": 0.8,
+     "acc2Answered": 0.8,
+     "acc1Tol2": 0.8,
+     "acc1Tol8": 0.8,
+     "acc1OrAlternative": 0.8,
+     "medianAbsError": 0.2,
+     "medianRelError": 0.0021,
+     "categories": {
+      "other": 1,
+      "correct": 4
+     }
+    },
+    "beats": {
+     "n": 5,
+     "coverage": 1.0,
+     "f": 0.825,
+     "precision": 0.821,
+     "recall": 0.831,
+     "cemgil": 0.543,
+     "cmlt": 0.794,
+     "amlt": 0.794,
+     "pScore": 0.882,
+     "fByTolerance": {
+      "0.05": 0.655,
+      "0.07": 0.825,
+      "0.1": 0.883,
+      "0.15": 0.909
+     },
+     "medianAbsOffsetMs": 39.3,
+     "categories": {
+      "wrong-period": 1,
+      "correct": 4
+     }
+    },
+    "key": {
+     "n": 5,
+     "coverage": 0.8,
+     "mirexAll": 0.44,
+     "mirexAnswered": 0.55,
+     "exactAll": 0.2,
+     "exactAnswered": 0.25,
+     "categories": {
+      "exact": 1,
+      "parallel": 1,
+      "fifth-above": 2,
+      "undetermined": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 5,
+     "flagged": 1
+    }
+   },
+   "hip-hop": {
+    "n": 5,
+    "tempo": {
+     "n": 5,
+     "coverage": 1.0,
+     "acc1": 1.0,
+     "acc2": 1.0,
+     "acc1Answered": 1.0,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 1.0,
+     "acc1Tol8": 1.0,
+     "acc1OrAlternative": 1.0,
+     "medianAbsError": 0.01,
+     "medianRelError": 0.0001,
+     "categories": {
+      "correct": 5
+     }
+    },
+    "beats": {
+     "n": 0
+    },
+    "key": {
+     "n": 2,
+     "coverage": 1.0,
+     "mirexAll": 0.6,
+     "mirexAnswered": 0.6,
+     "exactAll": 0.5,
+     "exactAnswered": 0.5,
+     "categories": {
+      "parallel": 1,
+      "exact": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 3,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 5,
+     "flagged": 0
+    }
+   },
+   "jazz": {
+    "n": 5,
+    "tempo": {
+     "n": 5,
+     "coverage": 0.8,
+     "acc1": 0.2,
+     "acc2": 0.8,
+     "acc1Answered": 0.25,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 0.2,
+     "acc1Tol8": 0.2,
+     "acc1OrAlternative": 0.6,
+     "medianAbsError": 80.88,
+     "medianRelError": 0.4991,
+     "categories": {
+      "half": 3,
+      "correct": 1,
+      "unavailable": 1
+     }
+    },
+    "beats": {
+     "n": 5,
+     "coverage": 0.8,
+     "f": 0.382,
+     "precision": 0.547,
+     "recall": 0.3,
+     "cemgil": 0.317,
+     "cmlt": 0.062,
+     "amlt": 0.583,
+     "pScore": 0.304,
+     "fByTolerance": {
+      "0.05": 0.363,
+      "0.07": 0.382,
+      "0.1": 0.402,
+      "0.15": 0.478
+     },
+     "medianAbsOffsetMs": 19.2,
+     "categories": {
+      "metrical-half": 3,
+      "phase-offbeat": 1,
+      "unavailable": 1
+     }
+    },
+    "key": {
+     "n": 5,
+     "coverage": 1.0,
+     "mirexAll": 0.5,
+     "mirexAnswered": 0.5,
+     "exactAll": 0.4,
+     "exactAnswered": 0.4,
+     "categories": {
+      "exact": 2,
+      "fifth-below": 1,
+      "fifth-above": 1,
+      "other": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 5,
+     "flagged": 0
+    }
+   },
+   "live": {
+    "n": 3,
+    "tempo": {
+     "n": 3,
+     "coverage": 1.0,
+     "acc1": 1.0,
+     "acc2": 1.0,
+     "acc1Answered": 1.0,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 1.0,
+     "acc1Tol8": 1.0,
+     "acc1OrAlternative": 1.0,
+     "medianAbsError": 0.02,
+     "medianRelError": 0.0001,
+     "categories": {
+      "correct": 3
+     }
+    },
+    "beats": {
+     "n": 0
+    },
+    "key": {
+     "n": 1,
+     "coverage": 1.0,
+     "mirexAll": 1.0,
+     "mirexAnswered": 1.0,
+     "exactAll": 1.0,
+     "exactAnswered": 1.0,
+     "categories": {
+      "exact": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 2,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 3,
+     "flagged": 0
+    }
+   },
+   "musiques-du-monde": {
+    "n": 2,
+    "tempo": {
+     "n": 2,
+     "coverage": 1.0,
+     "acc1": 1.0,
+     "acc2": 1.0,
+     "acc1Answered": 1.0,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 1.0,
+     "acc1Tol8": 1.0,
+     "acc1OrAlternative": 1.0,
+     "medianAbsError": 0.05,
+     "medianRelError": 0.0003,
+     "categories": {
+      "correct": 2
+     }
+    },
+    "beats": {
+     "n": 0
+    },
+    "key": {
+     "n": 0
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 1,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 2,
+     "flagged": 0
+    }
+   },
+   "pop-acoustique": {
+    "n": 5,
+    "tempo": {
+     "n": 5,
+     "coverage": 0.8,
+     "acc1": 0.8,
+     "acc2": 0.8,
+     "acc1Answered": 1.0,
+     "acc2Answered": 1.0,
+     "acc1Tol2": 0.8,
+     "acc1Tol8": 0.8,
+     "acc1OrAlternative": 0.8,
+     "medianAbsError": 0.09,
+     "medianRelError": 0.0008,
+     "categories": {
+      "correct": 4,
+      "unavailable": 1
+     }
+    },
+    "beats": {
+     "n": 5,
+     "coverage": 0.8,
+     "f": 0.299,
+     "precision": 0.299,
+     "recall": 0.299,
+     "cemgil": 0.208,
+     "cmlt": 0.333,
+     "amlt": 0.686,
+     "pScore": 0.395,
+     "fByTolerance": {
+      "0.05": 0.249,
+      "0.07": 0.299,
+      "0.1": 0.333,
+      "0.15": 0.42
+     },
+     "medianAbsOffsetMs": 158.6,
+     "categories": {
+      "phase-offbeat": 2,
+      "drift-or-local-errors": 1,
+      "correct": 1,
+      "unavailable": 1
+     }
+    },
+    "key": {
+     "n": 5,
+     "coverage": 0.8,
+     "mirexAll": 0.6,
+     "mirexAnswered": 0.75,
+     "exactAll": 0.6,
+     "exactAnswered": 0.75,
+     "categories": {
+      "exact": 3,
+      "undetermined": 1,
+      "other": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 5,
+     "flagged": 0
+    }
+   },
+   "rock": {
+    "n": 5,
+    "tempo": {
+     "n": 5,
+     "coverage": 1.0,
+     "acc1": 0.8,
+     "acc2": 0.8,
+     "acc1Answered": 0.8,
+     "acc2Answered": 0.8,
+     "acc1Tol2": 0.8,
+     "acc1Tol8": 0.8,
+     "acc1OrAlternative": 0.8,
+     "medianAbsError": 0.23,
+     "medianRelError": 0.002,
+     "categories": {
+      "correct": 4,
+      "other": 1
+     }
+    },
+    "beats": {
+     "n": 5,
+     "coverage": 1.0,
+     "f": 0.719,
+     "precision": 0.742,
+     "recall": 0.702,
+     "cemgil": 0.528,
+     "cmlt": 0.665,
+     "amlt": 0.673,
+     "pScore": 0.742,
+     "fByTolerance": {
+      "0.05": 0.621,
+      "0.07": 0.719,
+      "0.1": 0.73,
+      "0.15": 0.794
+     },
+     "medianAbsOffsetMs": 8.9,
+     "categories": {
+      "correct": 2,
+      "drift-or-local-errors": 2,
+      "wrong-period": 1
+     }
+    },
+    "key": {
+     "n": 5,
+     "coverage": 0.8,
+     "mirexAll": 0.66,
+     "mirexAnswered": 0.825,
+     "exactAll": 0.6,
+     "exactAnswered": 0.75,
+     "categories": {
+      "exact": 3,
+      "undetermined": 1,
+      "relative": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 5,
+     "flagged": 0
+    }
+   }
+  },
+  "byDataset": {
+   "asap-maestro": {
+    "n": 11,
+    "tempo": {
+     "n": 11,
+     "coverage": 0.727,
+     "acc1": 0.364,
+     "acc2": 0.636,
+     "acc1Answered": 0.5,
+     "acc2Answered": 0.875,
+     "acc1Tol2": 0.182,
+     "acc1Tol8": 0.364,
+     "acc1OrAlternative": 0.545,
+     "medianAbsError": 7.54,
+     "medianRelError": 0.0727,
+     "categories": {
+      "double": 3,
+      "unavailable": 3,
+      "correct": 4,
+      "other": 1
+     }
+    },
+    "beats": {
+     "n": 11,
+     "coverage": 0.727,
+     "f": 0.45,
+     "precision": 0.398,
+     "recall": 0.544,
+     "cemgil": 0.305,
+     "cmlt": 0.281,
+     "amlt": 0.524,
+     "pScore": 0.478,
+     "fByTolerance": {
+      "0.05": 0.418,
+      "0.07": 0.45,
+      "0.1": 0.472,
+      "0.15": 0.579
+     },
+     "medianAbsOffsetMs": 34.9,
+     "categories": {
+      "metrical-double": 3,
+      "unavailable": 3,
+      "correct": 4,
+      "constant-offset": 1
+     }
+    },
+    "key": {
+     "n": 11,
+     "coverage": 0.636,
+     "mirexAll": 0.573,
+     "mirexAnswered": 0.9,
+     "exactAll": 0.545,
+     "exactAnswered": 0.857,
+     "categories": {
+      "undetermined": 4,
+      "exact": 6,
+      "relative": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 0,
+     "flagged": 0
+    }
+   },
+   "fsld": {
+    "n": 23,
+    "tempo": {
+     "n": 23,
+     "coverage": 1.0,
+     "acc1": 0.87,
+     "acc2": 0.957,
+     "acc1Answered": 0.87,
+     "acc2Answered": 0.957,
+     "acc1Tol2": 0.87,
+     "acc1Tol8": 0.87,
+     "acc1OrAlternative": 0.957,
+     "medianAbsError": 0.02,
+     "medianRelError": 0.0002,
+     "categories": {
+      "correct": 20,
+      "other": 1,
+      "double": 1,
+      "half": 1
+     }
+    },
+    "beats": {
+     "n": 0
+    },
+    "key": {
+     "n": 5,
+     "coverage": 0.6,
+     "mirexAll": 0.44,
+     "mirexAnswered": 0.733,
+     "exactAll": 0.4,
+     "exactAnswered": 0.667,
+     "categories": {
+      "parallel": 1,
+      "exact": 2,
+      "undetermined": 2
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 9,
+     "answered": 2
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 23,
+     "flagged": 0
+    }
+   },
+   "guitarset": {
+    "n": 25,
+    "tempo": {
+     "n": 25,
+     "coverage": 0.92,
+     "acc1": 0.72,
+     "acc2": 0.84,
+     "acc1Answered": 0.783,
+     "acc2Answered": 0.913,
+     "acc1Tol2": 0.72,
+     "acc1Tol8": 0.72,
+     "acc1OrAlternative": 0.8,
+     "medianAbsError": 0.23,
+     "medianRelError": 0.0021,
+     "categories": {
+      "correct": 18,
+      "other": 2,
+      "half": 3,
+      "unavailable": 2
+     }
+    },
+    "beats": {
+     "n": 25,
+     "coverage": 0.92,
+     "f": 0.602,
+     "precision": 0.64,
+     "recall": 0.582,
+     "cemgil": 0.446,
+     "cmlt": 0.527,
+     "amlt": 0.743,
+     "pScore": 0.622,
+     "fByTolerance": {
+      "0.05": 0.526,
+      "0.07": 0.602,
+      "0.1": 0.629,
+      "0.15": 0.679
+     },
+     "medianAbsOffsetMs": 32.3,
+     "categories": {
+      "phase-offbeat": 4,
+      "correct": 11,
+      "wrong-period": 2,
+      "metrical-half": 3,
+      "unavailable": 2,
+      "drift-or-local-errors": 3
+     }
+    },
+    "key": {
+     "n": 25,
+     "coverage": 0.88,
+     "mirexAll": 0.6,
+     "mirexAnswered": 0.682,
+     "exactAll": 0.52,
+     "exactAnswered": 0.591,
+     "categories": {
+      "exact": 13,
+      "other": 3,
+      "parallel": 1,
+      "fifth-above": 3,
+      "undetermined": 3,
+      "fifth-below": 1,
+      "relative": 1
+     }
+    },
+    "keyFalsePositives": {
+     "nonHarmonicItems": 0,
+     "answered": 0
+    },
+    "tempoChangeFalsePositives": {
+     "constantItems": 25,
+     "flagged": 1
+    }
+   }
+  }
+ },
+ "items": [
+  {
+   "id": "gs-00_BN1-129-Eb_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 22.324,
+   "prediction": {
+    "elapsed": 2.571,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 129.45,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.187,
+     "ambiguous": true,
+     "alternatives": [
+      64.73
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 129.45,
+       "strength": 0.187,
+       "score": 0.194
+      },
+      {
+       "bpm": 65.25,
+       "strength": 0.193,
+       "score": 0.185
+      },
+      {
+       "bpm": 86.99,
+       "strength": 0.201,
+       "score": 0.167
+      },
+      {
+       "bpm": 42.95,
+       "strength": 0.185,
+       "score": 0.075
+      },
+      {
+       "bpm": 51.83,
+       "strength": 0.211,
+       "score": 0.074
+      },
+      {
+       "bpm": 273.64,
+       "strength": 0.065,
+       "score": 0.073
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 44
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 3,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.757,
+     "agreement": 1.0,
+     "candidates": [
+      "Eb major 0.705",
+      "G minor 0.547",
+      "Bb major 0.475"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 129.0,
+     "est": 129.45,
+     "answered": true,
+     "absError": 0.45,
+     "relError": 0.0035,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.972,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "medianOffsetMs": -193.5,
+     "phase": -0.416,
+     "driftMsPerMin": null,
+     "ibiRatio": 0.996,
+     "category": "phase-offbeat"
+    },
+    "key": {
+     "ref": "D# major",
+     "est": "D# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-01_BN2-131-B_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 29.306,
+   "prediction": {
+    "elapsed": 2.732,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 130.92,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.288,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 131.46,
+       "strength": 0.288,
+       "score": 0.332
+      },
+      {
+       "bpm": 65.58,
+       "strength": 0.281,
+       "score": 0.229
+      },
+      {
+       "bpm": 87.92,
+       "strength": 0.226,
+       "score": 0.211
+      },
+      {
+       "bpm": 262.78,
+       "strength": 0.217,
+       "score": 0.132
+      },
+      {
+       "bpm": 43.87,
+       "strength": 0.274,
+       "score": 0.1
+      },
+      {
+       "bpm": 52.69,
+       "strength": 0.201,
+       "score": 0.095
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 60
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 11,
+     "mode": "minor",
+     "confidence": "medium",
+     "score": 0.407,
+     "agreement": 0.0,
+     "candidates": [
+      "B minor 0.666",
+      "E major 0.606",
+      "E minor 0.58"
+     ],
+     "alternatives": [
+      "E major",
+      "E minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 131.0,
+     "est": 130.92,
+     "answered": true,
+     "absError": 0.08,
+     "relError": 0.0006,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.971,
+     "precision": 0.981,
+     "recall": 0.962,
+     "cemgil": 0.815,
+     "cmlt": 0.981,
+     "amlt": 0.981,
+     "pScore": 0.981,
+     "fByTolerance": {
+      "0.05": 0.933,
+      "0.07": 0.971,
+      "0.1": 0.99,
+      "0.15": 0.99
+     },
+     "medianOffsetMs": 17.8,
+     "phase": 0.039,
+     "driftMsPerMin": 76.6,
+     "ibiRatio": 0.999,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "B minor",
+     "est": "B minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-02_BN3-119-G_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 32.263,
+   "prediction": {
+    "elapsed": 2.539,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 118.94,
+     "source": "beat-regression",
+     "confidence": "low",
+     "score": 0.221,
+     "ambiguous": true,
+     "alternatives": [
+      59.47
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 118.25,
+       "strength": 0.221,
+       "score": 0.335
+      },
+      {
+       "bpm": 59.34,
+       "strength": 0.219,
+       "score": 0.243
+      },
+      {
+       "bpm": 79.3,
+       "strength": 0.378,
+       "score": 0.211
+      },
+      {
+       "bpm": 230.77,
+       "strength": 0.23,
+       "score": 0.167
+      },
+      {
+       "bpm": 47.57,
+       "strength": 0.352,
+       "score": 0.105
+      },
+      {
+       "bpm": 39.63,
+       "strength": 0.226,
+       "score": 0.105
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 64
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 7,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.35,
+     "agreement": 1.0,
+     "candidates": [
+      "G major 0.599",
+      "D major 0.532",
+      "A minor 0.443"
+     ],
+     "alternatives": [
+      "D major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 119.0,
+     "est": 118.94,
+     "answered": true,
+     "absError": 0.06,
+     "relError": 0.0005,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.963,
+     "precision": 0.963,
+     "recall": 0.963,
+     "cemgil": 0.721,
+     "cmlt": 0.981,
+     "amlt": 0.981,
+     "pScore": 1.0,
+     "fByTolerance": {
+      "0.05": 0.889,
+      "0.07": 0.963,
+      "0.1": 1.0,
+      "0.15": 1.0
+     },
+     "medianOffsetMs": 32.6,
+     "phase": 0.065,
+     "driftMsPerMin": 46.9,
+     "ibiRatio": 1.0,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "G major",
+     "est": "G major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-03_BN3-119-G_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 32.263,
+   "prediction": {
+    "elapsed": 3.739,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 119.02,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.256,
+     "ambiguous": true,
+     "alternatives": [
+      59.51
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 116.57,
+       "strength": 0.256,
+       "score": 0.347
+      },
+      {
+       "bpm": 59.55,
+       "strength": 0.188,
+       "score": 0.259
+      },
+      {
+       "bpm": 79.39,
+       "strength": 0.339,
+       "score": 0.192
+      },
+      {
+       "bpm": 39.85,
+       "strength": 0.274,
+       "score": 0.111
+      },
+      {
+       "bpm": 47.5,
+       "strength": 0.348,
+       "score": 0.091
+      },
+      {
+       "bpm": 254.26,
+       "strength": 0.111,
+       "score": 0.078
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 62
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 7,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.66,
+     "agreement": 1.0,
+     "candidates": [
+      "G major 0.628",
+      "D major 0.378",
+      "B minor 0.356"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 119.0,
+     "est": 119.02,
+     "answered": true,
+     "absError": 0.02,
+     "relError": 0.0002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.991,
+     "precision": 1.0,
+     "recall": 0.981,
+     "cemgil": 0.811,
+     "cmlt": 0.981,
+     "amlt": 0.981,
+     "pScore": 0.981,
+     "fByTolerance": {
+      "0.05": 0.935,
+      "0.07": 0.991,
+      "0.1": 0.991,
+      "0.15": 0.991
+     },
+     "medianOffsetMs": 19.9,
+     "phase": 0.04,
+     "driftMsPerMin": -19.9,
+     "ibiRatio": 0.992,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "G major",
+     "est": "G major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-04_BN3-154-E_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 24.932,
+   "prediction": {
+    "elapsed": 0.379,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 152.58,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.304,
+     "ambiguous": true,
+     "alternatives": [
+      76.29
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 152.58,
+       "strength": 0.304,
+       "score": 0.295
+      },
+      {
+       "bpm": 76.66,
+       "strength": 0.258,
+       "score": 0.265
+      },
+      {
+       "bpm": 102.44,
+       "strength": 0.235,
+       "score": 0.184
+      },
+      {
+       "bpm": 51.18,
+       "strength": 0.227,
+       "score": 0.119
+      },
+      {
+       "bpm": 61.41,
+       "strength": 0.226,
+       "score": 0.117
+      },
+      {
+       "bpm": 38.44,
+       "strength": 0.303,
+       "score": 0.087
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 61
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.967,
+     "agreement": 1.0,
+     "candidates": [
+      "G# minor 0.873",
+      "E major 0.503",
+      "B major 0.482"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 154.0,
+     "est": 152.58,
+     "answered": true,
+     "absError": 1.42,
+     "relError": 0.0092,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.99,
+     "precision": 1.0,
+     "recall": 0.98,
+     "cemgil": 0.817,
+     "cmlt": 0.98,
+     "amlt": 0.98,
+     "pScore": 0.98,
+     "fByTolerance": {
+      "0.05": 0.95,
+      "0.07": 0.99,
+      "0.1": 0.99,
+      "0.15": 0.99
+     },
+     "medianOffsetMs": 15.5,
+     "phase": 0.04,
+     "driftMsPerMin": -47.9,
+     "ibiRatio": 0.997,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "E major",
+     "est": "G# minor",
+     "answered": true,
+     "score": 0.0,
+     "status": "completed",
+     "reason": null,
+     "category": "other",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-00_Funk1-114-Ab_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "funk",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 25.258,
+   "prediction": {
+    "elapsed": 0.155,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 150.42,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.337,
+     "ambiguous": true,
+     "alternatives": [
+      75.21
+     ],
+     "stability": "irregular",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 150.42,
+       "strength": 0.337,
+       "score": 0.192
+      },
+      {
+       "bpm": 75.7,
+       "strength": 0.296,
+       "score": 0.139
+      },
+      {
+       "bpm": 64.51,
+       "strength": 0.046,
+       "score": 0.075
+      },
+      {
+       "bpm": 112.24,
+       "strength": 0.066,
+       "score": 0.074
+      },
+      {
+       "bpm": 91.49,
+       "strength": 0.008,
+       "score": 0.056
+      },
+      {
+       "bpm": 50.26,
+       "strength": 0.149,
+       "score": 0.046
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 59
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.365,
+     "agreement": 1.0,
+     "candidates": [
+      "Ab major 0.582",
+      "G# minor 0.503",
+      "F minor 0.258"
+     ],
+     "alternatives": [
+      "G# minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 114.0,
+     "est": 150.42,
+     "answered": true,
+     "absError": 36.42,
+     "relError": 0.3195,
+     "acc1": false,
+     "acc2": false,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "other",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.4,
+     "precision": 0.362,
+     "recall": 0.447,
+     "cemgil": 0.214,
+     "cmlt": 0.043,
+     "amlt": 0.043,
+     "pScore": 0.468,
+     "fByTolerance": {
+      "0.05": 0.235,
+      "0.07": 0.4,
+      "0.1": 0.471,
+      "0.15": 0.565
+     },
+     "medianOffsetMs": -6.8,
+     "phase": -0.013,
+     "driftMsPerMin": 11.6,
+     "ibiRatio": 0.745,
+     "category": "wrong-period"
+    },
+    "key": {
+     "ref": "G# major",
+     "est": "G# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-01_Funk1-97-C_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "funk",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 29.688,
+   "prediction": {
+    "elapsed": 0.322,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 97.2,
+     "source": "local-tempo",
+     "confidence": "low",
+     "score": 0.19,
+     "ambiguous": true,
+     "alternatives": [
+      194.4
+     ],
+     "stability": "variable",
+     "segments": 2,
+     "candidates": [
+      {
+       "bpm": 97.22,
+       "strength": 0.126,
+       "score": 0.165
+      },
+      {
+       "bpm": 197.07,
+       "strength": 0.187,
+       "score": 0.143
+      },
+      {
+       "bpm": 129.07,
+       "strength": 0.186,
+       "score": 0.127
+      },
+      {
+       "bpm": 77.87,
+       "strength": 0.199,
+       "score": 0.117
+      },
+      {
+       "bpm": 64.43,
+       "strength": 0.112,
+       "score": 0.096
+      },
+      {
+       "bpm": 48.07,
+       "strength": 0.189,
+       "score": 0.069
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 46
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 0,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.804,
+     "agreement": 1.0,
+     "candidates": [
+      "C minor 0.744",
+      "C major 0.5",
+      "Ab major 0.468"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 97.0,
+     "est": 97.2,
+     "answered": true,
+     "absError": 0.2,
+     "relError": 0.0021,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.949,
+     "precision": 0.949,
+     "recall": 0.949,
+     "cemgil": 0.675,
+     "cmlt": 1.0,
+     "amlt": 1.0,
+     "pScore": 1.0,
+     "fByTolerance": {
+      "0.05": 0.821,
+      "0.07": 0.949,
+      "0.1": 1.0,
+      "0.15": 1.0
+     },
+     "medianOffsetMs": 32.3,
+     "phase": 0.052,
+     "driftMsPerMin": -20.2,
+     "ibiRatio": 0.994,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C major",
+     "est": "C minor",
+     "answered": true,
+     "score": 0.2,
+     "status": "completed",
+     "reason": null,
+     "category": "parallel",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": true
+   }
+  },
+  {
+   "id": "gs-02_Funk3-112-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "funk",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 34.284,
+   "prediction": {
+    "elapsed": 0.257,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 112.1,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.375,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 112.21,
+       "strength": 0.375,
+       "score": 0.452
+      },
+      {
+       "bpm": 74.28,
+       "strength": 0.3,
+       "score": 0.265
+      },
+      {
+       "bpm": 56.0,
+       "strength": 0.31,
+       "score": 0.256
+      },
+      {
+       "bpm": 224.49,
+       "strength": 0.441,
+       "score": 0.236
+      },
+      {
+       "bpm": 44.71,
+       "strength": 0.324,
+       "score": 0.116
+      },
+      {
+       "bpm": 37.34,
+       "strength": 0.354,
+       "score": 0.094
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 62
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.216,
+     "agreement": 1.0,
+     "candidates": [
+      "Ab major 0.548",
+      "G# minor 0.502",
+      "Db major 0.487"
+     ],
+     "alternatives": [
+      "G# minor",
+      "Db major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 112.0,
+     "est": 112.1,
+     "answered": true,
+     "absError": 0.1,
+     "relError": 0.0009,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.916,
+     "precision": 0.925,
+     "recall": 0.907,
+     "cemgil": 0.588,
+     "cmlt": 0.963,
+     "amlt": 0.963,
+     "pScore": 0.981,
+     "fByTolerance": {
+      "0.05": 0.748,
+      "0.07": 0.916,
+      "0.1": 0.972,
+      "0.15": 0.991
+     },
+     "medianOffsetMs": 39.3,
+     "phase": 0.073,
+     "driftMsPerMin": -32.9,
+     "ibiRatio": 0.996,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": "G# major",
+     "answered": true,
+     "score": 0.5,
+     "status": "completed",
+     "reason": null,
+     "category": "fifth-above",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-03_Funk3-112-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "funk",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 34.284,
+   "prediction": {
+    "elapsed": 0.389,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 111.5,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.225,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 111.5,
+       "strength": 0.225,
+       "score": 0.32
+      },
+      {
+       "bpm": 74.26,
+       "strength": 0.288,
+       "score": 0.209
+      },
+      {
+       "bpm": 223.49,
+       "strength": 0.269,
+       "score": 0.171
+      },
+      {
+       "bpm": 56.22,
+       "strength": 0.248,
+       "score": 0.161
+      },
+      {
+       "bpm": 37.38,
+       "strength": 0.323,
+       "score": 0.079
+      },
+      {
+       "bpm": 44.68,
+       "strength": 0.226,
+       "score": 0.073
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 63
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.075,
+     "agreement": null,
+     "candidates": [
+      "G# minor 0.437",
+      "Ab major 0.414",
+      "Db major 0.32"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 112.0,
+     "est": 111.5,
+     "answered": true,
+     "absError": 0.5,
+     "relError": 0.0045,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.926,
+     "precision": 0.926,
+     "recall": 0.926,
+     "cemgil": 0.621,
+     "cmlt": 0.981,
+     "amlt": 0.981,
+     "pScore": 0.981,
+     "fByTolerance": {
+      "0.05": 0.704,
+      "0.07": 0.926,
+      "0.1": 0.981,
+      "0.15": 1.0
+     },
+     "medianOffsetMs": 40.7,
+     "phase": 0.076,
+     "driftMsPerMin": -10.8,
+     "ibiRatio": 1.002,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "category": "undetermined",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-04_Funk3-112-C#_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "funk",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 34.284,
+   "prediction": {
+    "elapsed": 0.406,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 111.93,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.274,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 110.76,
+       "strength": 0.274,
+       "score": 0.262
+      },
+      {
+       "bpm": 226.07,
+       "strength": 0.245,
+       "score": 0.139
+      },
+      {
+       "bpm": 55.46,
+       "strength": 0.152,
+       "score": 0.126
+      },
+      {
+       "bpm": 73.74,
+       "strength": 0.178,
+       "score": 0.12
+      },
+      {
+       "bpm": 59.09,
+       "strength": 0.004,
+       "score": 0.093
+      },
+      {
+       "bpm": 44.35,
+       "strength": 0.156,
+       "score": 0.057
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 60
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.704,
+     "agreement": 1.0,
+     "candidates": [
+      "Ab major 0.663",
+      "Db major 0.467",
+      "G# minor 0.441"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 112.0,
+     "est": 111.93,
+     "answered": true,
+     "absError": 0.07,
+     "relError": 0.0006,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.935,
+     "precision": 0.943,
+     "recall": 0.926,
+     "cemgil": 0.618,
+     "cmlt": 0.981,
+     "amlt": 0.981,
+     "pScore": 0.981,
+     "fByTolerance": {
+      "0.05": 0.766,
+      "0.07": 0.935,
+      "0.1": 0.991,
+      "0.15": 0.991
+     },
+     "medianOffsetMs": 39.8,
+     "phase": 0.074,
+     "driftMsPerMin": 25.0,
+     "ibiRatio": 1.001,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": "G# major",
+     "answered": true,
+     "score": 0.5,
+     "status": "completed",
+     "reason": null,
+     "category": "fifth-above",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-00_Jazz2-187-F#_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "jazz",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 20.532,
+   "prediction": {
+    "elapsed": 0.219,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 93.48,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.336,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 93.33,
+       "strength": 0.336,
+       "score": 0.402
+      },
+      {
+       "bpm": 186.32,
+       "strength": 0.475,
+       "score": 0.277
+      },
+      {
+       "bpm": 62.31,
+       "strength": 0.285,
+       "score": 0.17
+      },
+      {
+       "bpm": 46.64,
+       "strength": 0.274,
+       "score": 0.151
+      },
+      {
+       "bpm": 71.71,
+       "strength": 0.027,
+       "score": 0.141
+      },
+      {
+       "bpm": 55.33,
+       "strength": 0.034,
+       "score": 0.082
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 31
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 6,
+     "mode": "minor",
+     "confidence": "low",
+     "score": 0.345,
+     "agreement": null,
+     "candidates": [
+      "F# minor 0.517",
+      "A major 0.42",
+      "D major 0.274"
+     ],
+     "alternatives": [
+      "A major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 187.0,
+     "est": 93.48,
+     "answered": true,
+     "absError": 93.52,
+     "relError": 0.5001,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "half",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.667,
+     "precision": 1.0,
+     "recall": 0.5,
+     "cemgil": 0.604,
+     "cmlt": 0.0,
+     "amlt": 1.0,
+     "pScore": 0.5,
+     "fByTolerance": {
+      "0.05": 0.667,
+      "0.07": 0.667,
+      "0.1": 0.667,
+      "0.15": 0.667
+     },
+     "medianOffsetMs": 7.3,
+     "phase": 0.023,
+     "driftMsPerMin": -48.2,
+     "ibiRatio": 2.001,
+     "category": "metrical-half"
+    },
+    "key": {
+     "ref": "F# minor",
+     "est": "F# minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-01_Jazz3-137-Eb_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "jazz",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 28.023,
+   "prediction": {
+    "elapsed": 0.351,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 137.91,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.227,
+     "ambiguous": true,
+     "alternatives": [
+      68.96
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 137.91,
+       "strength": 0.227,
+       "score": 0.226
+      },
+      {
+       "bpm": 68.85,
+       "strength": 0.239,
+       "score": 0.192
+      },
+      {
+       "bpm": 99.45,
+       "strength": 0.116,
+       "score": 0.109
+      },
+      {
+       "bpm": 84.33,
+       "strength": 0.034,
+       "score": 0.08
+      },
+      {
+       "bpm": 45.55,
+       "strength": 0.248,
+       "score": 0.075
+      },
+      {
+       "bpm": 217.07,
+       "strength": 0.018,
+       "score": 0.062
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 60
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 3,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.883,
+     "agreement": 1.0,
+     "candidates": [
+      "Eb major 0.806",
+      "Ab major 0.551",
+      "G minor 0.534"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 137.0,
+     "est": 137.91,
+     "answered": true,
+     "absError": 0.91,
+     "relError": 0.0066,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.311,
+     "precision": 0.314,
+     "recall": 0.308,
+     "cemgil": 0.252,
+     "cmlt": 0.308,
+     "amlt": 0.529,
+     "pScore": 0.327,
+     "fByTolerance": {
+      "0.05": 0.272,
+      "0.07": 0.311,
+      "0.1": 0.33,
+      "0.15": 0.485
+     },
+     "medianOffsetMs": -145.8,
+     "phase": -0.333,
+     "driftMsPerMin": -436.0,
+     "ibiRatio": 0.991,
+     "category": "phase-offbeat"
+    },
+    "key": {
+     "ref": "D# major",
+     "est": "D# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-02_Jazz3-137-Eb_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "jazz",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 28.023,
+   "prediction": {
+    "elapsed": 0.14,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 68.76,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.305,
+     "ambiguous": true,
+     "alternatives": [
+      137.51
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 68.48,
+       "strength": 0.305,
+       "score": 0.379
+      },
+      {
+       "bpm": 139.22,
+       "strength": 0.293,
+       "score": 0.37
+      },
+      {
+       "bpm": 98.38,
+       "strength": 0.13,
+       "score": 0.169
+      },
+      {
+       "bpm": 45.55,
+       "strength": 0.29,
+       "score": 0.139
+      },
+      {
+       "bpm": 34.28,
+       "strength": 0.649,
+       "score": 0.128
+      },
+      {
+       "bpm": 52.71,
+       "strength": 0.105,
+       "score": 0.128
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 30
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.305,
+     "agreement": 0.0,
+     "candidates": [
+      "Ab major 0.629",
+      "Eb major 0.586",
+      "G# minor 0.474"
+     ],
+     "alternatives": [
+      "Eb major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 137.0,
+     "est": 68.76,
+     "answered": true,
+     "absError": 68.24,
+     "relError": 0.4981,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "half",
+     "refInAlternatives": true
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.597,
+     "precision": 0.92,
+     "recall": 0.442,
+     "cemgil": 0.478,
+     "cmlt": 0.0,
+     "amlt": 0.885,
+     "pScore": 0.442,
+     "fByTolerance": {
+      "0.05": 0.597,
+      "0.07": 0.597,
+      "0.1": 0.597,
+      "0.15": 0.597
+     },
+     "medianOffsetMs": 28.2,
+     "phase": 0.064,
+     "driftMsPerMin": -24.2,
+     "ibiRatio": 1.997,
+     "category": "metrical-half"
+    },
+    "key": {
+     "ref": "D# major",
+     "est": "G# major",
+     "answered": true,
+     "score": 0.0,
+     "status": "completed",
+     "reason": null,
+     "category": "fifth-below",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-03_Jazz3-150-C_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "jazz",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 25.6,
+   "prediction": {
+    "elapsed": 0.204,
+    "status": "partial",
+    "tempo": {
+     "status": "unavailable",
+     "reason": "NO_CLEAR_PULSE",
+     "bpm": null,
+     "source": null,
+     "confidence": "insufficient",
+     "score": 0.055,
+     "ambiguous": null,
+     "alternatives": [],
+     "stability": null,
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 146.54,
+       "strength": 0.055,
+       "score": 0.088
+      },
+      {
+       "bpm": 78.93,
+       "strength": 0.083,
+       "score": 0.066
+      },
+      {
+       "bpm": 50.06,
+       "strength": 0.068,
+       "score": 0.053
+      },
+      {
+       "bpm": 110.92,
+       "strength": 0.007,
+       "score": 0.048
+      },
+      {
+       "bpm": 93.83,
+       "strength": 0.104,
+       "score": 0.045
+      },
+      {
+       "bpm": 37.78,
+       "strength": 0.176,
+       "score": 0.04
+      }
+     ]
+    },
+    "beats": {
+     "status": "unavailable",
+     "reason": "NO_TEMPO",
+     "count": 0
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 7,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.399,
+     "agreement": 1.0,
+     "candidates": [
+      "G major 0.665",
+      "E minor 0.608",
+      "C major 0.417"
+     ],
+     "alternatives": [
+      "E minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 150.0,
+     "est": null,
+     "answered": false,
+     "acc1": false,
+     "acc2": false,
+     "category": "unavailable"
+    },
+    "beats": {
+     "answered": false,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.0,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "category": "unavailable"
+    },
+    "key": {
+     "ref": "C major",
+     "est": "G major",
+     "answered": true,
+     "score": 0.5,
+     "status": "completed",
+     "reason": null,
+     "category": "fifth-above",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-04_Jazz2-187-F#_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "jazz",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 20.532,
+   "prediction": {
+    "elapsed": 0.119,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 92.44,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.113,
+     "ambiguous": true,
+     "alternatives": [
+      184.89
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 92.44,
+       "strength": 0.113,
+       "score": 0.08
+      },
+      {
+       "bpm": 76.22,
+       "strength": 0.045,
+       "score": 0.054
+      },
+      {
+       "bpm": 195.33,
+       "strength": 0.109,
+       "score": 0.051
+      },
+      {
+       "bpm": 53.96,
+       "strength": 0.058,
+       "score": 0.041
+      },
+      {
+       "bpm": 115.58,
+       "strength": 0.055,
+       "score": 0.04
+      },
+      {
+       "bpm": 47.47,
+       "strength": 0.025,
+       "score": 0.036
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 31
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "minor",
+     "confidence": "medium",
+     "score": 0.582,
+     "agreement": 1.0,
+     "candidates": [
+      "G# minor 0.566",
+      "E major 0.376",
+      "C# minor 0.307"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 187.0,
+     "est": 92.44,
+     "answered": true,
+     "absError": 94.56,
+     "relError": 0.5057,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "half",
+     "refInAlternatives": true
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.333,
+     "precision": 0.5,
+     "recall": 0.25,
+     "cemgil": 0.251,
+     "cmlt": 0.0,
+     "amlt": 0.5,
+     "pScore": 0.25,
+     "fByTolerance": {
+      "0.05": 0.278,
+      "0.07": 0.333,
+      "0.1": 0.417,
+      "0.15": 0.639
+     },
+     "medianOffsetMs": 10.3,
+     "phase": 0.032,
+     "driftMsPerMin": 67.0,
+     "ibiRatio": 2.017,
+     "category": "metrical-half"
+    },
+    "key": {
+     "ref": "F# minor",
+     "est": "G# minor",
+     "answered": true,
+     "score": 0.0,
+     "status": "completed",
+     "reason": null,
+     "category": "other",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-00_Rock3-117-Bb_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "rock",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 32.816,
+   "prediction": {
+    "elapsed": 0.312,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 116.77,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.102,
+     "ambiguous": true,
+     "alternatives": [
+      58.39
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 116.77,
+       "strength": 0.102,
+       "score": 0.273
+      },
+      {
+       "bpm": 78.18,
+       "strength": 0.28,
+       "score": 0.243
+      },
+      {
+       "bpm": 155.71,
+       "strength": 0.373,
+       "score": 0.211
+      },
+      {
+       "bpm": 58.51,
+       "strength": 0.263,
+       "score": 0.195
+      },
+      {
+       "bpm": 234.71,
+       "strength": 0.244,
+       "score": 0.138
+      },
+      {
+       "bpm": 93.91,
+       "strength": 0.232,
+       "score": 0.117
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 63
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 10,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.308,
+     "agreement": 1.0,
+     "candidates": [
+      "Bb major 0.708",
+      "G minor 0.693",
+      "F major 0.433"
+     ],
+     "alternatives": [
+      "G minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 117.0,
+     "est": 116.77,
+     "answered": true,
+     "absError": 0.23,
+     "relError": 0.002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "cemgil": 0.754,
+     "cmlt": 1.0,
+     "amlt": 1.0,
+     "pScore": 1.0,
+     "fByTolerance": {
+      "0.05": 0.87,
+      "0.07": 1.0,
+      "0.1": 1.0,
+      "0.15": 1.0
+     },
+     "medianOffsetMs": 26.2,
+     "phase": 0.051,
+     "driftMsPerMin": 37.6,
+     "ibiRatio": 0.994,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "A# major",
+     "est": "A# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-01_Rock2-85-F_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "rock",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 45.173,
+   "prediction": {
+    "elapsed": 0.5,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 84.83,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.23,
+     "ambiguous": true,
+     "alternatives": [
+      169.66
+     ],
+     "stability": "irregular",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 84.83,
+       "strength": 0.23,
+       "score": 0.231
+      },
+      {
+       "bpm": 171.18,
+       "strength": 0.301,
+       "score": 0.229
+      },
+      {
+       "bpm": 112.73,
+       "strength": 0.284,
+       "score": 0.186
+      },
+      {
+       "bpm": 68.31,
+       "strength": 0.245,
+       "score": 0.142
+      },
+      {
+       "bpm": 56.33,
+       "strength": 0.157,
+       "score": 0.139
+      },
+      {
+       "bpm": 48.41,
+       "strength": 0.241,
+       "score": 0.084
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 63
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.055,
+     "agreement": null,
+     "candidates": [
+      "Eb major 0.511",
+      "Ab major 0.499",
+      "G minor 0.451"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 85.0,
+     "est": 84.83,
+     "answered": true,
+     "absError": 0.17,
+     "relError": 0.002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.643,
+     "precision": 0.643,
+     "recall": 0.643,
+     "cemgil": 0.453,
+     "cmlt": 0.732,
+     "amlt": 0.732,
+     "pScore": 0.804,
+     "fByTolerance": {
+      "0.05": 0.518,
+      "0.07": 0.643,
+      "0.1": 0.679,
+      "0.15": 0.839
+     },
+     "medianOffsetMs": 8.9,
+     "phase": 0.013,
+     "driftMsPerMin": 70.3,
+     "ibiRatio": 0.999,
+     "category": "drift-or-local-errors"
+    },
+    "key": {
+     "ref": "F minor",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "category": "undetermined",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-02_Rock1-90-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "rock",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 32.0,
+   "prediction": {
+    "elapsed": 0.341,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 89.98,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.621,
+     "ambiguous": true,
+     "alternatives": [
+      179.97
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 89.86,
+       "strength": 0.621,
+       "score": 0.523
+      },
+      {
+       "bpm": 181.16,
+       "strength": 0.321,
+       "score": 0.393
+      },
+      {
+       "bpm": 59.94,
+       "strength": 0.374,
+       "score": 0.257
+      },
+      {
+       "bpm": 119.3,
+       "strength": 0.096,
+       "score": 0.248
+      },
+      {
+       "bpm": 45.0,
+       "strength": 0.472,
+       "score": 0.226
+      },
+      {
+       "bpm": 71.85,
+       "strength": 0.122,
+       "score": 0.183
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 46
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 1,
+     "mode": "major",
+     "confidence": "medium",
+     "score": 0.445,
+     "agreement": 1.0,
+     "candidates": [
+      "Db major 0.644",
+      "C# minor 0.565",
+      "Ab major 0.52"
+     ],
+     "alternatives": [
+      "C# minor",
+      "Ab major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 90.0,
+     "est": 89.98,
+     "answered": true,
+     "absError": 0.02,
+     "relError": 0.0002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.975,
+     "precision": 0.975,
+     "recall": 0.975,
+     "cemgil": 0.597,
+     "cmlt": 1.0,
+     "amlt": 1.0,
+     "pScore": 1.0,
+     "fByTolerance": {
+      "0.05": 0.775,
+      "0.07": 0.975,
+      "0.1": 0.975,
+      "0.15": 1.0
+     },
+     "medianOffsetMs": 42.0,
+     "phase": 0.063,
+     "driftMsPerMin": 22.7,
+     "ibiRatio": 1.002,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": "C# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-03_Rock1-130-A_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "rock",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 22.147,
+   "prediction": {
+    "elapsed": 0.214,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 87.18,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.48,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 87.18,
+       "strength": 0.48,
+       "score": 0.334
+      },
+      {
+       "bpm": 129.05,
+       "strength": 0.318,
+       "score": 0.334
+      },
+      {
+       "bpm": 65.12,
+       "strength": 0.233,
+       "score": 0.209
+      },
+      {
+       "bpm": 262.86,
+       "strength": 0.219,
+       "score": 0.164
+      },
+      {
+       "bpm": 43.33,
+       "strength": 0.363,
+       "score": 0.14
+      },
+      {
+       "bpm": 52.19,
+       "strength": 0.317,
+       "score": 0.117
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 32
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 9,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.652,
+     "agreement": 1.0,
+     "candidates": [
+      "A major 0.727",
+      "A minor 0.617",
+      "D major 0.423"
+     ],
+     "alternatives": [
+      "A minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 130.0,
+     "est": 87.18,
+     "answered": true,
+     "absError": 42.82,
+     "relError": 0.3294,
+     "acc1": false,
+     "acc2": false,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "other",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.355,
+     "precision": 0.44,
+     "recall": 0.297,
+     "cemgil": 0.291,
+     "cmlt": 0.0,
+     "amlt": 0.04,
+     "pScore": 0.297,
+     "fByTolerance": {
+      "0.05": 0.323,
+      "0.07": 0.355,
+      "0.1": 0.355,
+      "0.15": 0.452
+     },
+     "medianOffsetMs": -1.8,
+     "phase": -0.004,
+     "driftMsPerMin": -25.1,
+     "ibiRatio": 1.461,
+     "category": "wrong-period"
+    },
+    "key": {
+     "ref": "A major",
+     "est": "A major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-04_Rock3-117-Bb_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "rock",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 32.816,
+   "prediction": {
+    "elapsed": 0.294,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 115.13,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.284,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 115.13,
+       "strength": 0.284,
+       "score": 0.203
+      },
+      {
+       "bpm": 57.6,
+       "strength": 0.109,
+       "score": 0.115
+      },
+      {
+       "bpm": 229.1,
+       "strength": 0.169,
+       "score": 0.107
+      },
+      {
+       "bpm": 79.3,
+       "strength": 0.107,
+       "score": 0.096
+      },
+      {
+       "bpm": 47.3,
+       "strength": 0.135,
+       "score": 0.054
+      },
+      {
+       "bpm": 39.69,
+       "strength": 0.089,
+       "score": 0.04
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 57
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 7,
+     "mode": "minor",
+     "confidence": "medium",
+     "score": 0.52,
+     "agreement": 1.0,
+     "candidates": [
+      "G minor 0.661",
+      "Bb major 0.566",
+      "Eb major 0.453"
+     ],
+     "alternatives": [
+      "Bb major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 117.0,
+     "est": 115.13,
+     "answered": true,
+     "absError": 1.87,
+     "relError": 0.016,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.621,
+     "precision": 0.653,
+     "recall": 0.593,
+     "cemgil": 0.546,
+     "cmlt": 0.593,
+     "amlt": 0.593,
+     "pScore": 0.611,
+     "fByTolerance": {
+      "0.05": 0.621,
+      "0.07": 0.621,
+      "0.1": 0.641,
+      "0.15": 0.68
+     },
+     "medianOffsetMs": 0.2,
+     "phase": 0.0,
+     "driftMsPerMin": 124.8,
+     "ibiRatio": 1.008,
+     "category": "drift-or-local-errors"
+    },
+    "key": {
+     "ref": "A# major",
+     "est": "G minor",
+     "answered": true,
+     "score": 0.3,
+     "status": "completed",
+     "reason": null,
+     "category": "relative",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-00_SS1-100-C#_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "pop-acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 28.8,
+   "prediction": {
+    "elapsed": 0.207,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 99.64,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.255,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 99.44,
+       "strength": 0.255,
+       "score": 0.277
+      },
+      {
+       "bpm": 134.66,
+       "strength": 0.121,
+       "score": 0.165
+      },
+      {
+       "bpm": 198.43,
+       "strength": 0.222,
+       "score": 0.159
+      },
+      {
+       "bpm": 65.94,
+       "strength": 0.175,
+       "score": 0.144
+      },
+      {
+       "bpm": 80.86,
+       "strength": 0.143,
+       "score": 0.139
+      },
+      {
+       "bpm": 50.27,
+       "strength": 0.163,
+       "score": 0.134
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 46
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 1,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.817,
+     "agreement": 1.0,
+     "candidates": [
+      "Db major 0.754",
+      "F minor 0.568",
+      "Bb minor 0.522"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 100.0,
+     "est": 99.64,
+     "answered": true,
+     "absError": 0.36,
+     "relError": 0.0036,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.003,
+     "cmlt": 0.026,
+     "amlt": 0.846,
+     "pScore": 0.128,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.128
+     },
+     "medianOffsetMs": -248.9,
+     "phase": -0.415,
+     "driftMsPerMin": null,
+     "ibiRatio": 1.006,
+     "category": "phase-offbeat"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": "C# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-01_SS1-100-C#_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "pop-acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 28.8,
+   "prediction": {
+    "elapsed": 0.505,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 99.87,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.259,
+     "ambiguous": true,
+     "alternatives": [
+      199.74
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 99.98,
+       "strength": 0.259,
+       "score": 0.318
+      },
+      {
+       "bpm": 202.27,
+       "strength": 0.358,
+       "score": 0.252
+      },
+      {
+       "bpm": 132.54,
+       "strength": 0.163,
+       "score": 0.184
+      },
+      {
+       "bpm": 66.98,
+       "strength": 0.253,
+       "score": 0.163
+      },
+      {
+       "bpm": 80.35,
+       "strength": 0.194,
+       "score": 0.133
+      },
+      {
+       "bpm": 50.2,
+       "strength": 0.275,
+       "score": 0.133
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 47
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.122,
+     "agreement": null,
+     "candidates": [
+      "C# minor 0.52",
+      "E major 0.491",
+      "G# minor 0.462"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 100.0,
+     "est": 99.87,
+     "answered": true,
+     "absError": 0.13,
+     "relError": 0.0013,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.513,
+     "precision": 0.513,
+     "recall": 0.513,
+     "cemgil": 0.406,
+     "cmlt": 0.692,
+     "amlt": 0.692,
+     "pScore": 0.846,
+     "fByTolerance": {
+      "0.05": 0.462,
+      "0.07": 0.513,
+      "0.1": 0.667,
+      "0.15": 0.974
+     },
+     "medianOffsetMs": -68.2,
+     "phase": -0.114,
+     "driftMsPerMin": 299.6,
+     "ibiRatio": 1.002,
+     "category": "drift-or-local-errors"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "category": "undetermined",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-02_SS2-107-Ab_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "pop-acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 35.886,
+   "prediction": {
+    "elapsed": 0.379,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 107.01,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.461,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 107.03,
+       "strength": 0.461,
+       "score": 0.556
+      },
+      {
+       "bpm": 71.21,
+       "strength": 0.5,
+       "score": 0.33
+      },
+      {
+       "bpm": 215.38,
+       "strength": 0.404,
+       "score": 0.316
+      },
+      {
+       "bpm": 53.64,
+       "strength": 0.461,
+       "score": 0.312
+      },
+      {
+       "bpm": 42.97,
+       "strength": 0.478,
+       "score": 0.136
+      },
+      {
+       "bpm": 35.72,
+       "strength": 0.392,
+       "score": 0.121
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 63
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.749,
+     "agreement": 1.0,
+     "candidates": [
+      "G# minor 0.699",
+      "Ab major 0.453",
+      "E major 0.338"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 107.0,
+     "est": 107.01,
+     "answered": true,
+     "absError": 0.01,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.982,
+     "precision": 0.982,
+     "recall": 0.982,
+     "cemgil": 0.631,
+     "cmlt": 0.945,
+     "amlt": 0.945,
+     "pScore": 1.0,
+     "fByTolerance": {
+      "0.05": 0.782,
+      "0.07": 0.982,
+      "0.1": 1.0,
+      "0.15": 1.0
+     },
+     "medianOffsetMs": 39.0,
+     "phase": 0.069,
+     "driftMsPerMin": -5.0,
+     "ibiRatio": 1.003,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "G# minor",
+     "est": "G# minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-03_SS1-100-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "pop-acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 28.8,
+   "prediction": {
+    "elapsed": 0.165,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 99.96,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.642,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 100.09,
+       "strength": 0.642,
+       "score": 0.649
+      },
+      {
+       "bpm": 49.96,
+       "strength": 0.587,
+       "score": 0.333
+      },
+      {
+       "bpm": 199.74,
+       "strength": 0.246,
+       "score": 0.327
+      },
+      {
+       "bpm": 66.53,
+       "strength": 0.23,
+       "score": 0.287
+      },
+      {
+       "bpm": 80.07,
+       "strength": 0.01,
+       "score": 0.162
+      },
+      {
+       "bpm": 33.34,
+       "strength": 0.633,
+       "score": 0.117
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 44
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 1,
+     "mode": "major",
+     "confidence": "medium",
+     "score": 0.552,
+     "agreement": 1.0,
+     "candidates": [
+      "Db major 0.675",
+      "Ab major 0.575",
+      "C# minor 0.476"
+     ],
+     "alternatives": [
+      "Ab major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 100.0,
+     "est": 99.96,
+     "answered": true,
+     "absError": 0.04,
+     "relError": 0.0004,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.947,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "medianOffsetMs": -280.3,
+     "phase": -0.467,
+     "driftMsPerMin": null,
+     "ibiRatio": 1.002,
+     "category": "phase-offbeat"
+    },
+    "key": {
+     "ref": "C# major",
+     "est": "C# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "gs-04_SS2-88-F_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "pop-acoustique",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 43.629,
+   "prediction": {
+    "elapsed": 0.613,
+    "status": "partial",
+    "tempo": {
+     "status": "unavailable",
+     "reason": "NO_CLEAR_PULSE",
+     "bpm": null,
+     "source": null,
+     "confidence": "insufficient",
+     "score": 0.022,
+     "ambiguous": null,
+     "alternatives": [],
+     "stability": null,
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 105.69,
+       "strength": 0.022,
+       "score": 0.054
+      },
+      {
+       "bpm": 102.08,
+       "strength": 0.018,
+       "score": 0.043
+      },
+      {
+       "bpm": 113.87,
+       "strength": 0.024,
+       "score": 0.043
+      },
+      {
+       "bpm": 79.68,
+       "strength": 0.004,
+       "score": 0.041
+      },
+      {
+       "bpm": 87.04,
+       "strength": 0.051,
+       "score": 0.037
+      },
+      {
+       "bpm": 58.89,
+       "strength": 0.038,
+       "score": 0.035
+      }
+     ]
+    },
+    "beats": {
+     "status": "unavailable",
+     "reason": "NO_TEMPO",
+     "count": 0
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 3,
+     "mode": "major",
+     "confidence": "medium",
+     "score": 0.539,
+     "agreement": 0.667,
+     "candidates": [
+      "Eb major 0.689",
+      "Ab major 0.598",
+      "C minor 0.544"
+     ],
+     "alternatives": [
+      "Ab major",
+      "C minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 88.0,
+     "est": null,
+     "answered": false,
+     "acc1": false,
+     "acc2": false,
+     "category": "unavailable"
+    },
+    "beats": {
+     "answered": false,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.0,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "category": "unavailable"
+    },
+    "key": {
+     "ref": "F minor",
+     "est": "D# major",
+     "answered": true,
+     "score": 0.0,
+     "status": "completed",
+     "reason": null,
+     "category": "other",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-192346",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "hip-hop",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 13.715,
+   "prediction": {
+    "elapsed": 0.229,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 140.0,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.455,
+     "ambiguous": true,
+     "alternatives": [
+      70.0
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 139.84,
+       "strength": 0.455,
+       "score": 0.574
+      },
+      {
+       "bpm": 93.55,
+       "strength": 0.53,
+       "score": 0.513
+      },
+      {
+       "bpm": 70.11,
+       "strength": 0.475,
+       "score": 0.494
+      },
+      {
+       "bpm": 111.92,
+       "strength": 0.196,
+       "score": 0.328
+      },
+      {
+       "bpm": 187.7,
+       "strength": 0.21,
+       "score": 0.3
+      },
+      {
+       "bpm": 56.0,
+       "strength": 0.449,
+       "score": 0.28
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 31
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.366,
+     "agreement": null,
+     "candidates": [
+      "Bb minor 0.28",
+      "A minor 0.17",
+      "G# minor 0.162"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 140.0,
+     "est": 140.0,
+     "answered": true,
+     "absError": 0.0,
+     "relError": 0.0,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-200897",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "hip-hop",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 20.872,
+   "prediction": {
+    "elapsed": 0.289,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 91.98,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.317,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 92.18,
+       "strength": 0.317,
+       "score": 0.498
+      },
+      {
+       "bpm": 122.47,
+       "strength": 0.251,
+       "score": 0.289
+      },
+      {
+       "bpm": 184.5,
+       "strength": 0.508,
+       "score": 0.244
+      },
+      {
+       "bpm": 61.41,
+       "strength": 0.16,
+       "score": 0.224
+      },
+      {
+       "bpm": 46.03,
+       "strength": 0.206,
+       "score": 0.219
+      },
+      {
+       "bpm": 52.58,
+       "strength": 0.443,
+       "score": 0.198
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 29
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 7,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.242,
+     "agreement": 1.0,
+     "candidates": [
+      "G major 0.579",
+      "G minor 0.536",
+      "C minor 0.436"
+     ],
+     "alternatives": [
+      "G minor",
+      "C minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 92.0,
+     "est": 91.98,
+     "answered": true,
+     "absError": 0.02,
+     "relError": 0.0002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": {
+     "ref": "G minor",
+     "est": "G major",
+     "answered": true,
+     "score": 0.2,
+     "status": "completed",
+     "reason": null,
+     "category": "parallel",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-151762",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "hip-hop",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 9.897,
+   "prediction": {
+    "elapsed": 0.326,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 96.99,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.497,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 97.12,
+       "strength": 0.497,
+       "score": 0.761
+      },
+      {
+       "bpm": 194.31,
+       "strength": 0.503,
+       "score": 0.427
+      },
+      {
+       "bpm": 48.48,
+       "strength": 0.759,
+       "score": 0.394
+      },
+      {
+       "bpm": 64.62,
+       "strength": 0.47,
+       "score": 0.38
+      },
+      {
+       "bpm": 128.19,
+       "strength": 0.043,
+       "score": 0.251
+      },
+      {
+       "bpm": 77.87,
+       "strength": 0.104,
+       "score": 0.197
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 15
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.227,
+     "agreement": null,
+     "candidates": [
+      "G minor 0.359",
+      "G major 0.291",
+      "F# minor 0.117"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 97.0,
+     "est": 96.99,
+     "answered": true,
+     "absError": 0.01,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-69606",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "hip-hop",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 11.163,
+   "prediction": {
+    "elapsed": 0.261,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 85.99,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.874,
+     "ambiguous": true,
+     "alternatives": [
+      171.98
+     ],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 86.05,
+       "strength": 0.874,
+       "score": 0.903
+      },
+      {
+       "bpm": 172.14,
+       "strength": 0.655,
+       "score": 0.669
+      },
+      {
+       "bpm": 57.36,
+       "strength": 0.648,
+       "score": 0.404
+      },
+      {
+       "bpm": 114.72,
+       "strength": 0.031,
+       "score": 0.382
+      },
+      {
+       "bpm": 43.01,
+       "strength": 0.86,
+       "score": 0.344
+      },
+      {
+       "bpm": 68.76,
+       "strength": 0.025,
+       "score": 0.264
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 13
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 0,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.965,
+     "agreement": null,
+     "candidates": [
+      "C minor 0.872",
+      "Eb major 0.684",
+      "Ab major 0.498"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 86.0,
+     "est": 85.99,
+     "answered": true,
+     "absError": 0.01,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": {
+     "ref": "C minor",
+     "est": "C minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-175551",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "hip-hop",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 8.0,
+   "prediction": {
+    "elapsed": 0.284,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 119.94,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.611,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 119.98,
+       "strength": 0.611,
+       "score": 0.933
+      },
+      {
+       "bpm": 60.01,
+       "strength": 0.896,
+       "score": 0.63
+      },
+      {
+       "bpm": 79.83,
+       "strength": 0.738,
+       "score": 0.606
+      },
+      {
+       "bpm": 241.35,
+       "strength": 0.71,
+       "score": 0.437
+      },
+      {
+       "bpm": 48.0,
+       "strength": 0.745,
+       "score": 0.278
+      },
+      {
+       "bpm": 40.01,
+       "strength": 0.627,
+       "score": 0.258
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 15
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.064,
+     "agreement": null,
+     "candidates": [
+      "Ab major 0.226",
+      "G# minor 0.207",
+      "F minor 0.207"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 119.94,
+     "answered": true,
+     "absError": 0.06,
+     "relError": 0.0005,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-192443",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "electro",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 8.0,
+   "prediction": {
+    "elapsed": 0.322,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 120.03,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.854,
+     "ambiguous": true,
+     "alternatives": [
+      60.01
+     ],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 120.03,
+       "strength": 0.854,
+       "score": 0.889
+      },
+      {
+       "bpm": 60.02,
+       "strength": 0.971,
+       "score": 0.682
+      },
+      {
+       "bpm": 40.01,
+       "strength": 0.829,
+       "score": 0.239
+      },
+      {
+       "bpm": 30.01,
+       "strength": 0.925,
+       "score": 0.156
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 13
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.174,
+     "agreement": null,
+     "candidates": [
+      "C major 0.551",
+      "C minor 0.518",
+      "A minor 0.326"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 120.03,
+     "answered": true,
+     "absError": 0.03,
+     "relError": 0.0003,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-85264",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "electro",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 16.0,
+   "prediction": {
+    "elapsed": 0.289,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 120.01,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.446,
+     "ambiguous": true,
+     "alternatives": [
+      60.0
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 120.03,
+       "strength": 0.446,
+       "score": 0.644
+      },
+      {
+       "bpm": 60.02,
+       "strength": 0.523,
+       "score": 0.473
+      },
+      {
+       "bpm": 80.11,
+       "strength": 0.266,
+       "score": 0.402
+      },
+      {
+       "bpm": 156.69,
+       "strength": 0.338,
+       "score": 0.324
+      },
+      {
+       "bpm": 96.91,
+       "strength": 0.308,
+       "score": 0.298
+      },
+      {
+       "bpm": 237.45,
+       "strength": 0.367,
+       "score": 0.28
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 32
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.277,
+     "agreement": null,
+     "candidates": [
+      "Db major 0.33",
+      "D minor 0.247",
+      "C# minor 0.199"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 120.01,
+     "answered": true,
+     "absError": 0.01,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": {
+     "ref": "C minor",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "category": "undetermined",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-128493",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "electro",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 6.4,
+   "prediction": {
+    "elapsed": 0.234,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 149.53,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.367,
+     "ambiguous": true,
+     "alternatives": [
+      74.77
+     ],
+     "stability": "variable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 149.53,
+       "strength": 0.367,
+       "score": 0.435
+      },
+      {
+       "bpm": 100.17,
+       "strength": 0.308,
+       "score": 0.355
+      },
+      {
+       "bpm": 75.19,
+       "strength": 0.218,
+       "score": 0.31
+      },
+      {
+       "bpm": 85.51,
+       "strength": 0.408,
+       "score": 0.308
+      },
+      {
+       "bpm": 119.47,
+       "strength": 0.267,
+       "score": 0.302
+      },
+      {
+       "bpm": 60.06,
+       "strength": 0.346,
+       "score": 0.271
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 13
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 5,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.662,
+     "agreement": null,
+     "candidates": [
+      "F major 0.63",
+      "F minor 0.43",
+      "Bb major 0.391"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 150.0,
+     "est": 149.53,
+     "answered": true,
+     "absError": 0.47,
+     "relError": 0.0031,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-276804",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 31.937,
+   "prediction": {
+    "elapsed": 0.287,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 121.6,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.374,
+     "ambiguous": true,
+     "alternatives": [
+      60.8
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 120.02,
+       "strength": 0.374,
+       "score": 0.416
+      },
+      {
+       "bpm": 60.1,
+       "strength": 0.388,
+       "score": 0.301
+      },
+      {
+       "bpm": 80.47,
+       "strength": 0.299,
+       "score": 0.292
+      },
+      {
+       "bpm": 240.34,
+       "strength": 0.33,
+       "score": 0.216
+      },
+      {
+       "bpm": 96.93,
+       "strength": 0.01,
+       "score": 0.175
+      },
+      {
+       "bpm": 161.14,
+       "strength": 0.038,
+       "score": 0.168
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 63
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.503,
+     "agreement": null,
+     "candidates": [
+      "F# minor 0.606",
+      "D major 0.495",
+      "G major 0.325"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 121.6,
+     "answered": true,
+     "absError": 1.6,
+     "relError": 0.0133,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-222461",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 66.0,
+   "prediction": {
+    "elapsed": 0.877,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 120.0,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.587,
+     "ambiguous": true,
+     "alternatives": [
+      60.0
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 119.95,
+       "strength": 0.587,
+       "score": 0.742
+      },
+      {
+       "bpm": 60.03,
+       "strength": 0.706,
+       "score": 0.551
+      },
+      {
+       "bpm": 79.89,
+       "strength": 0.313,
+       "score": 0.435
+      },
+      {
+       "bpm": 240.41,
+       "strength": 0.315,
+       "score": 0.305
+      },
+      {
+       "bpm": 96.16,
+       "strength": 0.271,
+       "score": 0.299
+      },
+      {
+       "bpm": 159.96,
+       "strength": 0.258,
+       "score": 0.298
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 131
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.546,
+     "agreement": null,
+     "candidates": [
+      "C major 0.729",
+      "C minor 0.651",
+      "A minor 0.444"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 120.0,
+     "answered": true,
+     "absError": 0.0,
+     "relError": 0.0,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-125367",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 13.714,
+   "prediction": {
+    "elapsed": 0.23,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 139.89,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.528,
+     "ambiguous": true,
+     "alternatives": [
+      69.94
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 138.93,
+       "strength": 0.528,
+       "score": 0.348
+      },
+      {
+       "bpm": 69.53,
+       "strength": 0.249,
+       "score": 0.249
+      },
+      {
+       "bpm": 93.51,
+       "strength": 0.19,
+       "score": 0.201
+      },
+      {
+       "bpm": 82.03,
+       "strength": 0.076,
+       "score": 0.151
+      },
+      {
+       "bpm": 103.17,
+       "strength": 0.162,
+       "score": 0.149
+      },
+      {
+       "bpm": 280.5,
+       "strength": 0.316,
+       "score": 0.148
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 27
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.435,
+     "agreement": null,
+     "candidates": [
+      "G minor 0.702",
+      "Eb major 0.647",
+      "C minor 0.601"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 140.0,
+     "est": 139.89,
+     "answered": true,
+     "absError": 0.11,
+     "relError": 0.0008,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-127338",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 6.857,
+   "prediction": {
+    "elapsed": 0.267,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 139.96,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.51,
+     "ambiguous": true,
+     "alternatives": [
+      69.98
+     ],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 140.76,
+       "strength": 0.51,
+       "score": 0.606
+      },
+      {
+       "bpm": 69.83,
+       "strength": 0.547,
+       "score": 0.55
+      },
+      {
+       "bpm": 93.34,
+       "strength": 0.051,
+       "score": 0.261
+      },
+      {
+       "bpm": 46.55,
+       "strength": 0.56,
+       "score": 0.209
+      },
+      {
+       "bpm": 34.97,
+       "strength": 0.853,
+       "score": 0.2
+      },
+      {
+       "bpm": 282.84,
+       "strength": 0.047,
+       "score": 0.133
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 14
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.055,
+     "agreement": null,
+     "candidates": [
+      "G major 0.505",
+      "G minor 0.49",
+      "C minor 0.261"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 140.0,
+     "est": 139.96,
+     "answered": true,
+     "absError": 0.04,
+     "relError": 0.0003,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-393330",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 51.2,
+   "prediction": {
+    "elapsed": 0.791,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 75.0,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.299,
+     "ambiguous": true,
+     "alternatives": [
+      150.01
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 74.97,
+       "strength": 0.299,
+       "score": 0.313
+      },
+      {
+       "bpm": 148.05,
+       "strength": 0.302,
+       "score": 0.244
+      },
+      {
+       "bpm": 37.48,
+       "strength": 0.162,
+       "score": 0.113
+      },
+      {
+       "bpm": 49.7,
+       "strength": 0.262,
+       "score": 0.103
+      },
+      {
+       "bpm": 30.09,
+       "strength": 0.266,
+       "score": 0.037
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 62
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 9,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.376,
+     "agreement": 1.0,
+     "candidates": [
+      "A major 0.66",
+      "A minor 0.608",
+      "D minor 0.416"
+     ],
+     "alternatives": [
+      "A minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 75.0,
+     "est": 75.0,
+     "answered": true,
+     "absError": 0.0,
+     "relError": 0.0,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": true,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-271146",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 10.827,
+   "prediction": {
+    "elapsed": 0.31,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 88.86,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.569,
+     "ambiguous": true,
+     "alternatives": [
+      177.73
+     ],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 88.56,
+       "strength": 0.569,
+       "score": 0.637
+      },
+      {
+       "bpm": 177.2,
+       "strength": 0.696,
+       "score": 0.507
+      },
+      {
+       "bpm": 133.0,
+       "strength": 0.386,
+       "score": 0.484
+      },
+      {
+       "bpm": 106.04,
+       "strength": 0.387,
+       "score": 0.382
+      },
+      {
+       "bpm": 75.99,
+       "strength": 0.443,
+       "score": 0.348
+      },
+      {
+       "bpm": 66.33,
+       "strength": 0.275,
+       "score": 0.325
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 10
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.054,
+     "agreement": null,
+     "candidates": [
+      "B major 0.385",
+      "G# minor 0.369",
+      "Eb minor 0.289"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 133.0,
+     "est": 88.86,
+     "answered": true,
+     "absError": 44.14,
+     "relError": 0.3319,
+     "acc1": false,
+     "acc2": false,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "other",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-238660",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "harmonic": true,
+   "constantTempo": true,
+   "duration": 12.308,
+   "prediction": {
+    "elapsed": 0.376,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 155.99,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.967,
+     "ambiguous": true,
+     "alternatives": [
+      77.99
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 156.2,
+       "strength": 0.967,
+       "score": 1.027
+      },
+      {
+       "bpm": 78.08,
+       "strength": 0.951,
+       "score": 0.967
+      },
+      {
+       "bpm": 103.85,
+       "strength": 0.863,
+       "score": 0.87
+      },
+      {
+       "bpm": 62.36,
+       "strength": 0.882,
+       "score": 0.555
+      },
+      {
+       "bpm": 52.03,
+       "strength": 0.908,
+       "score": 0.543
+      },
+      {
+       "bpm": 44.56,
+       "strength": 0.887,
+       "score": 0.333
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 31
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 0,
+     "mode": "major",
+     "confidence": "low",
+     "score": 0.352,
+     "agreement": null,
+     "candidates": [
+      "C major 0.772",
+      "C minor 0.769",
+      "G major 0.338"
+     ],
+     "alternatives": [
+      "C minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 78.0,
+     "est": 155.99,
+     "answered": true,
+     "absError": 77.99,
+     "relError": 0.9999,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "double",
+     "refInAlternatives": true
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-179544",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "cinematique",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 6.857,
+   "prediction": {
+    "elapsed": 0.228,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 70.03,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.667,
+     "ambiguous": true,
+     "alternatives": [
+      140.07
+     ],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 69.96,
+       "strength": 0.667,
+       "score": 0.594
+      },
+      {
+       "bpm": 139.24,
+       "strength": 0.445,
+       "score": 0.573
+      },
+      {
+       "bpm": 92.35,
+       "strength": 0.149,
+       "score": 0.431
+      },
+      {
+       "bpm": 111.5,
+       "strength": 0.353,
+       "score": 0.307
+      },
+      {
+       "bpm": 80.28,
+       "strength": 0.283,
+       "score": 0.267
+      },
+      {
+       "bpm": 185.81,
+       "strength": 0.449,
+       "score": 0.26
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 8
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.5,
+     "agreement": null,
+     "candidates": [
+      "D minor 0.396",
+      "Db major 0.234",
+      "D major 0.19"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 140.0,
+     "est": 70.03,
+     "answered": true,
+     "absError": 69.97,
+     "relError": 0.4998,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "half",
+     "refInAlternatives": true
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-399325",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "cinematique",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 9.6,
+   "prediction": {
+    "elapsed": 0.195,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 100.0,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.725,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 99.94,
+       "strength": 0.725,
+       "score": 0.898
+      },
+      {
+       "bpm": 200.02,
+       "strength": 0.709,
+       "score": 0.599
+      },
+      {
+       "bpm": 66.64,
+       "strength": 0.719,
+       "score": 0.542
+      },
+      {
+       "bpm": 133.4,
+       "strength": 0.263,
+       "score": 0.475
+      },
+      {
+       "bpm": 50.0,
+       "strength": 0.782,
+       "score": 0.433
+      },
+      {
+       "bpm": 79.94,
+       "strength": 0.263,
+       "score": 0.407
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 15
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.805,
+     "agreement": null,
+     "candidates": [
+      "C minor 0.744",
+      "F minor 0.544",
+      "C major 0.456"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 100.0,
+     "est": 100.0,
+     "answered": true,
+     "absError": 0.0,
+     "relError": 0.0,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": {
+     "ref": "F minor",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "category": "undetermined",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-261318",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "cinematique",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 24.0,
+   "prediction": {
+    "elapsed": 0.37,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 120.01,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.676,
+     "ambiguous": true,
+     "alternatives": [
+      60.01
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 120.01,
+       "strength": 0.676,
+       "score": 0.967
+      },
+      {
+       "bpm": 60.02,
+       "strength": 1.0,
+       "score": 0.687
+      },
+      {
+       "bpm": 80.05,
+       "strength": 0.543,
+       "score": 0.573
+      },
+      {
+       "bpm": 239.19,
+       "strength": 0.534,
+       "score": 0.414
+      },
+      {
+       "bpm": 47.97,
+       "strength": 0.56,
+       "score": 0.285
+      },
+      {
+       "bpm": 40.0,
+       "strength": 0.681,
+       "score": 0.263
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 35
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 5,
+     "mode": "major",
+     "confidence": "medium",
+     "score": 0.607,
+     "agreement": 1.0,
+     "candidates": [
+      "F major 0.658",
+      "F minor 0.535",
+      "Bb major 0.476"
+     ],
+     "alternatives": [
+      "F minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 120.01,
+     "answered": true,
+     "absError": 0.01,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": true,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-431875",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "live",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 32.021,
+   "prediction": {
+    "elapsed": 0.462,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 119.98,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.497,
+     "ambiguous": true,
+     "alternatives": [
+      59.99
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 120.07,
+       "strength": 0.497,
+       "score": 0.554
+      },
+      {
+       "bpm": 60.04,
+       "strength": 0.556,
+       "score": 0.445
+      },
+      {
+       "bpm": 90.93,
+       "strength": 0.137,
+       "score": 0.286
+      },
+      {
+       "bpm": 179.02,
+       "strength": 0.088,
+       "score": 0.223
+      },
+      {
+       "bpm": 71.45,
+       "strength": 0.219,
+       "score": 0.169
+      },
+      {
+       "bpm": 40.01,
+       "strength": 0.44,
+       "score": 0.147
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 59
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.012,
+     "agreement": null,
+     "candidates": [
+      "Eb major 0.297",
+      "D minor 0.293",
+      "D major 0.246"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 119.98,
+     "answered": true,
+     "absError": 0.02,
+     "relError": 0.0002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-270711",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "live",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 36.0,
+   "prediction": {
+    "elapsed": 0.564,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 120.01,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.937,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 120.01,
+       "strength": 0.937,
+       "score": 1.058
+      },
+      {
+       "bpm": 79.99,
+       "strength": 0.535,
+       "score": 0.729
+      },
+      {
+       "bpm": 60.02,
+       "strength": 0.936,
+       "score": 0.69
+      },
+      {
+       "bpm": 96.23,
+       "strength": 0.601,
+       "score": 0.62
+      },
+      {
+       "bpm": 159.34,
+       "strength": 0.606,
+       "score": 0.605
+      },
+      {
+       "bpm": 239.86,
+       "strength": 0.536,
+       "score": 0.528
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 71
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.049,
+     "agreement": null,
+     "candidates": [
+      "B major 0.335",
+      "B minor 0.321",
+      "G# minor 0.254"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 120.0,
+     "est": 120.01,
+     "answered": true,
+     "absError": 0.01,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-141884",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "live",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 13.723,
+   "prediction": {
+    "elapsed": 0.247,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 140.02,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.294,
+     "ambiguous": true,
+     "alternatives": [
+      70.01
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 139.81,
+       "strength": 0.294,
+       "score": 0.407
+      },
+      {
+       "bpm": 93.86,
+       "strength": 0.291,
+       "score": 0.34
+      },
+      {
+       "bpm": 70.09,
+       "strength": 0.435,
+       "score": 0.313
+      },
+      {
+       "bpm": 56.06,
+       "strength": 0.404,
+       "score": 0.219
+      },
+      {
+       "bpm": 46.7,
+       "strength": 0.381,
+       "score": 0.162
+      },
+      {
+       "bpm": 279.34,
+       "strength": 0.269,
+       "score": 0.151
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 31
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 2,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.847,
+     "agreement": null,
+     "candidates": [
+      "D minor 0.778",
+      "F major 0.507",
+      "D major 0.463"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 140.0,
+     "est": 140.02,
+     "answered": true,
+     "absError": 0.02,
+     "relError": 0.0001,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": {
+     "ref": "D minor",
+     "est": "D minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-178176",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "musiques-du-monde",
+   "harmonic": null,
+   "constantTempo": true,
+   "duration": 9.143,
+   "prediction": {
+    "elapsed": 0.201,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 105.02,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.507,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 105.11,
+       "strength": 0.507,
+       "score": 0.738
+      },
+      {
+       "bpm": 70.06,
+       "strength": 0.394,
+       "score": 0.449
+      },
+      {
+       "bpm": 209.99,
+       "strength": 0.498,
+       "score": 0.436
+      },
+      {
+       "bpm": 139.5,
+       "strength": 0.397,
+       "score": 0.43
+      },
+      {
+       "bpm": 52.52,
+       "strength": 0.643,
+       "score": 0.411
+      },
+      {
+       "bpm": 84.32,
+       "strength": 0.377,
+       "score": 0.379
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 15
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.008,
+     "agreement": null,
+     "candidates": [
+      "Eb minor 0.333",
+      "Eb major 0.33",
+      "Bb major 0.196"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 105.0,
+     "est": 105.02,
+     "answered": true,
+     "absError": 0.02,
+     "relError": 0.0002,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "fsld-93637",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "musiques-du-monde",
+   "harmonic": false,
+   "constantTempo": true,
+   "duration": 7.385,
+   "prediction": {
+    "elapsed": 0.228,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 129.93,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.479,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 130.63,
+       "strength": 0.479,
+       "score": 0.68
+      },
+      {
+       "bpm": 65.08,
+       "strength": 0.466,
+       "score": 0.469
+      },
+      {
+       "bpm": 86.47,
+       "strength": 0.483,
+       "score": 0.415
+      },
+      {
+       "bpm": 71.17,
+       "strength": 0.055,
+       "score": 0.34
+      },
+      {
+       "bpm": 98.63,
+       "strength": 0.117,
+       "score": 0.293
+      },
+      {
+       "bpm": 260.77,
+       "strength": 0.55,
+       "score": 0.257
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 15
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "LOW_CONFIDENCE",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.156,
+     "agreement": null,
+     "candidates": [
+      "F# minor 0.559",
+      "F# major 0.534",
+      "Db major 0.376"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 130.0,
+     "est": 129.93,
+     "answered": true,
+     "absError": 0.07,
+     "relError": 0.0005,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": null,
+    "key": null,
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Bach-Prelude_bwv_846",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.379,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 131.86,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.492,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 131.94,
+       "strength": 0.492,
+       "score": 0.497
+      },
+      {
+       "bpm": 65.97,
+       "strength": 0.356,
+       "score": 0.27
+      },
+      {
+       "bpm": 88.07,
+       "strength": 0.436,
+       "score": 0.258
+      },
+      {
+       "bpm": 263.49,
+       "strength": 0.618,
+       "score": 0.246
+      },
+      {
+       "bpm": 43.91,
+       "strength": 0.275,
+       "score": 0.107
+      },
+      {
+       "bpm": 52.5,
+       "strength": 0.322,
+       "score": 0.105
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 97
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "UNSTABLE_KEY",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.256,
+     "agreement": 0.333,
+     "candidates": [
+      "G major 0.799",
+      "E minor 0.68",
+      "C major 0.659"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 65.59,
+     "est": 131.86,
+     "answered": true,
+     "absError": 66.27,
+     "relError": 1.0104,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "double",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.621,
+     "precision": 0.466,
+     "recall": 0.932,
+     "cemgil": 0.441,
+     "cmlt": 0.0,
+     "amlt": 0.92,
+     "pScore": 0.477,
+     "fByTolerance": {
+      "0.05": 0.621,
+      "0.07": 0.621,
+      "0.1": 0.621,
+      "0.15": 0.636
+     },
+     "medianOffsetMs": -8.7,
+     "phase": -0.009,
+     "driftMsPerMin": -36.9,
+     "ibiRatio": 0.498,
+     "category": "metrical-double"
+    },
+    "key": {
+     "ref": "C major",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "UNSTABLE_KEY",
+     "category": "undetermined",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Beethoven-Piano_Sonatas_23-1",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.474,
+    "status": "partial",
+    "tempo": {
+     "status": "unavailable",
+     "reason": "NO_CLEAR_PULSE",
+     "bpm": null,
+     "source": null,
+     "confidence": "insufficient",
+     "score": 0.037,
+     "ambiguous": null,
+     "alternatives": [],
+     "stability": null,
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 96.93,
+       "strength": 0.037,
+       "score": 0.032
+      },
+      {
+       "bpm": 46.64,
+       "strength": 0.02,
+       "score": 0.028
+      },
+      {
+       "bpm": 108.89,
+       "strength": 0.015,
+       "score": 0.027
+      },
+      {
+       "bpm": 54.3,
+       "strength": 0.082,
+       "score": 0.026
+      },
+      {
+       "bpm": 83.22,
+       "strength": 0.024,
+       "score": 0.025
+      },
+      {
+       "bpm": 76.21,
+       "strength": 0.013,
+       "score": 0.021
+      }
+     ]
+    },
+    "beats": {
+     "status": "unavailable",
+     "reason": "NO_TEMPO",
+     "count": 0
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 5,
+     "mode": "minor",
+     "confidence": "medium",
+     "score": 0.646,
+     "agreement": 0.5,
+     "candidates": [
+      "F minor 0.617",
+      "Db major 0.411",
+      "F major 0.393"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 93.09,
+     "est": null,
+     "answered": false,
+     "acc1": false,
+     "acc2": false,
+     "category": "unavailable"
+    },
+    "beats": {
+     "answered": false,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.0,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "category": "unavailable"
+    },
+    "key": {
+     "ref": "F minor",
+     "est": "F minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Chopin-Etudes_op_10_12",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.519,
+    "status": "partial",
+    "tempo": {
+     "status": "unavailable",
+     "reason": "NO_CLEAR_PULSE",
+     "bpm": null,
+     "source": null,
+     "confidence": "insufficient",
+     "score": 0.039,
+     "ambiguous": null,
+     "alternatives": [],
+     "stability": null,
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 91.83,
+       "strength": 0.039,
+       "score": 0.045
+      },
+      {
+       "bpm": 66.65,
+       "strength": 0.014,
+       "score": 0.037
+      },
+      {
+       "bpm": 60.22,
+       "strength": 0.033,
+       "score": 0.029
+      },
+      {
+       "bpm": 56.08,
+       "strength": 0.017,
+       "score": 0.028
+      },
+      {
+       "bpm": 104.13,
+       "strength": 0.054,
+       "score": 0.027
+      },
+      {
+       "bpm": 121.65,
+       "strength": 0.014,
+       "score": 0.025
+      }
+     ]
+    },
+    "beats": {
+     "status": "unavailable",
+     "reason": "NO_TEMPO",
+     "count": 0
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 0,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.842,
+     "agreement": 1.0,
+     "candidates": [
+      "C minor 0.774",
+      "G major 0.618",
+      "G minor 0.611"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 144.54,
+     "est": null,
+     "answered": false,
+     "acc1": false,
+     "acc2": false,
+     "category": "unavailable"
+    },
+    "beats": {
+     "answered": false,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.0,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "category": "unavailable"
+    },
+    "key": {
+     "ref": "C minor",
+     "est": "C minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Debussy-Pour_le_Piano_1",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.529,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 169.75,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.311,
+     "ambiguous": true,
+     "alternatives": [
+      84.87
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 169.75,
+       "strength": 0.311,
+       "score": 0.177
+      },
+      {
+       "bpm": 84.18,
+       "strength": 0.182,
+       "score": 0.141
+      },
+      {
+       "bpm": 114.88,
+       "strength": 0.066,
+       "score": 0.061
+      },
+      {
+       "bpm": 56.25,
+       "strength": 0.118,
+       "score": 0.046
+      },
+      {
+       "bpm": 42.4,
+       "strength": 0.057,
+       "score": 0.034
+      },
+      {
+       "bpm": 40.73,
+       "strength": 0.018,
+       "score": 0.032
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 124
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 9,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.848,
+     "agreement": 1.0,
+     "candidates": [
+      "A minor 0.821",
+      "C major 0.687",
+      "E minor 0.656"
+     ],
+     "alternatives": [
+      "C major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 164.81,
+     "est": 169.75,
+     "answered": true,
+     "absError": 4.94,
+     "relError": 0.03,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.785,
+     "precision": 0.75,
+     "recall": 0.824,
+     "cemgil": 0.487,
+     "cmlt": 0.652,
+     "amlt": 0.652,
+     "pScore": 0.75,
+     "fByTolerance": {
+      "0.05": 0.748,
+      "0.07": 0.785,
+      "0.1": 0.804,
+      "0.15": 0.925
+     },
+     "medianOffsetMs": 38.5,
+     "phase": 0.105,
+     "driftMsPerMin": -1.3,
+     "ibiRatio": 0.966,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "A minor",
+     "est": "A minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Bach-Fugue_bwv_857",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.333,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 141.29,
+     "source": "autocorrelation",
+     "confidence": "low",
+     "score": 0.126,
+     "ambiguous": true,
+     "alternatives": [
+      70.64
+     ],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 141.29,
+       "strength": 0.126,
+       "score": 0.242
+      },
+      {
+       "bpm": 69.51,
+       "strength": 0.395,
+       "score": 0.181
+      },
+      {
+       "bpm": 291.54,
+       "strength": 0.19,
+       "score": 0.088
+      },
+      {
+       "bpm": 96.16,
+       "strength": 0.1,
+       "score": 0.084
+      },
+      {
+       "bpm": 46.81,
+       "strength": 0.094,
+       "score": 0.052
+      },
+      {
+       "bpm": 34.51,
+       "strength": 0.202,
+       "score": 0.042
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 102
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 5,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.976,
+     "agreement": 1.0,
+     "candidates": [
+      "F minor 0.881",
+      "Ab major 0.637",
+      "C minor 0.608"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 69.57,
+     "est": 141.29,
+     "answered": true,
+     "absError": 71.72,
+     "relError": 1.0309,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "double",
+     "refInAlternatives": true
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.507,
+     "precision": 0.38,
+     "recall": 0.761,
+     "cemgil": 0.345,
+     "cmlt": 0.0,
+     "amlt": 0.761,
+     "pScore": 0.5,
+     "fByTolerance": {
+      "0.05": 0.391,
+      "0.07": 0.507,
+      "0.1": 0.58,
+      "0.15": 0.638
+     },
+     "medianOffsetMs": -1.9,
+     "phase": -0.002,
+     "driftMsPerMin": 60.0,
+     "ibiRatio": 0.5,
+     "category": "metrical-double"
+    },
+    "key": {
+     "ref": "F minor",
+     "est": "F minor",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Bach-Prelude_bwv_864",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.325,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 186.85,
+     "source": "beat-regression",
+     "confidence": "high",
+     "score": 0.67,
+     "ambiguous": true,
+     "alternatives": [
+      93.43
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 187.54,
+       "strength": 0.67,
+       "score": 0.552
+      },
+      {
+       "bpm": 93.53,
+       "strength": 0.556,
+       "score": 0.533
+      },
+      {
+       "bpm": 124.73,
+       "strength": 0.453,
+       "score": 0.388
+      },
+      {
+       "bpm": 62.32,
+       "strength": 0.493,
+       "score": 0.268
+      },
+      {
+       "bpm": 74.78,
+       "strength": 0.404,
+       "score": 0.226
+      },
+      {
+       "bpm": 46.71,
+       "strength": 0.459,
+       "score": 0.157
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 137
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 6,
+     "mode": "minor",
+     "confidence": "high",
+     "score": 0.999,
+     "agreement": 1.0,
+     "candidates": [
+      "F# minor 0.918",
+      "A major 0.768",
+      "C# minor 0.671"
+     ],
+     "alternatives": [
+      "A major"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 93.47,
+     "est": 186.85,
+     "answered": true,
+     "absError": 93.38,
+     "relError": 0.999,
+     "acc1": false,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "double",
+     "refInAlternatives": true
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.667,
+     "precision": 0.5,
+     "recall": 1.0,
+     "cemgil": 0.47,
+     "cmlt": 0.0,
+     "amlt": 0.992,
+     "pScore": 0.5,
+     "fByTolerance": {
+      "0.05": 0.667,
+      "0.07": 0.667,
+      "0.1": 0.667,
+      "0.15": 0.667
+     },
+     "medianOffsetMs": -125.7,
+     "phase": -0.196,
+     "driftMsPerMin": 2.0,
+     "ibiRatio": 0.498,
+     "category": "metrical-double"
+    },
+    "key": {
+     "ref": "A major",
+     "est": "F# minor",
+     "answered": true,
+     "score": 0.3,
+     "status": "completed",
+     "reason": null,
+     "category": "relative",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Bach-Fugue_bwv_865",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.539,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 89.21,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.465,
+     "ambiguous": true,
+     "alternatives": [
+      178.42
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 89.53,
+       "strength": 0.465,
+       "score": 0.462
+      },
+      {
+       "bpm": 178.74,
+       "strength": 0.582,
+       "score": 0.441
+      },
+      {
+       "bpm": 120.39,
+       "strength": 0.205,
+       "score": 0.252
+      },
+      {
+       "bpm": 59.57,
+       "strength": 0.43,
+       "score": 0.216
+      },
+      {
+       "bpm": 72.04,
+       "strength": 0.151,
+       "score": 0.149
+      },
+      {
+       "bpm": 44.51,
+       "strength": 0.377,
+       "score": 0.138
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 61
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "UNSTABLE_KEY",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.159,
+     "agreement": 0.333,
+     "candidates": [
+      "E minor 0.796",
+      "A minor 0.763",
+      "C major 0.663"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 89.74,
+     "est": 89.21,
+     "answered": true,
+     "absError": 0.53,
+     "relError": 0.0059,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.011,
+     "cmlt": 0.22,
+     "amlt": 0.22,
+     "pScore": 0.661,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.035,
+      "0.15": 0.92
+     },
+     "medianOffsetMs": -127.1,
+     "phase": -0.19,
+     "driftMsPerMin": 6.2,
+     "ibiRatio": 1.007,
+     "category": "constant-offset"
+    },
+    "key": {
+     "ref": "A minor",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "UNSTABLE_KEY",
+     "category": "undetermined",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Beethoven-Piano_Sonatas_21-1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.474,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 170.23,
+     "source": "beat-regression",
+     "confidence": "medium",
+     "score": 0.312,
+     "ambiguous": true,
+     "alternatives": [
+      85.12
+     ],
+     "stability": "stable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 169.48,
+       "strength": 0.312,
+       "score": 0.237
+      },
+      {
+       "bpm": 85.62,
+       "strength": 0.198,
+       "score": 0.164
+      },
+      {
+       "bpm": 113.25,
+       "strength": 0.253,
+       "score": 0.156
+      },
+      {
+       "bpm": 56.91,
+       "strength": 0.15,
+       "score": 0.097
+      },
+      {
+       "bpm": 68.17,
+       "strength": 0.211,
+       "score": 0.079
+      },
+      {
+       "bpm": 43.0,
+       "strength": 0.096,
+       "score": 0.048
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 125
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.547,
+     "agreement": null,
+     "candidates": [
+      "G major 0.767",
+      "E minor 0.704",
+      "C major 0.478"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 168.92,
+     "est": 170.23,
+     "answered": true,
+     "absError": 1.31,
+     "relError": 0.0078,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": true,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.837,
+     "precision": 0.804,
+     "recall": 0.874,
+     "cemgil": 0.461,
+     "cmlt": 0.741,
+     "amlt": 0.741,
+     "pScore": 0.812,
+     "fByTolerance": {
+      "0.05": 0.67,
+      "0.07": 0.837,
+      "0.1": 0.884,
+      "0.15": 0.949
+     },
+     "medianOffsetMs": 45.0,
+     "phase": 0.125,
+     "driftMsPerMin": -43.4,
+     "ibiRatio": 0.989,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C major",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "NO_HARMONIC_CONTENT",
+     "category": "undetermined",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Beethoven-Piano_Sonatas_12-1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.408,
+    "status": "completed",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 96.15,
+     "source": "autocorrelation",
+     "confidence": "medium",
+     "score": 0.375,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "variable",
+     "segments": 1,
+     "candidates": [
+      {
+       "bpm": 96.15,
+       "strength": 0.375,
+       "score": 0.194
+      },
+      {
+       "bpm": 47.85,
+       "strength": 0.21,
+       "score": 0.102
+      },
+      {
+       "bpm": 38.68,
+       "strength": 0.019,
+       "score": 0.024
+      },
+      {
+       "bpm": 80.75,
+       "strength": 0.065,
+       "score": 0.02
+      },
+      {
+       "bpm": 31.81,
+       "strength": 0.092,
+       "score": 0.016
+      },
+      {
+       "bpm": 30.8,
+       "strength": 0.099,
+       "score": 0.015
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 70
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "major",
+     "confidence": "high",
+     "score": 0.68,
+     "agreement": 0.667,
+     "candidates": [
+      "Ab major 0.894",
+      "Eb major 0.837",
+      "C minor 0.746"
+     ],
+     "alternatives": [
+      "Eb major",
+      "C minor"
+     ]
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 93.56,
+     "est": 96.15,
+     "answered": true,
+     "absError": 2.59,
+     "relError": 0.0277,
+     "acc1": true,
+     "acc2": true,
+     "acc1Tol2": false,
+     "acc1Tol8": true,
+     "category": "correct",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.8,
+     "precision": 0.781,
+     "recall": 0.82,
+     "cemgil": 0.604,
+     "cmlt": 0.812,
+     "amlt": 0.812,
+     "pScore": 0.844,
+     "fByTolerance": {
+      "0.05": 0.784,
+      "0.07": 0.8,
+      "0.1": 0.848,
+      "0.15": 0.864
+     },
+     "medianOffsetMs": 31.2,
+     "phase": 0.049,
+     "driftMsPerMin": -11.1,
+     "ibiRatio": 0.965,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "G# major",
+     "est": "G# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Chopin-Etudes_op_25_1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.371,
+    "status": "partial",
+    "tempo": {
+     "status": "unavailable",
+     "reason": "NO_CLEAR_PULSE",
+     "bpm": null,
+     "source": null,
+     "confidence": "insufficient",
+     "score": 0.048,
+     "ambiguous": null,
+     "alternatives": [],
+     "stability": null,
+     "segments": 0,
+     "candidates": [
+      {
+       "bpm": 96.78,
+       "strength": 0.048,
+       "score": 0.053
+      },
+      {
+       "bpm": 112.68,
+       "strength": 0.085,
+       "score": 0.044
+      },
+      {
+       "bpm": 56.6,
+       "strength": 0.03,
+       "score": 0.043
+      },
+      {
+       "bpm": 53.52,
+       "strength": 0.009,
+       "score": 0.037
+      },
+      {
+       "bpm": 79.75,
+       "strength": 0.022,
+       "score": 0.032
+      },
+      {
+       "bpm": 66.35,
+       "strength": 0.009,
+       "score": 0.032
+      }
+     ]
+    },
+    "beats": {
+     "status": "unavailable",
+     "reason": "NO_TEMPO",
+     "count": 0
+    },
+    "key": {
+     "status": "completed",
+     "reason": null,
+     "tonic": 8,
+     "mode": "major",
+     "confidence": "high",
+     "score": 1.0,
+     "agreement": 1.0,
+     "candidates": [
+      "Ab major 0.931",
+      "C minor 0.75",
+      "F minor 0.7"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 94.35,
+     "est": null,
+     "answered": false,
+     "acc1": false,
+     "acc2": false,
+     "category": "unavailable"
+    },
+    "beats": {
+     "answered": false,
+     "f": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "cemgil": 0.0,
+     "cmlt": 0.0,
+     "amlt": 0.0,
+     "pScore": 0.0,
+     "fByTolerance": {
+      "0.05": 0.0,
+      "0.07": 0.0,
+      "0.1": 0.0,
+      "0.15": 0.0
+     },
+     "category": "unavailable"
+    },
+    "key": {
+     "ref": "G# major",
+     "est": "G# major",
+     "answered": true,
+     "score": 1.0,
+     "status": "completed",
+     "reason": null,
+     "category": "exact",
+     "refMode": "major"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  },
+  {
+   "id": "asap-Schubert-Impromptu_op_90_D_899_1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "harmonic": true,
+   "constantTempo": false,
+   "duration": 45.0,
+   "prediction": {
+    "elapsed": 0.346,
+    "status": "partial",
+    "tempo": {
+     "status": "completed",
+     "reason": null,
+     "bpm": 97.9,
+     "source": "local-tempo",
+     "confidence": "low",
+     "score": 0.212,
+     "ambiguous": false,
+     "alternatives": [],
+     "stability": "irregular",
+     "segments": 3,
+     "candidates": [
+      {
+       "bpm": 97.54,
+       "strength": 0.119,
+       "score": 0.102
+      },
+      {
+       "bpm": 48.21,
+       "strength": 0.123,
+       "score": 0.056
+      },
+      {
+       "bpm": 88.65,
+       "strength": 0.105,
+       "score": 0.038
+      },
+      {
+       "bpm": 44.54,
+       "strength": 0.032,
+       "score": 0.023
+      },
+      {
+       "bpm": 130.64,
+       "strength": 0.018,
+       "score": 0.022
+      },
+      {
+       "bpm": 33.07,
+       "strength": 0.077,
+       "score": 0.013
+      }
+     ]
+    },
+    "beats": {
+     "status": "completed",
+     "reason": null,
+     "count": 69
+    },
+    "key": {
+     "status": "unavailable",
+     "reason": "UNSTABLE_KEY",
+     "tonic": null,
+     "mode": null,
+     "confidence": "insufficient",
+     "score": 0.0,
+     "agreement": 0.0,
+     "candidates": [
+      "G minor 0.745",
+      "G major 0.581",
+      "C minor 0.542"
+     ],
+     "alternatives": []
+    },
+    "engine": "1.1.0"
+   },
+   "metrics": {
+    "tempo": {
+     "ref": 87.77,
+     "est": 97.9,
+     "answered": true,
+     "absError": 10.13,
+     "relError": 0.1154,
+     "acc1": false,
+     "acc2": false,
+     "acc1Tol2": false,
+     "acc1Tol8": false,
+     "category": "other",
+     "refInAlternatives": false
+    },
+    "beats": {
+     "answered": true,
+     "f": 0.733,
+     "precision": 0.698,
+     "recall": 0.772,
+     "cemgil": 0.537,
+     "cmlt": 0.667,
+     "amlt": 0.667,
+     "pScore": 0.714,
+     "fByTolerance": {
+      "0.05": 0.717,
+      "0.07": 0.733,
+      "0.1": 0.75,
+      "0.15": 0.767
+     },
+     "medianOffsetMs": 30.6,
+     "phase": 0.045,
+     "driftMsPerMin": -35.4,
+     "ibiRatio": 0.922,
+     "category": "correct"
+    },
+    "key": {
+     "ref": "C minor",
+     "est": null,
+     "answered": false,
+     "score": 0.0,
+     "status": "unavailable",
+     "reason": "UNSTABLE_KEY",
+     "category": "undetermined",
+     "refMode": "minor"
+    },
+    "keyOnNonHarmonic": false,
+    "falseTempoChange": false
+   }
+  }
+ ]
+}

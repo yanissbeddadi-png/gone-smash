@@ -1,6 +1,26 @@
 # Avancement — SONAR
 
-Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-03.
+Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-03 (mission 03 bis).
+
+## Mission 03 bis : validation du moteur musical sur de vrais enregistrements — terminée
+
+Détails, résultats par famille, erreurs et limites : `MUSICAL_BENCHMARK.md`.
+
+| Élément | Statut | Notes |
+| --- | --- | --- |
+| Audit du moteur 1.0.0 et référence mesurée | ✅ | `benchmark/results/v1.0.0-baseline.*` |
+| Corpus : 59 extraits, 11 familles, manifeste avec source, licence, méthode d’annotation, limites, sha256 | ✅ | GuitarSet (CC BY 4.0), FSLD (CC0 / CC BY 3.0 seulement), ASAP+MAESTRO (CC BY-NC-SA, interne, exclu par `--no-nc`) ; aucun audio versionné ; références inconnues = `null` |
+| Métriques tempo (Acc1/Acc2, erreurs, octaves), beats (P/R/F, CMLt/AMLt, phase, décalage, dérive), tonalité (MIREX avec et sans indéterminés, catégories) | ✅ | `mir_eval` 0.8.2 ; justesse par niveau de confiance ; faux positifs |
+| Outil `python -m sonar_bench select / fetch / run / compare` | ✅ | indépendant du pipeline ; `--backend` pour évaluer une autre version |
+| Moteur 1.1.0 réglé sur dev, jugé sur test | ✅ | test : tempo Acc1 51 → 68 %, Acc2 73 → 84 %, F 0,53 → 0,60, faux changements 4/30 → 0/30, tonalité inchangée |
+| Essai profils de Sha’ath | ❌ rejeté | dev 0,50 → 0,67 mais test 0,55 → 0,50 |
+| Frontend : « Pulsation nette/moyenne/faible », « Indice élevé/moyen/faible », note de fiabilité chiffrée | ✅ | aucun pourcentage ; statuts inchangés |
+
+Bugs trouvés grâce au corpus réel :
+
+- **Temps non strictement croissants** : le recalage parabolique pouvait placer deux temps sur le même pic (`mir_eval` refusait la grille). Dédupliqués, test ajouté.
+- **Segments de tempo parasites** : un segment local de 8 s remplaçait un tempo global juste (7 extraits sur 48 à tempo constant). Validation par le peigne, test ajouté.
+- **Figures pointées prises pour le tempo** (rapport 4/3 ou 2/3) : peigne métrique, test ajouté.
 
 ## Mission 03 : premier moteur d’analyse musicale réel — terminée
 
@@ -59,7 +79,19 @@ Parcours réel vérifié de bout en bout (Docker Compose + navigateur) :
 | Mode démo et projets de démo | ✅ | inchangés, 12/12 e2e |
 | Docker Compose (6 services, volumes persistants, healthchecks) | ✅ | ports liés à 127.0.0.1 |
 
-## Vérifications (dernière exécution : 2026-12-03, fin de mission 03)
+## Vérifications (dernière exécution : 2026-12-03, fin de mission 03 bis)
+
+| Vérification | Résultat |
+| --- | --- |
+| `pytest` backend (SQLite + moto) | ✅ 98/98 (95 + 3 tests du moteur 1.1) |
+| `ruff check`, `mypy app` (backend) | ✅ |
+| `cd benchmark && pytest && ruff check .` | ✅ 5/5 |
+| `python -m sonar_bench run --label v1.1.0 --jobs 4` | ✅ 59 extraits en ≈ 12 s |
+| `npm run check` | ✅ (36 tests unitaires) |
+| `npm run test:e2e` (démo) | ✅ 12/12 |
+| `npm run test:e2e:api` | ✅ 10/10 (stack locale ; avec moto comme S3, `AWS_REQUEST_CHECKSUM_CALCULATION=when_required` et `AWS_RESPONSE_CHECKSUM_VALIDATION=when_required` sont nécessaires) |
+
+### Fin de mission 03
 
 | Vérification | Résultat |
 | --- | --- |
@@ -101,7 +133,7 @@ Bugs trouvés et corrigés pendant la validation :
   - genre, signature, structure, accords, paroles, instruments, stems et interprétations restent « Non disponible » ou des données de démonstration signalées ;
   - c’est le cas des sections, événements, panneau « Accords » du Studio, rubriques `/analysis` et assistant ;
   - le mode démo n’a pas changé.
-- **Moteur validé sur signaux synthétiques seulement** : aucune évaluation sur des enregistrements réels. Il faut s’attendre à plus d’erreurs (octave du tempo, tonalité relative ou voisine, musique modale). Voir `MUSICAL_ANALYSIS.md` › Limites.
+- **Fiabilité mesurée sur un petit corpus réel** (59 extraits : guitare, boucles, piano ; pas de morceau mixé avec voix) : tempo juste à ±4 % environ 7 fois sur 10, tonalité exacte environ 1 fois sur 2. Points faibles : rubato classique, jazz rapide (octave), grattage en contretemps (phase), tonalité du funk et des solos. Voir `MUSICAL_BENCHMARK.md`.
 - **Projets importés avant la mission 03** : pas de rapport musical (le job ne l’a pas produit). Aucun recalcul à la demande dans l’UI pour l’instant ; un nouveau job le produit.
 - **Stems indisponibles** pour tout fichier importé (aucun moteur de séparation).
 - **Sécurité** : pas d’authentification, un seul espace de travail, limitation de débit en mémoire. **Ne pas exposer publiquement** (voir `BACKEND.md` › Sécurité).
@@ -126,10 +158,12 @@ npm start &                                # après build ; ne pas lancer build 
 npm run test:e2e && npm run test:e2e:api
 ```
 
-Prochaine action recommandée : **évaluer le moteur sur des enregistrements réels** (`ROADMAP.md`, lot 3 bis). Il faut constituer un petit corpus annoté sous licence libre, puis mesurer :
+Benchmark :
 
-- la F-mesure des temps ;
-- l’exactitude du tempo (à ±4 %, octave incluse) ;
-- le score MIREX de la tonalité.
+```bash
+cd sonar/benchmark && pip install -r requirements.txt
+python -m sonar_bench fetch && python -m sonar_bench run --label essai --jobs 4
+python -m sonar_bench compare results/v1.1.0.json results/essai.json --split test
+```
 
-Ensuite, ajuster les seuils de `backend/app/analysis/` avant d’ajouter les temps forts et la signature, puis les accords. Avant toute mise en ligne, traiter d’abord le lot 2 bis (authentification).
+Prochaine action recommandée : **élargir le corpus à des morceaux complets mixés avec voix** (pop, rap, électro, sous licence libre et annotés), puis estimer le premier temps et la mesure, qui corrigeraient les grilles décalées d’un demi-temps. Tout changement du moteur se règle sur le split dev et se juge sur test avec `sonar_bench compare`. Avant toute mise en ligne, traiter d’abord le lot 2 bis (authentification).
