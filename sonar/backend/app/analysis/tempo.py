@@ -6,15 +6,24 @@ Méthode :
    correspond à 60 · sr / (hop · L) BPM.
 2. Les pics de l'autocorrélation entre 30 et 300 BPM sont des candidats. La position de chaque pic
    est affinée par interpolation parabolique.
-3. Le candidat retenu maximise `force × a priori perceptif` : log-normale centrée sur 120 BPM, écart
-   type d'une octave, comme `librosa.feature.tempo`. Sans a priori, un train d'impulsions à 120 BPM
-   est aussi bien expliqué par 60 ou 40 BPM : le choix du niveau métrique est une convention.
+3. Le candidat retenu maximise `peigne métrique × a priori perceptif` (moteur 1.1) :
+   - peigne = moyenne de l'autocorrélation aux multiples 1 à `COMB_MULTIPLES` (4) de la période,
+     + `SUBDIVISION_WEIGHT` (0,25) × autocorrélation à la demi-période. Une vraie pulsation se répète
+     à la mesure (2, 3, 4 temps) et se subdivise ; une période parasite (figure pointée : ¾ ou 3/2 du
+     temps) ne revient pas aux mêmes multiples. Mesuré sur le corpus réel (docs/MUSICAL_BENCHMARK.md) :
+     la v1.0 (pic seul) se trompait surtout d'un facteur 4/3 ou 2/3 ;
+   - a priori : log-normale centrée sur 120 BPM, écart type d'une octave, comme
+     `librosa.feature.tempo`. Sans a priori, un train d'impulsions à 120 BPM est aussi bien expliqué
+     par 60 ou 40 BPM : le choix du niveau métrique est une convention.
 4. L'ambiguïté demi-tempo / double-tempo est signalée quand le niveau ×2 ou ×½ obtient un score
-   (force × a priori) d'au moins `AMBIGUITY_RATIO` (70 %) de celui du tempo retenu. Exemple : un rythme
+   (peigne × a priori) d'au moins `AMBIGUITY_RATIO` (70 %) de celui du tempo retenu. Exemple : un rythme
    lent avec charleston en croches, typiquement 70/140 BPM.
 5. Tempo local : la même méthode est appliquée sur des fenêtres de 8 s (pas de 2 s). Chaque valeur est
    ramenée à l'octave la plus proche du tempo global, pour garder un niveau métrique constant. Une
    médiane glissante puis un seuil de 5 % soutenu sur 3 points délimitent des segments de tempo.
+   Un segment n'est gardé que si son propre tempo explique sa section nettement mieux que le tempo global
+   (`validate_segments`, moteur 1.1) : sinon une fenêtre basculée sur une figure pointée (rapport 4/3)
+   créait un faux changement de tempo, mesuré sur 7 des 48 extraits réels à tempo constant.
    Si plusieurs segments existent (tempo qui change), l'octave de toute la courbe est choisie par l'a
    priori, et le tempo principal devient celui du segment le plus long : l'autocorrélation globale
    mélange alors plusieurs tempos et n'est pas fiable.
@@ -49,11 +58,14 @@ PRIOR_CENTER_BPM = 120.0
 PRIOR_STD_OCTAVES = 1.0
 MIN_PULSE_CLARITY = 0.08  # en dessous : pas de pulsation exploitable → tempo indisponible
 AMBIGUITY_RATIO = 0.7
+COMB_MULTIPLES = 4
+SUBDIVISION_WEIGHT = 0.25
 NOISE_SIGMAS = 3.0
 # Flux spectral (dB) : en dessous, aucune attaque réelle (son tenu, sinusoïde) → pas de tempo.
 MIN_ONSET_DB = 0.5
 LOCAL_WINDOW_S = 8.0
 LOCAL_HOP_S = 2.0
+CHANGE_EVIDENCE = 1.5  # un nouveau tempo doit expliquer sa section 1,5 fois mieux que le tempo global
 CHANGE_THRESHOLD = 0.05  # écart relatif soutenu entre deux segments pour parler de changement de tempo
 CONFIDENCE_LEVELS = ((0.5, "high"), (0.25, "medium"), (MIN_PULSE_CLARITY, "low"))
 
@@ -69,7 +81,7 @@ def confidence_level(score: float) -> str:
 class Candidate:
     bpm: float
     strength: float  # autocorrélation normalisée au pic
-    score: float  # force × a priori
+    score: float  # peigne métrique × a priori
 
 
 def _detrend(env: np.ndarray, frame_rate: float) -> np.ndarray:
@@ -121,11 +133,20 @@ def pulse_threshold(n_frames: int) -> float:
     return max(MIN_PULSE_CLARITY, NOISE_SIGMAS / float(np.sqrt(max(n_frames, 1))))
 
 
+def comb(ac: np.ndarray, lag: float) -> float:
+    """Peigne métrique : autocorrélation moyenne aux multiples 1…`COMB_MULTIPLES` de la période (ceux qui tiennent
+    dans l'extrait), plus la subdivision (demi-période) pondérée par `SUBDIVISION_WEIGHT`."""
+    fits = [k for k in range(1, COMB_MULTIPLES + 1) if k == 1 or k * lag * 1.03 < len(ac) - 1]
+    multiples = [_strength_at(ac, k * lag) for k in fits]
+    return float(np.mean(multiples)) + SUBDIVISION_WEIGHT * max(0.0, _strength_at(ac, lag / 2))
+
+
 def candidates(env: np.ndarray, frame_rate: float) -> tuple[list[Candidate], np.ndarray]:
     x = _detrend(env, frame_rate)
     max_lag = int(np.ceil(60.0 * frame_rate / MIN_BPM)) + 2
     min_lag = int(np.floor(60.0 * frame_rate / MAX_BPM))
-    ac = _autocorr(x, max_lag)
+    # Autocorrélation calculée jusqu'à COMB_MULTIPLES périodes (au plus la moitié de l'extrait).
+    ac = _autocorr(x, max(max_lag, min(len(x) // 2, COMB_MULTIPLES * max_lag + 4)))
     peaks, _ = find_peaks(ac[: max_lag + 1], height=0.0)
     out: list[Candidate] = []
     for p in peaks:
@@ -134,7 +155,7 @@ def candidates(env: np.ndarray, frame_rate: float) -> tuple[list[Candidate], np.
         lag, strength = _refine(ac, int(p))
         bpm = 60.0 * frame_rate / lag
         if MIN_BPM <= bpm <= MAX_BPM and strength > 0:
-            out.append(Candidate(bpm, float(min(1.0, strength)), float(min(1.0, strength) * _prior(bpm))))
+            out.append(Candidate(bpm, float(min(1.0, strength)), comb(ac, lag) * _prior(bpm)))
     out.sort(key=lambda c: c.score, reverse=True)
     return out, ac
 
@@ -150,6 +171,7 @@ def local_tempo_curve(env: np.ndarray, frame_rate: float, bpm: float) -> list[di
         cands, _ = candidates(env[start : start + win], frame_rate)
         if not cands:
             continue
+
         local = cands[0]
         folded = local.bpm * 2.0 ** round(np.log2(bpm / local.bpm))
         curve.append(
@@ -160,6 +182,37 @@ def local_tempo_curve(env: np.ndarray, frame_rate: float, bpm: float) -> list[di
             }
         )
     return curve
+
+
+def validate_segments(
+    env: np.ndarray, frame_rate: float, bpm: float, segments: list[dict[str, float]]
+) -> list[dict[str, float]]:
+    """Ne garde un changement de tempo que si le tempo global n'explique plus la section (moteur 1.1).
+
+    Sur 8 s, une figure pointée (rapport 4/3 ou 3/2) peut l'emporter localement et simuler un changement. Pour
+    chaque segment dont le tempo s'écarte du tempo global, on compare sur cette section le peigne métrique du
+    tempo du segment et celui du tempo global : si le nouveau tempo ne l'explique pas nettement mieux
+    (`CHANGE_EVIDENCE` = ×1,5), le segment reprend le tempo global, puis les segments voisins identiques sont
+    fusionnés. Repères mesurés : changement réel 100 → 130 BPM ×2,4 ; faux changements du corpus ≈ ×1,1.
+    """
+    if len(segments) < 2:
+        return segments
+    out: list[dict[str, float]] = []
+    for g in segments:
+        g = dict(g)
+        if abs(g["bpm"] / bpm - 1) > CHANGE_THRESHOLD:
+            a, b = int(g["start"] * frame_rate), int(g["end"] * frame_rate)
+            x = _detrend(env[a:b], frame_rate)
+            if len(x) >= 16:
+                lag_new, lag_old = 60.0 * frame_rate / g["bpm"], 60.0 * frame_rate / bpm
+                ac = _autocorr(x, min(len(x) // 2, int(COMB_MULTIPLES * max(lag_new, lag_old)) + 4))
+                if comb(ac, lag_new) < CHANGE_EVIDENCE * comb(ac, lag_old):
+                    g["bpm"] = round(bpm, 1)
+        if out and abs(out[-1]["bpm"] / g["bpm"] - 1) <= CHANGE_THRESHOLD:
+            out[-1]["end"] = g["end"]
+        else:
+            out.append(g)
+    return out
 
 
 def _best_octave(curve: list[dict[str, float]]) -> float:
@@ -248,6 +301,7 @@ def estimate(features: Features) -> dict[str, Any]:
     bpm, source = best.bpm, "autocorrelation"
     curve = local_tempo_curve(features.onset_env, features.frame_rate, bpm)
     segments = tempo_segments(curve, features.duration, pulse_threshold(int(LOCAL_WINDOW_S * features.frame_rate)))
+    segments = validate_segments(features.onset_env, features.frame_rate, bpm, segments)
     if len(segments) > 1:
         factor = _best_octave(curve)
         if factor != 1.0:
@@ -256,15 +310,15 @@ def estimate(features: Features) -> dict[str, Any]:
         longest = max(segments, key=lambda g: g["end"] - g["start"])
         bpm, source = float(longest["bpm"]), "local-tempo"
         clarity = float(np.median([c["clarity"] for c in curve]))
-    best_score = clarity * _prior(bpm)
-    alternatives = []
     period = 60.0 * features.frame_rate / bpm
+    best_score = comb(ac, period) * _prior(bpm)
+    alternatives = []
     for relation, factor in (("double", 2.0), ("half", 0.5)):
         alt_bpm = bpm * factor
         if not MIN_BPM <= alt_bpm <= MAX_BPM:
             continue
         strength = min(1.0, _strength_at(ac, period / factor))
-        if strength * _prior(alt_bpm) >= AMBIGUITY_RATIO * best_score:
+        if comb(ac, period / factor) * _prior(alt_bpm) >= AMBIGUITY_RATIO * best_score:
             alternatives.append({"bpm": round(alt_bpm, 2), "relation": relation, "strength": round(strength, 3)})
     return {
         "status": "completed",

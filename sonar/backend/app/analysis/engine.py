@@ -35,7 +35,7 @@ from . import tempo as tempo_mod
 log = logging.getLogger("sonar.analysis")
 
 ENGINE_NAME = "sonar-musical"
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"
 SCHEMA_VERSION = 1
 PRIMARY = ("tempo", "beats", "key")
 
@@ -56,8 +56,13 @@ def engine_info() -> dict[str, Any]:
             "sampleRate": feat.SR,
             "onset": {"nFft": feat.N_FFT, "hop": feat.HOP, "nMels": feat.N_MELS},
             "chroma": {"hop": feat.CHROMA_HOP, "binsPerOctave": feat.CHROMA_BINS_PER_OCTAVE},
-            "tempo": {"rangeBpm": [tempo_mod.MIN_BPM, tempo_mod.MAX_BPM], "priorCenterBpm": tempo_mod.PRIOR_CENTER_BPM},
-            "key": {"profiles": "krumhansl-kessler-1982", "windowSeconds": key_mod.WINDOW_S},
+            "tempo": {
+                "rangeBpm": [tempo_mod.MIN_BPM, tempo_mod.MAX_BPM],
+                "priorCenterBpm": tempo_mod.PRIOR_CENTER_BPM,
+                "combMultiples": tempo_mod.COMB_MULTIPLES,
+                "subdivisionWeight": tempo_mod.SUBDIVISION_WEIGHT,
+            },
+            "key": {"profiles": key_mod.PROFILE_NAME, "windowSeconds": key_mod.WINDOW_S},
         },
     }
 

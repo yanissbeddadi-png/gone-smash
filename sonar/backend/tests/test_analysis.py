@@ -11,6 +11,7 @@ Ce sont des tests de comportement algorithmique, pas une évaluation sur des enr
 
 from __future__ import annotations
 
+import itertools
 import os
 from collections.abc import Callable
 from pathlib import Path
@@ -278,3 +279,40 @@ def test_short_audio_is_handled(tmp_path: Path) -> None:
     doc = engine.analyze_file(p)
     assert doc["status"] in ("failed", "unavailable")
     assert os.path.exists(p)
+
+
+# --- Moteur 1.1 (corrections issues du benchmark réel, docs/MUSICAL_BENCHMARK.md) -----------------------
+
+
+def test_beats_are_strictly_increasing(analyze: Callable[..., dict[str, Any]]) -> None:
+    cases = (("drums_fast", synth.drum_pattern(174, 20)), ("jitter_fast", synth.jittered_clicks(180, 20, 0.03)))
+    for name, (y, _) in cases:
+        times = analyze(name, y)["beats"]["times"]
+        assert len(times) > 8 and all(b > a for a, b in itertools.pairwise(times))
+
+
+def test_spurious_tempo_segment_is_merged(tmp_path: Path) -> None:
+    """Un segment à 4/3 du tempo réel (figure pointée sur 8 s) n'est pas un changement de tempo."""
+    from app.analysis import tempo as tempo_mod
+
+    y, _ = synth.drum_pattern(100, 40)
+    path = tmp_path / "steady.wav"
+    synth.write_wav(str(path), y)
+    f = feat.extract(str(path))
+    fake = [{"start": 0.0, "end": 20.0, "bpm": 100.0}, {"start": 20.0, "end": 40.0, "bpm": 133.3}]
+    out = tempo_mod.validate_segments(f.onset_env, f.frame_rate, 100.0, fake)
+    assert out == [{"start": 0.0, "end": 40.0, "bpm": 100.0}]
+
+
+def test_comb_prefers_true_period_over_dotted_figure() -> None:
+    """Double-croches accentuées sur le temps (100 BPM) : la v1.0 répondait 133 BPM (période de 3 double-croches,
+    erreur 4/3 la plus fréquente du corpus réel). Le peigne métrique garde la période du temps."""
+    from app.analysis import tempo as tempo_mod
+
+    fr = feat.SR / feat.HOP
+    env = np.zeros(int(30 * fr), dtype=np.float32)
+    beat = 60 / 100
+    for k in range(int(30 / beat) * 4):
+        env[int(k * beat / 4 * fr)] = 1.0 if k % 4 == 0 else 0.6
+    cands, _ = tempo_mod.candidates(env, fr)
+    assert abs(cands[0].bpm - 100) / 100 < 0.03
