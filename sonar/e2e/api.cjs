@@ -6,12 +6,15 @@
  *
  * Parcours vérifié : import → envoi au backend → projet + fichier stockés → job asynchrone →
  * progression en direct (SSE) → données techniques réelles → lecture depuis le backend → suppression.
+ * Moteur musical : une sinusoïde reste « Indéterminé » (aucune valeur inventée) ; un morceau synthétique
+ * de vérité terrain connue (batterie 100 BPM, cadences en La mineur) donne tempo, grille et tonalité réels.
  * Plus : backend injoignable → erreur claire, aucune réussite simulée.
  */
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { makeSongWav } = require('./synth-song.cjs');
 
 const BASE = (process.argv[2] || process.env.SONAR_URL || 'http://localhost:3000').replace(/\/$/, '');
 const API = (process.env.SONAR_API_URL || 'http://localhost:8000/api/v1').replace(/\/$/, '');
@@ -142,7 +145,7 @@ async function importAndConfigure(page, file) {
       expect(Date.now() < deadline, `traitement non terminé (${seen.join(' → ')})`);
       await page.waitForTimeout(150);
     }
-    await page.getByText('Traitement technique terminé').first().waitFor({ timeout: 10000 });
+    await page.getByText('Traitement terminé').first().waitFor({ timeout: 10000 });
     for (let i = 1; i < seen.length; i++) expect(seen[i] >= seen[i - 1], `progression non monotone : ${seen.join(' → ')}`);
     expect((await page.getByText('Serveur', { exact: true }).count()) >= 5, 'étapes non marquées « Serveur »');
     expect((await page.getByText('Simulé', { exact: true }).count()) === 0, 'étape simulée dans un job serveur');
@@ -160,6 +163,11 @@ async function importAndConfigure(page, file) {
     const r = p.latestJob.result;
     expect(r && r.measurements && r.loudness && r.prepared, 'résultat technique incomplet');
     for (const k of ['bpm', 'key', 'genre', 'tempo', 'tonality', 'lyrics']) expect(!(k in r), `donnée musicale inattendue : ${k}`);
+    // Sinusoïde pure : le moteur musical a tourné mais ne conclut rien (aucune valeur inventée).
+    expect(r.analysis && r.analysis.status === 'unavailable', `rapport musical ${r.analysis && r.analysis.status}`);
+    const an = await (await fetch(`${API}/jobs/${p.latestJob.id}/analysis`)).json();
+    expect(an.tempo.status === 'unavailable' && an.tempo.bpm == null, 'tempo inventé sur une sinusoïde');
+    expect(an.key.status === 'unavailable' && !an.key.key, 'tonalité inventée sur une sinusoïde');
     const ev = await (await fetch(`${API}/jobs/${p.latestJob.id}/events`)).json();
     expect(ev.items.some((e) => e.type === 'job_completed'), 'événement de fin absent');
   });
@@ -170,10 +178,50 @@ async function importAndConfigure(page, file) {
     await page.getByTestId('backend-technical').getByText('pcm_s16le').waitFor();
     await page.getByTestId('backend-technical').getByText(/LUFS/).waitFor();
     await page.getByText(/par le backend SONAR/).first().waitFor();
-    expect((await page.getByText('Non disponible', { exact: true }).count()) === 4, 'KPI musicaux affichés');
+    await page.getByTestId('musical-analysis').waitFor({ timeout: 20000 });
+    expect((await page.getByText('Non disponible', { exact: true }).count()) === 2, 'KPI genre/signature');
+    await page.getByText('Indéterminé', { exact: true }).first().waitFor();
+    await page.getByText('Indéterminée', { exact: true }).first().waitFor();
     expect((await page.getByText(/\d+ BPM/).count()) === 0, 'un tempo est affiché');
+    expect((await page.getByTestId('musical-key').count()) === 0, 'une tonalité est affichée');
     await page.getByTestId('modules-unavailable').waitFor();
     expect((await page.getByText('Mesuré (serveur)').count()) > 0, 'aucune mesure serveur marquée');
+  });
+
+  await step('moteur musical : morceau synthétique → tempo, grille et tonalité réels', async () => {
+    const song = path.join(tmp, 'Groove_test.wav');
+    makeSongWav(song, { seconds: 30, bpm: 100 });
+    await importAndConfigure(page, song);
+    await page.getByRole('button', { name: 'Envoyer et traiter' }).click();
+    await page.waitForURL(/\/processing/, { timeout: 30000 });
+    const url = page.url().replace(/\/processing$/, '');
+    await page.getByText('Traitement terminé').first().waitFor({ timeout: 90000 });
+    // Étapes réelles du moteur musical visibles et terminées.
+    for (const label of ['Descripteurs musicaux', 'Détection du tempo', 'Grille rythmique', 'Détection de la tonalité']) await page.getByText(label, { exact: true }).first().waitFor();
+    await page.goto(url + '/report');
+    const card = page.getByTestId('musical-analysis');
+    await card.waitFor({ timeout: 20000 });
+    const tempo = (await page.getByTestId('musical-tempo').textContent()) || '';
+    const bpm = Number(tempo.replace(/[^\d,]/g, '').replace(',', '.'));
+    expect(Math.abs(bpm - 100) <= 1, `tempo ${tempo}`);
+    expect(tempo.includes('≈'), 'le tempo est présenté comme une certitude');
+    expect(((await page.getByTestId('musical-key').textContent()) || '').trim() === 'La mineur', 'tonalité');
+    expect((await card.getByText(/Confiance (élevée|moyenne|faible)/).count()) >= 2, 'niveaux de confiance absents');
+    expect((await card.getByText(/\d+ ?%/).filter({ hasText: /confiance/i }).count()) === 0, 'confiance affichée en pourcentage');
+    await page.getByTestId('demo-notice-musical').waitFor();
+    // Navigation sur la grille : « temps suivant » place la lecture sur un temps détecté.
+    const projId = url.split('/').pop();
+    const proj = await (await fetch(`${API}/projects/${projId}`)).json();
+    const an = await (await fetch(`${API}/jobs/${proj.latestJob.id}/analysis`)).json();
+    expect(an.beats.status === 'completed' && an.beats.times.length >= 40, 'grille rythmique');
+    await page.goto(url + '/studio');
+    await page.getByTestId('studio-beat-row').waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => !document.querySelector('button[aria-label="Lecture"]')?.hasAttribute('disabled'), null, { timeout: 30000 });
+    await page.getByRole('button', { name: 'Temps suivant' }).click();
+    await page.getByRole('button', { name: 'Temps suivant' }).click();
+    const now = Number(await page.getByRole('slider', { name: 'Position de lecture' }).getAttribute('aria-valuenow'));
+    expect(Math.abs(now - an.beats.times[1]) < 1, `position ${now} ≠ 2e temps ${an.beats.times[1]}`);
+    await fetch(`${API}/projects/${projId}`, { method: 'DELETE' });
   });
 
   await step('lecture : audio servi par le backend', async () => {

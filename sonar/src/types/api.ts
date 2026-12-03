@@ -72,7 +72,88 @@ export interface ApiJobResult {
     futureEngines: { id: string; label: string; status: string }[];
     note: string;
   };
-  engine?: { name: string; version: string; kind: string };
+  engine?: { name: string; version: string; kind: string; musical?: { name: string; version: string } };
+  /** Résumé du rapport musical (mission 03) ; le rapport complet est servi par /jobs/{id}/analysis. */
+  analysis?: ApiAnalysisSummary;
+}
+
+/* ------------------------------------------------------------------ */
+/* Moteur musical — miroir de backend/app/analysis/schemas.py (v1)    */
+/* ------------------------------------------------------------------ */
+
+export type ApiAnalysisStatus = 'completed' | 'partial' | 'unavailable' | 'failed';
+export type ApiConfidenceLevel = 'high' | 'medium' | 'low' | 'insufficient';
+/** `score` : indice heuristique non calibré (pas une probabilité). Afficher `level`. */
+export interface ApiConfidence {
+  score: number;
+  level: ApiConfidenceLevel;
+}
+
+interface ApiAnalysisBase {
+  status: ApiAnalysisStatus;
+  reason?: string | null;
+  message?: string | null;
+}
+
+export interface ApiTempoResult extends ApiAnalysisBase {
+  bpm?: number | null;
+  bpmEstimate?: number | null;
+  bpmSource?: string | null;
+  confidence?: ApiConfidence | null;
+  ambiguous?: boolean | null;
+  alternatives?: { bpm: number; relation: string; strength?: number | null }[];
+  localTempo?: { t: number; bpm: number; clarity: number }[];
+  segments?: { start: number; end: number; bpm: number }[];
+  stability?: { class: 'stable' | 'variable' | 'irregular' | 'undetermined'; jitter?: number | null; drift?: number | null; regularity?: number | null } | null;
+}
+
+export interface ApiBeatsResult extends ApiAnalysisBase {
+  count?: number | null;
+  times?: number[];
+  strengths?: number[];
+  interval?: { mean: number; median: number; std: number; min: number; max: number } | null;
+  regularity?: number | null;
+}
+
+export interface ApiKeyName {
+  tonic: number;
+  tonicName: string;
+  mode: 'major' | 'minor';
+  correlation: number;
+}
+
+export interface ApiKeyResult extends ApiAnalysisBase {
+  key?: ApiKeyName | null;
+  alternatives?: (ApiKeyName & { relation?: 'relative' | 'parallel' | 'fifth' | null })[];
+  chroma?: number[];
+  chromaLabels?: string[];
+  confidence?: ApiConfidence | null;
+  stability?: { agreement: number | null; windowsAnalyzed: number; windowsTotal: number } | null;
+  segments?: { start: number; end: number; tonic: number; tonicName: string; mode: 'major' | 'minor' }[];
+}
+
+export interface ApiMusicalAnalysis {
+  id: string;
+  jobId: string | null;
+  audioAssetId: string;
+  projectId: string;
+  engineName: string;
+  engineVersion: string;
+  schemaVersion: number;
+  status: ApiAnalysisStatus;
+  createdAt: string;
+  durationMs: number | null;
+  tempo: ApiTempoResult;
+  beats: ApiBeatsResult;
+  key: ApiKeyResult;
+  extra: Record<string, unknown>;
+}
+
+export interface ApiAnalysisSummary {
+  id: string;
+  status: ApiAnalysisStatus;
+  engine: { name: string; version: string };
+  schemaVersion: number;
 }
 
 export interface ApiJob {

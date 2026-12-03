@@ -5,7 +5,17 @@
 import type { AnalysisJob, JobEvent, JobStage } from '@/types';
 
 /** Poids des étapes dans la progression globale (identiques à backend/app/pipeline/steps.py pour les étapes serveur). */
-const WEIGHTS: Partial<Record<JobStage['id'], number>> = { separation: 2, measure: 2, loudness: 1.5, probe: 0.5 };
+const WEIGHTS: Partial<Record<JobStage['id'], number>> = {
+  separation: 2,
+  measure: 2,
+  loudness: 1.5,
+  probe: 0.5,
+  musical_features: 3,
+  tempo_detection: 0.5,
+  beat_grid: 0.5,
+  key_detection: 0.5,
+  persist_analysis: 0.3,
+};
 
 function weight(stage: JobStage): number {
   return WEIGHTS[stage.id] ?? 1;

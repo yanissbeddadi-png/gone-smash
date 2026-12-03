@@ -24,6 +24,12 @@ entre 0 et 1. C'est un indice **heuristique et non calibré**, pas une probabili
 pour un métronome, environ 0 pour du bruit ou du silence. Les seuils de niveau sont dans `CONFIDENCE_LEVELS`.
 Le tempo est déclaré indisponible (`NO_CLEAR_PULSE`) sous `max(0,08 ; 3/√N)`, N étant le nombre de
 trames : au-dessus du plancher de bruit de l'autocorrélation, même sur un extrait court.
+
+Garde-fou d'amplitude : l'autocorrélation est normalisée, elle trouverait une « pulsation parfaite »
+dans les infimes fluctuations périodiques d'un son tenu (battement entre la période d'une sinusoïde et
+le pas d'analyse). Si le 99ᵉ centile de l'enveloppe d'onsets (flux spectral en dB, indépendant du niveau
+global) est < `MIN_ONSET_DB` = 0,5 dB, aucun tempo n'est estimé (`NO_ONSETS`). Mesuré : sinusoïdes
+< 0,12 dB ; cadences d'accords ≈ 2 dB ; batterie > 10 dB.
 """
 
 from __future__ import annotations
@@ -44,6 +50,8 @@ PRIOR_STD_OCTAVES = 1.0
 MIN_PULSE_CLARITY = 0.08  # en dessous : pas de pulsation exploitable → tempo indisponible
 AMBIGUITY_RATIO = 0.7
 NOISE_SIGMAS = 3.0
+# Flux spectral (dB) : en dessous, aucune attaque réelle (son tenu, sinusoïde) → pas de tempo.
+MIN_ONSET_DB = 0.5
 LOCAL_WINDOW_S = 8.0
 LOCAL_HOP_S = 2.0
 CHANGE_THRESHOLD = 0.05  # écart relatif soutenu entre deux segments pour parler de changement de tempo
@@ -204,6 +212,15 @@ def estimate(features: Features) -> dict[str, Any]:
             "status": "unavailable",
             "reason": "SILENT",
             "message": "Aucun signal exploitable (silence).",
+            "method": method,
+        }
+    onset_p99 = float(np.percentile(features.onset_env, 99))
+    method["onsetP99Db"] = round(onset_p99, 3)
+    if onset_p99 < MIN_ONSET_DB:
+        return {
+            "status": "unavailable",
+            "reason": "NO_ONSETS",
+            "message": "Aucune attaque détectable (son tenu ou trop stable) : pas de pulsation.",
             "method": method,
         }
     cands, ac = candidates(features.onset_env, features.frame_rate)

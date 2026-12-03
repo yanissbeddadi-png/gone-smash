@@ -104,7 +104,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <Server size={13} /> Backend SONAR
           </div>
           <p className="mt-1 text-2xs leading-relaxed text-fg-muted">
-            Vos imports sont traités par le serveur (mesures techniques réelles). Aucun moteur d’analyse musicale n’est encore connecté ; les projets de démo restent des exemples.
+            Vos imports sont traités par le serveur : mesures techniques, tempo, grille rythmique et tonalité estimés. Les autres analyses et les projets de démo restent des exemples.
           </p>
         </Link>
       ) : (

@@ -97,9 +97,9 @@ export function ProcessingView() {
         <div className="flex items-start gap-3 rounded-xl border border-success/25 bg-success/[0.05] p-4 text-sm" data-testid="backend-banner">
           <Server size={16} className="mt-0.5 shrink-0 text-success" />
           <p className="text-fg-muted">
-            <span className="font-medium text-fg">Traitement serveur réel.</span> Le backend SONAR vérifie le fichier, lit ses métadonnées, mesure le signal et la loudness, puis prépare l’audio pour
-            de futurs moteurs. La progression affichée provient du serveur. <strong className="font-medium text-fg">Aucune analyse musicale</strong> (tempo, tonalité, genre, stems, paroles) n’est
-            produite à ce stade.
+            <span className="font-medium text-fg">Traitement serveur réel.</span> Le backend SONAR vérifie le fichier, lit ses métadonnées, mesure le signal et la loudness, puis estime le tempo, la
+            grille rythmique et la tonalité. La progression affichée provient du serveur. <strong className="font-medium text-fg">Genre, stems, structure et paroles</strong> ne sont pas
+            produits à ce stade.
           </p>
         </div>
       ) : (
@@ -128,7 +128,7 @@ export function ProcessingView() {
               <span className="text-sm text-fg-muted">
                 {job.status === 'completed'
                   ? backend
-                    ? 'Traitement technique terminé'
+                    ? 'Traitement terminé'
                     : 'Analyse terminée'
                   : job.status === 'failed'
                     ? 'Traitement interrompu par une erreur'
@@ -237,8 +237,8 @@ export function ProcessingView() {
             <CardBody>
               {backend ? (
                 <p className="text-xs leading-relaxed text-fg-muted" data-testid="engines-unavailable">
-                  Aucun moteur d’analyse musicale n’est encore branché sur le backend : séparation des stems, tempo, harmonie, structure, transcription et analyse du mix sont
-                  <strong className="font-medium text-fg"> non disponibles</strong> pour ce fichier. L’audio préparé par le serveur leur est destiné.
+                  Le moteur musical du backend estime le tempo, la grille rythmique et la tonalité (étapes ci-contre). Séparation des stems, accords, structure, transcription
+                  et analyse du mix sont <strong className="font-medium text-fg">non disponibles</strong> pour ce fichier.
                 </p>
               ) : (
                 <ul className="grid grid-cols-2 gap-2">

@@ -17,6 +17,9 @@ import { cn } from '@/lib/cn';
 import { formatTime } from '@/lib/format';
 import { isLaneAudible } from '@/lib/mixing';
 import type { LaneKind, MusicalEvent, ProjectAnalysis, StemKind } from '@/types';
+import { BeatNav } from '@/components/reports/musical-analysis-card';
+import { beatIndex, formatBpm } from '@/lib/music';
+import { BeatCanvas } from './beat-canvas';
 import { StudioSidePanel } from './studio-side-panel';
 import { WaveCanvas } from './wave-canvas';
 
@@ -130,6 +133,10 @@ function StudioContent({ a }: { a: ProjectAnalysis }) {
   const [follow, setFollow] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState<MusicalEvent | null>(null);
   const dragRef = useRef<{ x: number; t: number; moved: boolean } | null>(null);
+  // Grille rythmique réelle (backend) : affichée seulement si le moteur l'a calculée.
+  const musical = project.track.source.kind === 'remote' ? project.backend?.musical : undefined;
+  const beats = musical?.beats.status === 'completed' ? musical.beats : null;
+  const [showGrid, setShowGrid] = useState(true);
 
   usePlayerHotkeys(a.structure.sections);
   const maxZoom = Math.max(1, Math.min(24, 16000 / Math.max(1, viewW)));
@@ -226,6 +233,15 @@ function StudioContent({ a }: { a: ProjectAnalysis }) {
           <label className="ml-1 flex items-center gap-1.5 text-2xs text-fg-muted">
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} className="accent-accent" /> Suivre la lecture
           </label>
+          {beats && (
+            <>
+              <div className="mx-1 h-5 w-px bg-line" />
+              <label className="flex items-center gap-1.5 text-2xs text-fg-muted">
+                <input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} className="accent-accent" /> Grille rythmique
+              </label>
+              <BeatNav times={beats.times} />
+            </>
+          )}
           <div className="ml-auto flex items-center gap-2">
             {selection ? (
               <>
@@ -314,6 +330,33 @@ function StudioContent({ a }: { a: ProjectAnalysis }) {
                 ))}
               </div>
             </div>
+            {/* Grille rythmique (temps détectés par le backend) */}
+            {beats && showGrid && (
+              <div className="flex h-7 border-b border-line-soft" data-testid="studio-beat-row">
+                <div
+                  className="sticky left-0 z-30 flex shrink-0 items-center justify-between gap-1 border-r border-line bg-bg-2 px-3 text-2xs font-medium text-fg-muted"
+                  style={{ width: HEADER_W }}
+                  title="Temps estimés par le moteur musical du backend (cliquer dans la rangée : temps le plus proche)"
+                >
+                  <span>Temps</span>
+                  {musical?.tempo.bpm != null && <span className="font-mono text-[10px] text-fg-faint">≈ {formatBpm(musical.tempo.bpm)} BPM</span>}
+                </div>
+                <button
+                  type="button"
+                  className="relative block cursor-pointer"
+                  style={{ width }}
+                  aria-label={`Grille rythmique : ${beats.times.length} temps. Cliquer pour se placer sur le temps le plus proche.`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const i = beatIndex(beats.times, (e.clientX - rect.left) / pps);
+                    if (i >= 0) engine?.seek(beats.times[i]!);
+                  }}
+                >
+                  <BeatCanvas times={beats.times} strengths={beats.strengths} pps={pps} width={width} height={28} mode="ticks" />
+                </button>
+              </div>
+            )}
             {/* Événements */}
             <div className="flex h-7 border-b border-line-soft">
               <div className="sticky left-0 z-30 flex shrink-0 items-center border-r border-line bg-bg-2 px-3 text-2xs font-medium text-fg-muted" style={{ width: HEADER_W }}>
@@ -345,6 +388,7 @@ function StudioContent({ a }: { a: ProjectAnalysis }) {
                 <div className="relative bg-bg-3/60" style={{ width, height: LANE_H }}>
                   {a.structure.sections.map((s, i) => i > 0 && <div key={s.id} className="absolute inset-y-0 border-l border-dashed border-line-soft" style={{ left: s.start * pps }} />)}
                   <WaveCanvas peaks={peaksFor(lane)} width={width} height={LANE_H} color={laneMeta[lane].color} dim={laneStatus(lane) === 'simulated'} />
+                  {beats && showGrid && lane === 'original' && <BeatCanvas times={beats.times} strengths={beats.strengths} pps={pps} width={width} height={LANE_H} mode="lines" />}
                 </div>
               </div>
             ))}

@@ -2,7 +2,7 @@
  * Accès typé aux endpoints du backend SONAR (voir docs/API_CONTRACTS.md).
  * `baseUrl` = URL de l'API préfixe /api/v1 inclus (Paramètres ou NEXT_PUBLIC_SONAR_API_URL).
  */
-import type { ApiAudioAsset, ApiJob, ApiProject, ApiProjectPage, ApiReadiness } from '@/types/api';
+import type { ApiAudioAsset, ApiJob, ApiMusicalAnalysis, ApiProject, ApiProjectPage, ApiReadiness } from '@/types/api';
 import { apiRequest, ApiError, joinUrl, unreachableError, uploadWithProgress } from './client';
 
 export const sonarApi = {
@@ -17,6 +17,8 @@ export const sonarApi = {
   startJob: (baseUrl: string, projectId: string, audioId?: string) =>
     apiRequest<ApiJob>(baseUrl, `projects/${projectId}/jobs`, { method: 'POST', json: audioId ? { audioId } : {} }),
   getJob: (baseUrl: string, id: string) => apiRequest<ApiJob>(baseUrl, `jobs/${id}`),
+  /** Rapport musical d'un job (404 ANALYSIS_NOT_FOUND s'il n'y en a pas). */
+  getJobAnalysis: (baseUrl: string, jobId: string) => apiRequest<ApiMusicalAnalysis>(baseUrl, `jobs/${jobId}/analysis`),
   retryJob: (baseUrl: string, id: string) => apiRequest<ApiJob>(baseUrl, `jobs/${id}/retry`, { method: 'POST' }),
   cancelJob: (baseUrl: string, id: string) => apiRequest<ApiJob>(baseUrl, `jobs/${id}/cancel`, { method: 'POST' }),
   jobStreamUrl: (baseUrl: string, id: string, after?: number) => joinUrl(baseUrl, `jobs/${id}/stream${after ? `?after=${after}` : ''}`),

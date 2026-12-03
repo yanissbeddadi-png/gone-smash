@@ -17,6 +17,14 @@ import { Artwork } from './artwork';
 import { ProjectActions } from './project-actions';
 import { ProjectContext, useProjectContext } from './project-context';
 import { StatusBadge } from './status-badge';
+import { keyLabel, tempoLabel } from '@/lib/music';
+import type { MusicalReport } from '@/types';
+
+/** En-tête d'un projet serveur : tempo / tonalité seulement s'ils ont été réellement estimés. */
+function musicalHeader(m: MusicalReport | undefined): string {
+  const parts = [tempoLabel(m), keyLabel(m)].filter(Boolean);
+  return parts.length ? ` · ${parts.join(' · ')}` : '';
+}
 
 const tabs = [
   { slug: 'report', label: 'Rapport', icon: FileText },
@@ -79,6 +87,7 @@ export function ProjectShell({ id, children }: { id: string; children: ReactNode
                     <p className="mt-0.5 truncate text-xs text-fg-muted">
                       {project.track.artist} · {formatTime(project.track.duration)} · {project.track.metadata.format.toUpperCase()}
                       {analysis && project.track.source.kind !== 'remote' && ` · ${analysis.overview.bpm.value} BPM · ${analysis.overview.key.value}`}
+                      {project.track.source.kind === 'remote' && musicalHeader(project.backend?.musical)}
                     </p>
                   </div>
                 </div>

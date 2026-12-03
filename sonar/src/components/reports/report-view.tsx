@@ -18,6 +18,8 @@ import { moduleMeta, moduleOrder } from '@/config/modules';
 import { formatBytes, formatDb, formatTime } from '@/lib/format';
 import type { BackendTechnicalInfo, ConfidenceScore, DataOrigin, ProjectAnalysis } from '@/types';
 import { usePlayerHotkeys } from '@/components/audio/player-bar';
+import { confidenceWord, keyLabel, relationWord, stabilityWord, formatBpm, tempoLabel } from '@/lib/music';
+import { MusicalAnalysisCard } from './musical-analysis-card';
 
 function Kpi({ label, value, sub, confidence, origin }: { label: string; value: string; sub?: string; confidence?: ConfidenceScore; origin: DataOrigin }) {
   return (
@@ -46,8 +48,19 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
   const remote = project.track.source.kind === 'remote';
   const measuredOrigin: DataOrigin = local?.origin ?? 'local';
   const durationOrigin: DataOrigin = local ? measuredOrigin : project.track.source.kind === 'upload' ? 'local' : remote ? 'backend' : 'demo';
-  // Fichier traité par le backend : aucun moteur musical n'existe, on n'affiche pas de valeur d'exemple dans les KPI.
+  // Fichier traité par le backend : seules les valeurs réellement calculées sont affichées (jamais d'exemple).
   const na = 'Non disponible';
+  const musical = remote ? project.backend?.musical : undefined;
+  const tempoKpi = tempoLabel(musical);
+  const keyKpi = keyLabel(musical);
+  const tempoSub = (): string => {
+    if (!musical) return 'Aucun rapport musical';
+    const t = musical.tempo;
+    if (!tempoKpi) return t.message ?? 'Confiance insuffisante';
+    const parts = [t.confidence ? `Confiance ${confidenceWord[t.confidence]}` : '', t.stability ? stabilityWord[t.stability] : ''];
+    if (t.ambiguous && t.alternatives.length) parts.push(`ou ${t.alternatives.map((a) => `${formatBpm(a.bpm)} (${relationWord[a.relation] ?? a.relation})`).join(' / ')}`);
+    return parts.filter(Boolean).join(' · ');
+  };
 
   return (
     <div className="space-y-6">
@@ -57,9 +70,23 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
         {remote ? (
           <>
             <Kpi label="Genre" value={na} sub="Aucun moteur de classification" origin="demo" />
-            <Kpi label="Tempo" value={na} sub="Aucun moteur de tempo" origin="demo" />
-            <Kpi label="Tonalité" value={na} sub="Aucun moteur harmonique" origin="demo" />
-            <Kpi label="Signature" value={na} sub="Aucun moteur rythmique" origin="demo" />
+            {musical ? (
+              <>
+                <Kpi label="Tempo" value={tempoKpi ?? 'Indéterminé'} sub={tempoSub()} origin="backend" />
+                <Kpi
+                  label="Tonalité"
+                  value={keyKpi ?? 'Indéterminée'}
+                  sub={keyKpi && musical.key.confidence ? `Confiance ${confidenceWord[musical.key.confidence]}` : (musical.key.message ?? 'Confiance insuffisante')}
+                  origin="backend"
+                />
+              </>
+            ) : (
+              <>
+                <Kpi label="Tempo" value={na} sub="Aucun rapport musical" origin="demo" />
+                <Kpi label="Tonalité" value={na} sub="Aucun rapport musical" origin="demo" />
+              </>
+            )}
+            <Kpi label="Signature" value={na} sub="Non estimée dans cette version" origin="demo" />
           </>
         ) : (
           <>
@@ -163,6 +190,8 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
         </Card>
       )}
 
+      {musical && <MusicalAnalysisCard m={musical} duration={project.track.duration || overview.duration} />}
+
       {project.backend?.technical && <TechnicalCard info={project.backend.technical} />}
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -196,8 +225,9 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
         {remote ? (
           <Card className="p-4">
             <p className="text-xs leading-relaxed text-fg-muted" data-testid="modules-unavailable">
-              Aucun moteur d’analyse musicale n’est encore branché sur le backend : production, composition, voix, paroles, arrangement, mixage, identité et acoustique ne sont
-              <strong className="font-medium text-fg"> pas analysés</strong> pour ce fichier. Les rubriques détaillées restent consultables à titre d’exemple (données de démonstration).
+              Le backend estime le tempo, la grille rythmique et la tonalité (carte « Analyse musicale »). Genre, signature rythmique, structure, production, composition, voix,
+              paroles, arrangement, mixage, identité et acoustique ne sont <strong className="font-medium text-fg">pas analysés</strong> pour ce fichier : les sections
+              structure, événements, synthèses et rubriques détaillées restent des données de démonstration, signalées comme telles.
             </p>
           </Card>
         ) : (
@@ -254,7 +284,7 @@ function TechnicalCard({ info }: { info: BackendTechnicalInfo }) {
     <Card data-testid="backend-technical">
       <CardHeader
         title="Données techniques (serveur)"
-        description={`Extraites par le backend SONAR${info.engine ? ` — ${info.engine}` : ''} (ffprobe, ffmpeg). Aucune donnée musicale.`}
+        description={`Extraites par le backend SONAR${info.engine ? ` — ${info.engine}` : ''} (ffprobe, ffmpeg).`}
         icon={<Server size={15} className="text-success" />}
         action={<OriginBadge origin="backend" />}
       />
@@ -274,7 +304,7 @@ function TechnicalCard({ info }: { info: BackendTechnicalInfo }) {
         )}
         {info.futureEngines && info.futureEngines.length > 0 && (
           <div>
-            <p className="text-2xs uppercase tracking-wider text-fg-faint">Moteurs d’analyse musicale</p>
+            <p className="text-2xs uppercase tracking-wider text-fg-faint">Moteurs prévus</p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {info.futureEngines.map((e) => (
                 <li key={e.id}>

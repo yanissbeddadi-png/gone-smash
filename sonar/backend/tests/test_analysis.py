@@ -128,7 +128,10 @@ def test_irregular_pulse_is_not_called_stable(analyze: Callable[..., dict[str, A
     [
         ("silence", lambda: synth.silence(10), "SILENT"),
         ("noise", lambda: synth.noise(30), "NO_CLEAR_PULSE"),
-        ("sine", lambda: synth.sine(440, 30), "NO_CLEAR_PULSE"),
+        ("sine", lambda: synth.sine(440, 30), "NO_ONSETS"),
+        # Régression : 220 Hz, 120 s donnait « 112 BPM, confiance élevée » (fluctuations périodiques infimes).
+        ("sine220_long", lambda: synth.sine(220, 120, 0.5), "NO_ONSETS"),
+        ("sine_quiet", lambda: synth.sine(220, 30, 0.01), "NO_ONSETS"),
     ],
 )
 def test_no_pulse_gives_no_tempo(

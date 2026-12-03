@@ -78,7 +78,8 @@ export function SettingsView() {
             ) : (
               <p>
                 Vos imports sont envoyés au backend SONAR : stockage, vérification du format, métadonnées (ffprobe), mesures du signal et de la loudness (ffmpeg), avec progression en
-                direct. Aucun moteur d’analyse musicale n’est encore branché : tempo, tonalité, genre, stems et paroles restent <strong className="font-medium text-fg">non disponibles</strong>.
+                direct, puis estimation du tempo, de la grille rythmique et de la tonalité (moteur musical). Genre, stems, structure et paroles restent{' '}
+                <strong className="font-medium text-fg">non disponibles</strong>.
               </p>
             )}
             <p className="text-xs">Les projets de démonstration restent disponibles dans les deux modes.</p>

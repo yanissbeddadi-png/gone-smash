@@ -8,7 +8,7 @@
  */
 import { create } from 'zustand';
 import { describeError } from '@/services/api/client';
-import { jobStateFromApi, measurementsFromApi, technicalFromApi } from '@/services/api/mappers';
+import { jobStateFromApi, measurementsFromApi, musicalFromApi, technicalFromApi } from '@/services/api/mappers';
 import { sonarApi } from '@/services/api/sonar-api';
 import { useProjectsStore } from '@/store/projects-store';
 import { toast } from '@/store/toast-store';
@@ -54,6 +54,18 @@ function applyBackendResult(projectId: string, job: ApiJob) {
     .catch(() => undefined);
   if (measurements) {
     store.updateProject(projectId, (p) => ({ local: measurements, track: { ...p.track, duration: measurements.duration } }));
+  }
+  // Rapport musical réel : relu seulement si le job en a produit un (jamais de valeur par défaut).
+  const summary = job.result.analysis;
+  if (summary && project.backend.musical?.analysisId !== summary.id) {
+    void sonarApi
+      .getJobAnalysis(project.backend.apiUrl, job.id)
+      .then((analysis) => {
+        useProjectsStore.getState().updateProject(projectId, (p) => ({
+          backend: p.backend ? { ...p.backend, musical: musicalFromApi(analysis) } : p.backend,
+        }));
+      })
+      .catch(() => undefined);
   }
 }
 
@@ -107,7 +119,7 @@ export function startJob(projectId: string): void {
       }
       toast({
         tone: 'success',
-        title: backend ? 'Traitement technique terminé' : 'Analyse de démonstration terminée',
+        title: backend ? 'Traitement terminé' : 'Analyse de démonstration terminée',
         description: project.name,
         action: { label: 'Voir le rapport', href: `/projects/${projectId}/report` },
       });

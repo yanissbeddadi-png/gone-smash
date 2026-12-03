@@ -186,9 +186,7 @@ class MusicalAnalysis(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), nullable=False)
-    audio_asset_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("audio_assets.id", ondelete="CASCADE"), nullable=False
-    )
+    audio_asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("audio_assets.id", ondelete="CASCADE"), nullable=False)
     job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("processing_jobs.id", ondelete="SET NULL"))
     engine_name: Mapped[str] = mapped_column(String(64), nullable=False)
     engine_version: Mapped[str] = mapped_column(String(32), nullable=False)

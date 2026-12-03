@@ -36,6 +36,52 @@ export interface BackendLink {
   lastEventSeq?: number;
   /** Données techniques réellement extraites par le backend (ffprobe, EBU R128, empreinte). */
   technical?: BackendTechnicalInfo;
+  /** Rapport du moteur musical du backend (tempo, grille, tonalité), s'il existe. */
+  musical?: MusicalReport;
+}
+
+export type MusicalStatus = 'completed' | 'partial' | 'unavailable' | 'failed';
+/** Niveau d'un indice de confiance heuristique (non calibré : jamais affiché comme une probabilité). */
+export type MusicalConfidence = 'high' | 'medium' | 'low' | 'insufficient';
+
+/** Rapport musical réel calculé par le backend (moteur `sonar-musical`). */
+export interface MusicalReport {
+  analysisId: string;
+  status: MusicalStatus;
+  engine: string;
+  computedAt: ISODate;
+  tempo: {
+    status: MusicalStatus;
+    message?: string;
+    bpm?: number;
+    confidence?: MusicalConfidence;
+    ambiguous: boolean;
+    alternatives: { bpm: number; relation: string }[];
+    stability?: 'stable' | 'variable' | 'irregular' | 'undetermined';
+    segments: { start: number; end: number; bpm: number }[];
+  };
+  beats: {
+    status: MusicalStatus;
+    message?: string;
+    /** Positions des temps, en secondes. */
+    times: number[];
+    /** Force de l'attaque à chaque temps (0–1). */
+    strengths: number[];
+    medianInterval?: number;
+    regularity?: number;
+  };
+  key: {
+    status: MusicalStatus;
+    message?: string;
+    tonic?: number;
+    mode?: 'major' | 'minor';
+    confidence?: MusicalConfidence;
+    alternatives: { tonic: number; mode: 'major' | 'minor'; relation?: string | null }[];
+    /** Distribution des 12 classes de hauteur (Do → Si), somme = 1. */
+    chroma: number[];
+    agreement?: number | null;
+    segments: { start: number; end: number; tonic: number; mode: 'major' | 'minor' }[];
+  };
 }
 
 export interface BackendTechnicalInfo {
@@ -98,7 +144,13 @@ export type StageId =
   | 'probe'
   | 'measure'
   | 'loudness'
-  | 'prepare';
+  | 'prepare'
+  // Moteur musical du backend (mission 03).
+  | 'musical_features'
+  | 'tempo_detection'
+  | 'beat_grid'
+  | 'key_detection'
+  | 'persist_analysis';
 
 export interface JobStage {
   id: StageId;

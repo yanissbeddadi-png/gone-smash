@@ -2,8 +2,8 @@
  * Conversion des réponses du backend vers le modèle du frontend (fonctions pures, testées).
  * Les événements SSE du backend ont déjà la forme des `JobEvent` : seuls quelques types sont adaptés.
  */
-import type { AnalysisJob, AudioMetadata, BackendTechnicalInfo, JobError, JobEvent, JobInsight, JobStage, LocalAudioMeasurements, StageId } from '@/types';
-import type { ApiAudioAsset, ApiJob, ApiJobResult, ApiJobStatus, ApiJobStep } from '@/types/api';
+import type { AnalysisJob, AudioMetadata, BackendTechnicalInfo, JobError, JobEvent, JobInsight, JobStage, LocalAudioMeasurements, MusicalReport, StageId } from '@/types';
+import type { ApiAudioAsset, ApiJob, ApiJobResult, ApiJobStatus, ApiJobStep, ApiMusicalAnalysis } from '@/types/api';
 
 export function mapJobStatus(status: ApiJobStatus): AnalysisJob['status'] {
   switch (status) {
@@ -90,6 +90,49 @@ export function technicalFromApi(audio: ApiAudioAsset, result: ApiJobResult | nu
       : null,
     futureEngines: result?.prepared?.futureEngines,
     engine: result?.engine ? `${result.engine.name} ${result.engine.version}` : undefined,
+  };
+}
+
+/**
+ * Rapport musical du backend → modèle du frontend. Ne garde que ce qui est affiché (la grille complète
+ * est conservée : elle sert à la navigation). Aucune valeur n'est complétée ni arrondie ici.
+ */
+export function musicalFromApi(a: ApiMusicalAnalysis): MusicalReport {
+  const { tempo, beats, key } = a;
+  return {
+    analysisId: a.id,
+    status: a.status,
+    engine: `${a.engineName} ${a.engineVersion}`,
+    computedAt: a.createdAt,
+    tempo: {
+      status: tempo.status,
+      message: tempo.message ?? undefined,
+      bpm: tempo.status === 'completed' ? (tempo.bpm ?? undefined) : undefined,
+      confidence: tempo.confidence?.level,
+      ambiguous: Boolean(tempo.ambiguous),
+      alternatives: (tempo.alternatives ?? []).map((x) => ({ bpm: x.bpm, relation: x.relation })),
+      stability: tempo.stability?.class,
+      segments: tempo.segments ?? [],
+    },
+    beats: {
+      status: beats.status,
+      message: beats.message ?? undefined,
+      times: beats.status === 'completed' ? (beats.times ?? []) : [],
+      strengths: beats.status === 'completed' ? (beats.strengths ?? []) : [],
+      medianInterval: beats.interval?.median,
+      regularity: beats.regularity ?? undefined,
+    },
+    key: {
+      status: key.status,
+      message: key.message ?? undefined,
+      tonic: key.status === 'completed' ? key.key?.tonic : undefined,
+      mode: key.status === 'completed' ? key.key?.mode : undefined,
+      confidence: key.confidence?.level,
+      alternatives: (key.alternatives ?? []).map((x) => ({ tonic: x.tonic, mode: x.mode, relation: x.relation })),
+      chroma: key.chroma ?? [],
+      agreement: key.stability?.agreement,
+      segments: (key.segments ?? []).map((g) => ({ start: g.start, end: g.end, tonic: g.tonic, mode: g.mode })),
+    },
   };
 }
 
