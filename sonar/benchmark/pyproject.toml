@@ -1,0 +1,18 @@
+[project]
+name = "sonar-benchmark"
+version = "1.0.0"
+description = "SONAR — benchmark du moteur musical sur de vrais enregistrements annotés"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008", "RUF001", "RUF002", "RUF003"]

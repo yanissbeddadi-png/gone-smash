@@ -1,0 +1,3044 @@
+{
+ "name": "sonar-musical-benchmark",
+ "version": 1,
+ "seed": 2026,
+ "note": "Références issues des annotations des datasets uniquement ; `null` = inconnu. Audio non versionné.",
+ "items": [
+  {
+   "id": "gs-00_BN1-129-Eb_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "acoustique",
+   "genre": "bossa-nova",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "00_BN1-129-Eb_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 129.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 3,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 22.324,
+    "sha256": "59e1e3c9bebdabd48afe28050a2c031e6cf36e5697268301cdf2e74bc66b71f1"
+   }
+  },
+  {
+   "id": "gs-01_BN2-131-B_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "acoustique",
+   "genre": "bossa-nova",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "01_BN2-131-B_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 131.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 11,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 29.306,
+    "sha256": "26793be902c9a3d7b957c3903fa24c1c649cc45a12a24ea923f21df73e27b04b"
+   }
+  },
+  {
+   "id": "gs-02_BN3-119-G_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "acoustique",
+   "genre": "bossa-nova",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "02_BN3-119-G_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 119.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 7,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 32.263,
+    "sha256": "b72774cb9f5aeadf66ecd12124604c4d45b95721283f868db0e6abb5a2f62bb7"
+   }
+  },
+  {
+   "id": "gs-03_BN3-119-G_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "acoustique",
+   "genre": "bossa-nova",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "03_BN3-119-G_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 119.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 7,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 32.263,
+    "sha256": "51ab913544b8ec0d01b9b2e5249612197d338367ada41851b679969684f25bce"
+   }
+  },
+  {
+   "id": "gs-04_BN3-154-E_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "acoustique",
+   "genre": "bossa-nova",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "04_BN3-154-E_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 154.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 4,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 24.932,
+    "sha256": "ee1c59c05cc97c214f780c2b43e2ffb83f711c10093944ac1260f9cdc3f732d5"
+   }
+  },
+  {
+   "id": "gs-00_Funk1-114-Ab_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "funk",
+   "genre": "funk",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "00_Funk1-114-Ab_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 114.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 8,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 25.258,
+    "sha256": "15eb54c1249e69e75c69d6611bd332c51735199c8ced22a35b87d662a81e5ba9"
+   }
+  },
+  {
+   "id": "gs-01_Funk1-97-C_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "funk",
+   "genre": "funk",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "01_Funk1-97-C_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 97.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 29.688,
+    "sha256": "00ae184307da8f9d36667546bd5fe543f46f7f03d9f8fa1c432ff52982b1b384"
+   }
+  },
+  {
+   "id": "gs-02_Funk3-112-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "funk",
+   "genre": "funk",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "02_Funk3-112-C#_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 112.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 34.284,
+    "sha256": "b85381638984aafa8aff67691ccdd839c2fa4fb10bdc6f18a52810059b0a44f7"
+   }
+  },
+  {
+   "id": "gs-03_Funk3-112-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "funk",
+   "genre": "funk",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "03_Funk3-112-C#_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 112.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 34.284,
+    "sha256": "9c72d7e513bfa196bf0d885f024dbc42c1e65aeec55da372d6f92b1bffc4141c"
+   }
+  },
+  {
+   "id": "gs-04_Funk3-112-C#_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "funk",
+   "genre": "funk",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "04_Funk3-112-C#_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 112.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 34.284,
+    "sha256": "607c7ab4221495ed2fb74fabe3528000bb9e9588695e26037bc08666dc464701"
+   }
+  },
+  {
+   "id": "gs-00_Jazz2-187-F#_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "jazz",
+   "genre": "jazz",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "00_Jazz2-187-F#_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 187.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 6,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 20.532,
+    "sha256": "80a465e983eb70dcce01f94e055a41cf0ac7d91a1241afce24cc7cc764cfba81"
+   }
+  },
+  {
+   "id": "gs-01_Jazz3-137-Eb_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "jazz",
+   "genre": "jazz",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "01_Jazz3-137-Eb_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 137.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 3,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 28.023,
+    "sha256": "b0caf1c81ca1e9785d85fbdb47689c2bb3d4185f2c8cc701d7a756bfe1ab6399"
+   }
+  },
+  {
+   "id": "gs-02_Jazz3-137-Eb_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "jazz",
+   "genre": "jazz",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "02_Jazz3-137-Eb_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 137.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 3,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 28.023,
+    "sha256": "eb728567600f39832053569b7fd369a28b6fb8c1715d4498b88bde9bc21908b3"
+   }
+  },
+  {
+   "id": "gs-03_Jazz3-150-C_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "jazz",
+   "genre": "jazz",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "03_Jazz3-150-C_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 150.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 25.6,
+    "sha256": "f6640808cd13b2f0a0f7ed4c4f6ae460ee9d05aaa7ce6ca0f9edc3ff0bfdf000"
+   }
+  },
+  {
+   "id": "gs-04_Jazz2-187-F#_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "jazz",
+   "genre": "jazz",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "04_Jazz2-187-F#_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 187.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 6,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 20.532,
+    "sha256": "051334190a0f57bc6004e9ad8cad00e2e7e3694a88d09f76077436c11d6a53b3"
+   }
+  },
+  {
+   "id": "gs-00_Rock3-117-Bb_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "rock",
+   "genre": "rock",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "00_Rock3-117-Bb_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 117.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 10,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 32.816,
+    "sha256": "fd88ab632cc5f7717ca9e500f674886f80e0224c42abebde1b01a604a7affebb"
+   }
+  },
+  {
+   "id": "gs-01_Rock2-85-F_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "rock",
+   "genre": "rock",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "01_Rock2-85-F_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 85.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 5,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 45.173,
+    "sha256": "1719050da2c618b30fb469d04303ab89ab6970f7e8ed7bad2cbf011a43261376"
+   }
+  },
+  {
+   "id": "gs-02_Rock1-90-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "rock",
+   "genre": "rock",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "02_Rock1-90-C#_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 90.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 32.0,
+    "sha256": "9147eaf49e538d10e877229d550b4703323680ed9e8d6978bfbbf4bd62c1e908"
+   }
+  },
+  {
+   "id": "gs-03_Rock1-130-A_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "rock",
+   "genre": "rock",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "03_Rock1-130-A_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 130.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 9,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 22.147,
+    "sha256": "5e71387daf08213651f8b8f0d9b1db7d589cbc6b9fefd8e052e13a1f8f7286ca"
+   }
+  },
+  {
+   "id": "gs-04_Rock3-117-Bb_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "rock",
+   "genre": "rock",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "04_Rock3-117-Bb_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 117.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 10,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 32.816,
+    "sha256": "989dd1959423d4a4538ac6765626525c01884059dead39ea7e2044f6f49f2ef6"
+   }
+  },
+  {
+   "id": "gs-00_SS1-100-C#_comp",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "pop-acoustique",
+   "genre": "singer-songwriter",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "00_SS1-100-C#_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 100.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 28.8,
+    "sha256": "4180689b2d372b7588253f3bf6782e904af04feef4d80726160965387d443662"
+   }
+  },
+  {
+   "id": "gs-01_SS1-100-C#_solo",
+   "dataset": "guitarset",
+   "split": "dev",
+   "family": "pop-acoustique",
+   "genre": "singer-songwriter",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "01_SS1-100-C#_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 100.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 28.8,
+    "sha256": "2b9c9eda652c2ebf9dab32d906f757973427c00c3df9f945e357a54156e47069"
+   }
+  },
+  {
+   "id": "gs-02_SS2-107-Ab_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "pop-acoustique",
+   "genre": "singer-songwriter",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "02_SS2-107-Ab_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 107.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 8,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 35.886,
+    "sha256": "41c3ba125a614a46b9b5cb146ff9d5c267abaa993beaef40a5b04178489bcf9a"
+   }
+  },
+  {
+   "id": "gs-03_SS1-100-C#_comp",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "pop-acoustique",
+   "genre": "singer-songwriter",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "03_SS1-100-C#_comp_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 100.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 48,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 1,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "comp"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 28.8,
+    "sha256": "8cfa48ee4515f40d1ac1329b532e4421f56b471d592b5c7d0acc1b173e633876"
+   }
+  },
+  {
+   "id": "gs-04_SS2-88-F_solo",
+   "dataset": "guitarset",
+   "split": "test",
+   "family": "pop-acoustique",
+   "genre": "singer-songwriter",
+   "content": "guitare acoustique seule, accompagnement en accords",
+   "source": {
+    "archive": "https://zenodo.org/records/3371780/files/audio_mono-mic.zip",
+    "member": "04_SS2-88-F_solo_mic.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://zenodo.org/records/3371780"
+   },
+   "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "GuitarSet — Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello (ISMIR 2018)",
+    "redistribution": "autorisée avec attribution (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 88.0,
+     "method": "tempo du métronome imposé au musicien (annotation `tempo` de GuitarSet)",
+     "constant": true
+    },
+    "beats": {
+     "available": true,
+     "count": 64,
+     "method": "grille du métronome (annotation `beat_position`) : temps réguliers depuis t = 0",
+     "limits": "grille théorique du clic, pas les attaques jouées ; le premier temps peut précéder la première note (décompte)"
+    },
+    "key": {
+     "tonic": 5,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité de la grille d'accords composée pour l'enregistrement (`key_mode`)",
+     "limits": "solo monodique : peu de contenu harmonique"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "solo"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 43.629,
+    "sha256": "6fb6e7ebc19e516eb5e11609e29563784b5abb02cc40161ffb3f04c31be02503"
+   }
+  },
+  {
+   "id": "fsld-192346",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "hip-hop",
+   "genre": "hip hop",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/192346_3584219.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/192346/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« Stereo DnB (2).wav » par 24thelement (freesound.org/s/192346), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 140.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 13.715,
+    "sha256": "de5028e19de6df3f9ff06aaa84727d0232b9ba9a50cc43a7ebbe695c4f7b455b"
+   }
+  },
+  {
+   "id": "fsld-200897",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "hip-hop",
+   "genre": "hip hop",
+   "content": "boucle de production : melody",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/200897_3734261.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/200897/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« hiphop-38.wav » par LoopPacks (freesound.org/s/200897), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 92.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": 7,
+     "mode": "minor",
+     "kind": "full",
+     "method": "deux annotateurs FSLD indépendants, tonalité et mode identiques",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "melody"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 20.872,
+    "sha256": "8bf905dc247462d5022d3b38d1df484be99150ecada862e9a0c8c7b2104725a2"
+   }
+  },
+  {
+   "id": "fsld-151762",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "hip-hop",
+   "genre": "hip hop",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/151762_1809836.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/151762/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« Motif drums loop 97bpm » par DjDust (freesound.org/s/151762), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 97.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 9.897,
+    "sha256": "de5bb683a48f9e57e84c7ca0fa67b514ab5e163126dc049fc82046111ca2cd86"
+   }
+  },
+  {
+   "id": "fsld-69606",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "hip-hop",
+   "genre": "hip hop",
+   "content": "boucle de production : chords, melody",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/69606_984625.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/69606/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« HipHopPiano0186BPM.wav » par deleted_user_984625 (freesound.org/s/69606), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 86.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "minor",
+     "kind": "full",
+     "method": "deux annotateurs FSLD indépendants, tonalité et mode identiques",
+     "limits": null
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "chords",
+    "melody"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 11.163,
+    "sha256": "3ef4b11c7fe1b8fa9d75b3dc7a5dec2aca6bca542b7212e3d01d6d067013580d"
+   }
+  },
+  {
+   "id": "fsld-175551",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "hip-hop",
+   "genre": "hip hop",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/175551_1818637.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/175551/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« flo x dirty south 120 bpm.wav » par alphasnk (freesound.org/s/175551), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 8.0,
+    "sha256": "24d3923221c5c2e4d49f65ca88b6256fa31e92f53d29b24eaa7ccc019a1a997b"
+   }
+  },
+  {
+   "id": "fsld-192443",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "electro",
+   "genre": "house / techno",
+   "content": "boucle de production : bass, percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/192443_69312.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/192443/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« DrunkRiddim (120Bpm C) » par DaveN (freesound.org/s/192443), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "bass",
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 8.0,
+    "sha256": "3261918cb63c258edc78b3e9ce90fb3216e51220d5d8fbbc32be0c73f4c92fa3"
+   }
+  },
+  {
+   "id": "fsld-85264",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "electro",
+   "genre": "house / techno",
+   "content": "boucle de production : instrumentation non renseignée",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/85264_9499.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/85264/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« alien workshop.wav » par fons (freesound.org/s/85264), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "minor",
+     "kind": "full",
+     "method": "deux annotateurs FSLD indépendants, tonalité et mode identiques",
+     "limits": null
+    }
+   },
+   "harmonic": null,
+   "tags": [],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 16.0,
+    "sha256": "a936027e9886f70a01963e2525cd351bd61c55e811a728f6dccf35b3a3ad5a84"
+   }
+  },
+  {
+   "id": "fsld-128493",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "electro",
+   "genre": "house / techno",
+   "content": "boucle de production : bass",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/128493_1395126.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/128493/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« 150bpm_bassMeat.wav » par igjop (freesound.org/s/128493), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 150.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "bass"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 6.4,
+    "sha256": "668cfaaedee159b26834b5a36f06a272b869eaf27b695046d747af1762fdc9a8"
+   }
+  },
+  {
+   "id": "fsld-276804",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "house / techno",
+   "content": "boucle de production : instrumentation non renseignée",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/276804_3685203.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/276804/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« Alien Killer From Nova-7 (Zetauri_AlienKiller_Basslines.wav) » par Zetauri (freesound.org/s/276804), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": null,
+   "tags": [],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 31.937,
+    "sha256": "13f8561ad0bee8fd138b281ca43b653e8441aa1d47ae12fb4ea592ec17230c41"
+   }
+  },
+  {
+   "id": "fsld-222461",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "bass music",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/222461_1676145.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/222461/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« 120 bpm dubstep thinger » par waveplay_old (freesound.org/s/222461), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": null,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 66.0,
+    "sha256": "f256918f703c468fece31f905bc5cb97c8962e6ce4d3b393b5578c85980920c4"
+   }
+  },
+  {
+   "id": "fsld-125367",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "bass music",
+   "content": "boucle de production : bass",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/125367_1735491.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/125367/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« dubstep_wobble_bass 140BPM #3.wav » par DirtyJewbs (freesound.org/s/125367), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 140.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "bass"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 13.714,
+    "sha256": "49086fcf65e23c720d49c38dfae6f126be8a663cdecdf81e4433ebccb8cb4efa"
+   }
+  },
+  {
+   "id": "fsld-127338",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "bass music",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/127338_1657645.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/127338/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« crushedrums_140.wav » par jordanielmills (freesound.org/s/127338), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 140.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": null,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 6.857,
+    "sha256": "2870a0e6d2cee82918e13931fa593c2a50284301cfdd1e0414b5ec2c4039e87e"
+   }
+  },
+  {
+   "id": "fsld-393330",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "other dance music",
+   "content": "boucle de production : fx",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/393330_5450487.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/393330/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« Cyberpunk 24042017_Snippet_75 bpm [loop] » par cabled_mess (freesound.org/s/393330), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 75.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "fx"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 51.2,
+    "sha256": "90fcdab09888fb4d7baa2f8d643073c9f0ad35b532ea2e4b8ebb0be94e0eea03"
+   }
+  },
+  {
+   "id": "fsld-271146",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "other dance music",
+   "content": "boucle de production : fx, percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/271146_2448533.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/271146/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« tape measure delay fx-dre 02_3 » par .Andre_Onate (freesound.org/s/271146), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 133.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "fx",
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 10.827,
+    "sha256": "38925608caae6a376c2000263e4f62ca63a227410d5e38eb120b4117d8dbb811"
+   }
+  },
+  {
+   "id": "fsld-238660",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "electro",
+   "genre": "other dance music",
+   "content": "boucle de production : melody, percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/238660_2518.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/238660/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« 20140525_attackloop_78BPM_4_4_Analog_2_Kit_mixdown2.flac » par Jovica (freesound.org/s/238660), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 78.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "melody",
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 12.308,
+    "sha256": "21ffac2514d67944f807c99d1d228ee6db9bf3fe3e93a003e9ad9814b0b65840"
+   }
+  },
+  {
+   "id": "fsld-179544",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "cinematique",
+   "genre": "cinematic",
+   "content": "boucle de production : instrumentation non renseignée",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/179544_759821.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/179544/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« crziness 140bpm.wav » par Clinthammer (freesound.org/s/179544), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 140.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": null,
+   "tags": [],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 6.857,
+    "sha256": "42957602a6cd096cc3a4028de54c6a8945e77ad855ade4e2b3097947f37e40a5"
+   }
+  },
+  {
+   "id": "fsld-399325",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "cinematique",
+   "genre": "cinematic",
+   "content": "boucle de production : instrumentation non renseignée",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/399325_7662885.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/399325/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« Chiptune Loop 100 BPM » par Komit. (freesound.org/s/399325), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 100.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": 5,
+     "mode": "minor",
+     "kind": "full",
+     "method": "deux annotateurs FSLD indépendants, tonalité et mode identiques",
+     "limits": null
+    }
+   },
+   "harmonic": null,
+   "tags": [],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 9.6,
+    "sha256": "d9bd1bc52cc7232f8ce236332ed8a9240e10c65ae5f73d323501ca0eedc39a0e"
+   }
+  },
+  {
+   "id": "fsld-261318",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "cinematique",
+   "genre": "cinematic",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/261318_4882128.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/261318/"
+   },
+   "license": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": "« Electronic Moving Percussion Seq (120 BPM).wav » par Xinematix (freesound.org/s/261318), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 24.0,
+    "sha256": "7aeed70bb4ea53102a6b1a0c81cb08916f16581d076adf0143c11520e4dd7998"
+   }
+  },
+  {
+   "id": "fsld-431875",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "live",
+   "genre": "live sounds",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/431875_8454413.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/431875/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« 120 BPM Drum Loop 2.wav » par esares (freesound.org/s/431875), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 32.021,
+    "sha256": "acd6938fdafaf12439569add37ea8595f6a57ecaf2094118e0ae20221be399bd"
+   }
+  },
+  {
+   "id": "fsld-270711",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "live",
+   "genre": "live sounds",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/270711_5137234.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/270711/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« Song7_SHAKER_Do_3:4_120bpms.wav » par bcnlab (freesound.org/s/270711), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 120.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 36.0,
+    "sha256": "c743a351642fd717412c24f59e8b18f66fa90c8a8396a737ec791faf6e3e98a1"
+   }
+  },
+  {
+   "id": "fsld-141884",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "live",
+   "genre": "live sounds",
+   "content": "boucle de production : instrumentation non renseignée",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/141884_1351036.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/141884/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« double_overtime_loop_140bpm » par DarkoZL (freesound.org/s/141884), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 140.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": 2,
+     "mode": "minor",
+     "kind": "full",
+     "method": "deux annotateurs FSLD indépendants, tonalité et mode identiques",
+     "limits": null
+    }
+   },
+   "harmonic": null,
+   "tags": [],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 13.723,
+    "sha256": "be5b29e0fbd4ec8d3403a3abd6582b28a8dc634a938c64516d6da4b89501667c"
+   }
+  },
+  {
+   "id": "fsld-178176",
+   "dataset": "fsld",
+   "split": "dev",
+   "family": "musiques-du-monde",
+   "genre": "global",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/178176_2326737.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/178176/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« Tabla Loop Shuffle (4 bars - 105 bpm) » par c0mp0s3r (freesound.org/s/178176), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 105.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": null,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 9.143,
+    "sha256": "fc02293b19d25cb6f3a87389b5e5fd8c48534a18d23cd36da5ba736efcc08645"
+   }
+  },
+  {
+   "id": "fsld-93637",
+   "dataset": "fsld",
+   "split": "test",
+   "family": "musiques-du-monde",
+   "genre": "global",
+   "content": "boucle de production : percussion",
+   "source": {
+    "archive": "https://zenodo.org/records/3967852/files/FSL10K.zip",
+    "member": "audio/wav/93637_1078218.wav.wav",
+    "offset": 0.0,
+    "duration": null,
+    "page": "https://freesound.org/s/93637/"
+   },
+   "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": "« african_loop003_bpm130(SHUFFLE).wav » par kasull (freesound.org/s/93637), via le Freesound Loop Dataset — A. Ramires et al. (ISMIR 2020)",
+    "redistribution": "autorisée par la licence du son (non utilisée : rien n'est redistribué)"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 130.0,
+     "method": "BPM saisi par deux annotateurs FSLD indépendants, identique",
+     "constant": true
+    },
+    "beats": {
+     "available": false,
+     "count": 0,
+     "method": null,
+     "limits": "pas d'annotation de temps dans FSLD : grille non évaluée"
+    },
+    "key": {
+     "tonic": null,
+     "mode": null,
+     "kind": "unknown",
+     "method": "annotateurs en désaccord ou tonalité non renseignée",
+     "limits": "tonalité inconnue : non évaluée"
+    }
+   },
+   "harmonic": false,
+   "tags": [
+    "percussion"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "duration": 7.385,
+    "sha256": "077d2f3dfc317dc9927d6e7950c42cb2f45f137093ac7ae6536c3c3b14fd644c"
+   }
+  },
+  {
+   "id": "asap-Bach-Prelude_bwv_846",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "genre": "piano classique (Bach)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2006/MIDI-Unprocessed_19_R1_2006_01-07_ORIG_MID--AUDIO_19_R1_2006_01_Track01_wav.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Bach/Prelude/bwv_846/Shi05M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 65.59,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 49,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "57532584e2e7f33b36d626293d0cdc51dbd4de12f330bdf8d96cef196ff7ec02"
+   }
+  },
+  {
+   "id": "asap-Beethoven-Piano_Sonatas_23-1",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "genre": "piano classique (Beethoven)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2008/MIDI-Unprocessed_03_R1_2008_01-04_ORIG_MID--AUDIO_03_R1_2008_wav--2.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Beethoven/Piano_Sonatas/23-1/Duepree05M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 93.09,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 65,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 5,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "29e3cc67ab0cfecb292dadde798097e7f40be4eaff7cc13481fb73a89a043e4d"
+   }
+  },
+  {
+   "id": "asap-Chopin-Etudes_op_10_12",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "genre": "piano classique (Chopin)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_05_R1_2015_wav--4.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Chopin/Etudes_op_10/12/Bult-ItoS04M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 144.54,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 98,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "9579859d9a5bbb38dd49cc71c21db38bb56fb55c5686dac7ff8cc9fb281c7169"
+   }
+  },
+  {
+   "id": "asap-Debussy-Pour_le_Piano_1",
+   "dataset": "asap-maestro",
+   "split": "dev",
+   "family": "classique",
+   "genre": "piano classique (Debussy)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_12_R2_2015_wav--3.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Debussy/Pour_le_Piano/1/MunA12M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 164.81,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 114,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 9,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "ae800b9f5cf8911d47b3e7f5f6841682c9a0de6b417c6c0a118df56b8a365a31"
+   }
+  },
+  {
+   "id": "asap-Bach-Fugue_bwv_857",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Bach)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_05_R1_2015_wav--2.wav",
+    "offset": 107.073958,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Bach/Fugue/bwv_857/Bult-ItoS02M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 69.57,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 52,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 5,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "86c55825680e60f3bf40addbaf51673fa8f7d043d524158a28c4f7513641eadc"
+   }
+  },
+  {
+   "id": "asap-Bach-Prelude_bwv_864",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Bach)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_16_R1_2015_wav--1.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Bach/Prelude/bwv_864/SunD01M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 93.47,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 69,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 9,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "c5146dc0bd9434da4a8c07076f75351e3e265e4abb976ce31989c86d0872c381"
+   }
+  },
+  {
+   "id": "asap-Bach-Fugue_bwv_865",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Bach)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2011/MIDI-Unprocessed_25_R1_2011_MID--AUDIO_R1-D9_14_Track14_wav.wav",
+    "offset": 59.97526,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Bach/Fugue/bwv_865/Teo01M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 89.74,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 66,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 9,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "f0a27b2d1e383d3ffaba49acdcd3654784a4877a3de1b16e01eaa66e4c315be1"
+   }
+  },
+  {
+   "id": "asap-Beethoven-Piano_Sonatas_21-1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Beethoven)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2017/MIDI-Unprocessed_043_PIANO043_MID--AUDIO-split_07-06-17_Piano-e_1-03_wav--2.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Beethoven/Piano_Sonatas/21-1/KaiRuiR02M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 168.92,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 116,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 48000,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "f770e6236147f2e18998d9b25e61d255af178c5e86a731831d9ffb7ad0a91476"
+   }
+  },
+  {
+   "id": "asap-Beethoven-Piano_Sonatas_12-1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Beethoven)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2008/MIDI-Unprocessed_06_R1_2008_01-04_ORIG_MID--AUDIO_06_R1_2008_wav--2.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Beethoven/Piano_Sonatas/12-1/Kleisen05M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 93.56,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 66,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 8,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "639dd0493dff118639a27d2fc8150537214ed5e30dc0fdc4a7cbcbbd0cf5e4dc"
+   }
+  },
+  {
+   "id": "asap-Chopin-Etudes_op_25_1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Chopin)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_07_R1_2015_wav--3.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Chopin/Etudes_op_25/1/LeeN03M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 94.35,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 67,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 8,
+     "mode": "major",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "2cc09060dc85c1f921f351ed73f73e7da5ab139f1db5c4b779aa6923816a6bde"
+   }
+  },
+  {
+   "id": "asap-Schubert-Impromptu_op_90_D_899_1",
+   "dataset": "asap-maestro",
+   "split": "test",
+   "family": "classique",
+   "genre": "piano classique (Schubert)",
+   "content": "piano solo, interprétation humaine (rubato), enregistrement de concours",
+   "source": {
+    "archive": "https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0.zip",
+    "member": "maestro-v3.0.0/2008/MIDI-Unprocessed_03_R2_2008_01-03_ORIG_MID--AUDIO_03_R2_2008_wav--1.wav",
+    "offset": 0.0,
+    "duration": 45.0,
+    "page": "https://magenta.tensorflow.org/datasets/maestro",
+    "annotations": "https://github.com/fosfrancesco/asap-dataset (Schubert/Impromptu_op.90_D.899/1/Duepree08M_annotations.txt)"
+   },
+   "license": {
+    "id": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "attribution": "Audio MAESTRO v3 — C. Hawthorne et al. (ICLR 2019) ; annotations ASAP — F. Foscarin et al. (ISMIR 2020)",
+    "redistribution": "NON COMMERCIAL, partage à l'identique : usage d'évaluation interne uniquement"
+   },
+   "reference": {
+    "tempo": {
+     "bpm": 87.77,
+     "method": "dérivé des temps annotés : 60 / médiane des intervalles (niveau métrique de la partition)",
+     "limits": "interprétation rubato : tempo variable ; le niveau métrique noté (ex. 12/8 annoté en 4 temps) peut différer du niveau perçu",
+     "constant": false
+    },
+    "beats": {
+     "available": true,
+     "count": 59,
+     "method": "temps de la partition alignés sur l'interprétation (ASAP, alignement partition-interprétation vérifié manuellement)",
+     "limits": "niveau métrique de la notation"
+    },
+    "key": {
+     "tonic": 0,
+     "mode": "minor",
+     "kind": "full",
+     "method": "tonalité principale de l'œuvre (catalogue), cohérente avec l'armure annotée par ASAP",
+     "limits": "tonalité de l'œuvre, pas de l'extrait : modulations possibles"
+    }
+   },
+   "harmonic": true,
+   "tags": [
+    "rubato",
+    "pulsation-souple"
+   ],
+   "audio": {
+    "sampleRate": 44100,
+    "channels": 2,
+    "duration": 45.0,
+    "sha256": "959eff54f03d46d7131242449e72ea4f8f0e1b0de4e61f5fd7a1954c447c0d5c"
+   }
+  }
+ ]
+}
