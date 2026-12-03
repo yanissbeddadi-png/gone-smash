@@ -80,17 +80,17 @@ Les projets de démonstration restent disponibles dans les deux modes. Si le bac
 
 ```bash
 # Backend (depuis sonar/backend, venv activé)
-pytest                                   # 47 tests ; S3 simulé (moto), SQLite en mémoire
+pytest                                   # 95 tests ; S3 simulé (moto), SQLite en mémoire
 ruff check . && ruff format --check . && mypy app
 # Mêmes tests sur PostgreSQL (schéma créé par les migrations) :
 docker compose -f ../infra/docker-compose.yml exec postgres createdb -U sonar sonar_test
 SONAR_TEST_DATABASE_URL=postgresql+psycopg://sonar:<mot de passe>@localhost:5432/sonar_test pytest
 
 # Frontend (depuis sonar/)
-npm run check                            # typecheck + lint + 29 tests unitaires + build
+npm run check                            # typecheck + lint + 35 tests unitaires + build
 npm run build && npm start &             # ne pas lancer build pendant `npm run dev`
 npm run test:e2e                         # 12 scénarios, mode démo
-npm run test:e2e:api                     # 9 scénarios, backend réel (A ou B démarré)
+npm run test:e2e:api                     # 10 scénarios, backend réel (A ou B démarré)
 ```
 
 `test:e2e:api` refuse de démarrer si `/health/ready` ne répond pas. Variables : `SONAR_URL` (frontend), `SONAR_API_URL` (API).

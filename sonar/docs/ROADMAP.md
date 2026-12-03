@@ -22,7 +22,7 @@ Voir `BACKEND.md` et `PROGRESS.md`.
 - upload multipart relayé par l’API, et non par URL signée ;
 - **pas d’authentification** : la version est locale uniquement.
 
-`ApiAnalysisProvider` attend l’existence de moteurs musicaux.
+`ApiAnalysisProvider` attend l’existence de moteurs musicaux (mission 03 : tempo, grille et tonalité disponibles).
 
 ## Lot 2 bis — Durcissement avant toute exposition
 
@@ -31,13 +31,22 @@ Voir `BACKEND.md` et `PROGRESS.md`.
 - Limiteur de débit partagé (Redis), proxy TLS, isolement des workers ffmpeg.
 - Tests e2e en CI avec la stack compose ; construction et scan des images.
 
-## Lot 3 (mission 03) — Moteurs d’analyse, première vague (détections algorithmiques)
+## Lot 3 (mission 03) — Premier moteur musical réel : livré
 
-- Brancher chaque moteur comme une étape du pipeline (`backend/app/pipeline/steps.py`), en partant du dérivé 22 050 Hz déjà préparé ; retirer le moteur de `FUTURE_ENGINES`.
+- Moteur `sonar-musical` 1.0.0 dans le worker : tempo (ambiguïtés moitié/double, stabilité, variations), grille rythmique, tonalité (alternatives, chroma, stabilité). Détails : `MUSICAL_ANALYSIS.md`.
+- Cinq étapes réelles (`musical_features` → `persist_analysis`), table versionnée `musical_analyses` (migration 0002), API `/jobs/{id}/analysis`, `/audio/{id}/analysis(es)`, `/analyses/{id}[/beats|/key]`.
+- Frontend : KPI tempo et tonalité réels, carte « Analyse musicale », grille rythmique synchronisée et navigation temps par temps dans le Studio.
+- Validé sur signaux synthétiques uniquement.
+
+## Lot 3 bis — Suite des moteurs
+
+- **Évaluation sur enregistrements réels** (priorité) : petit corpus annoté sous licence libre, F-mesure des temps, exactitude du tempo (à ±4 %, octave incluse) et score MIREX de la tonalité ; ajuster les seuils, voire calibrer les indices de confiance.
+- Temps forts et signature rythmique (premier temps), swing et mesures composées.
+- Accords (chroma + modèle de Markov caché ou modèle appris), modes, segmentation en sections.
 - Séparation de sources (modèle open source de type Demucs, sur GPU, file Celery dédiée) et stems servis par le backend.
-- Tempo et grille (beat tracking), tonalité et accords (chroma), segmentation en sections, balance spectrale, largeur stéréo. La loudness EBU R128 est déjà mesurée.
-- Remplacer progressivement les modules `demo` par `backend`, module par module : l’UI gère déjà un mélange d’origines par mesure.
-- Jeu d’évaluation interne (morceaux annotés) pour calibrer `ConfidenceScore`.
+- Balance spectrale, largeur stéréo. La loudness EBU R128 est déjà mesurée.
+- Recalcul à la demande (`POST /audio/{id}/analyses`) quand la version du moteur change : la table conserve déjà l’historique.
+- Remplacer progressivement les modules `demo` par `backend` : l’UI gère déjà un mélange d’origines par mesure.
 
 ## Lot 4 — Interprétations et assistant
 

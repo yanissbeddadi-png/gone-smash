@@ -2,6 +2,33 @@
 
 Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-03.
 
+## Mission 03 : premier moteur d’analyse musicale réel — terminée
+
+Moteur `sonar-musical` 1.0.0 dans le worker Celery (détails, seuils, performances, limites : `MUSICAL_ANALYSIS.md`).
+
+| Élément | Statut | Notes |
+| --- | --- | --- |
+| Descripteurs partagés (onsets mel par blocs, chroma CQT, accordage) | ✅ | calculés une fois ; enveloppe identique à librosa (écart < 1e-4) |
+| Tempo : BPM, ambiguïtés moitié/double, confiance, stabilité, tempo local et segments | ✅ | `unavailable` sur silence, bruit, son tenu |
+| Grille rythmique : temps en secondes, intervalles, régularité, BPM affiné | ✅ | temps forts / signature **non** estimés (`NOT_IMPLEMENTED`) |
+| Tonalité : tonique, mode, confiance, alternatives, chroma, stabilité, segments locaux | ✅ | `unavailable` si contenu non harmonique, trop peu de notes, modulation |
+| Densité rythmique | ✅ | onsets/s par fenêtres de 10 s |
+| Statuts par analyse et global, isolation des échecs | ✅ | une tonalité en échec ne supprime pas le tempo ; le job n’échoue jamais à cause du moteur |
+| Pipeline : 5 étapes réelles, progression réelle, insights, budget de temps | ✅ | `musical_features` progresse par bloc de 60 s |
+| Table `musical_analyses` + migration `0002`, historique sans écrasement | ✅ | vérifiée SQLite (up/down/up) et PostgreSQL |
+| API `/jobs/{id}/analysis`, `/audio/{id}/analysis(es)`, `/analyses/{id}[/beats,/key]` | ✅ | contrat v1 typé (`analysis/schemas.py`) |
+| Frontend : KPI tempo/tonalité réels, carte « Analyse musicale », en-tête, notices | ✅ | niveau de confiance en mots, « ≈ », « Indéterminé » ; autres sections démo signalées |
+| Studio : rangée « Temps », grille sur la piste originale, temps précédent/suivant | ✅ | synchronisés avec le zoom et le lecteur |
+| Image Docker : librosa, cache numba précompilé | ✅ | ≈ 3 s au premier job au lieu de ≈ 21 s |
+
+Bugs trouvés et corrigés pendant la validation :
+
+- **Faux tempo sur un son tenu.** Une sinusoïde de 220 Hz pendant 120 s (fichier de l’e2e) donnait « 112 BPM, confiance élevée » : l’autocorrélation normalisée amplifiait des fluctuations périodiques infimes de l’enveloppe. Correctif : seuil d’amplitude des attaques (`NO_ONSETS`, P99 < 0,5 dB) et tests de régression.
+- **Faux tempo sur un bruit court.** Un bruit blanc de 5 à 10 s dépassait le seuil fixe de clarté. Correctif : seuil fonction de la longueur, max(0,08 ; 3/√N).
+- **Modulation lue comme une tonalité sûre.** Do majeur puis La majeur donnait « La mineur, confiance 0,99 ». Correctif : accord entre fenêtres, `UNSTABLE_KEY` et segments locaux.
+- **Sinusoïde isolée lue comme « La majeur ».** Correctif : `NOT_ENOUGH_NOTES`.
+- **Changement de tempo 100 → 130 lu à 65 BPM.** Correctif : tempo local et choix d’octave sur la courbe.
+
 ## Mission 02 : backend, stockage audio et pipeline de traitement — terminée
 
 Parcours réel vérifié de bout en bout (Docker Compose + navigateur) :
@@ -32,27 +59,29 @@ Parcours réel vérifié de bout en bout (Docker Compose + navigateur) :
 | Mode démo et projets de démo | ✅ | inchangés, 12/12 e2e |
 | Docker Compose (6 services, volumes persistants, healthchecks) | ✅ | ports liés à 127.0.0.1 |
 
-## Vérifications (dernière exécution : 2026-12-03)
+## Vérifications (dernière exécution : 2026-12-03, fin de mission 03)
 
 | Vérification | Résultat |
 | --- | --- |
-| `pytest` (SQLite en mémoire + moto) | ✅ 47/47 |
-| `pytest` sur PostgreSQL 16 (`SONAR_TEST_DATABASE_URL`, schéma par migrations) | ✅ 47/47 |
+| `pytest` (SQLite en mémoire + moto) | ✅ 95/95 (47 existants + 48 moteur musical) |
+| `pytest` sur PostgreSQL 16 (`SONAR_TEST_DATABASE_URL`, schéma par migrations) | ✅ 95/95 |
 | `ruff check`, `ruff format --check`, `mypy --strict app` | ✅ |
-| `docker compose up` : `/health/ready` | ✅ database, redis, storage, ffmpeg |
+| `docker compose up` (image reconstruite) : migration `0002`, `/health/ready` | ✅ database, redis, storage, ffmpeg |
 | `npm run typecheck`, `npm run lint` | ✅ 0 erreur, 0 avertissement |
-| `npm test` | ✅ 29/29 (20 existants + 9 nouveaux : client API, conversions, événements SSE, réducteur) |
-| `npm run build` | ✅ 14 routes |
+| `npm test` | ✅ 35/35 (29 existants + 6 : conversion du rapport, indéterminé, noms de tonalité, navigation sur la grille, poids) |
+| `npm run build` | ✅ |
 | `npm run test:e2e` (mode démo, build de production) | ✅ 12/12 |
-| `npm run test:e2e:api` (build de production + stack compose) | ✅ 9/9 |
+| `npm run test:e2e:api` (build de production + stack compose) | ✅ 10/10 |
+| Performances (moteur et jobs complets, 30 s à 20 min) | ✅ mesurées, voir `MUSICAL_ANALYSIS.md` (20 min : moteur 4,2 s, job 12,5 s) |
 
 Les scénarios `e2e/api.cjs` couvrent :
 
 - le backend injoignable (erreur claire, aucun projet créé) ;
 - le test de connexion depuis Paramètres ;
 - l’import réel d’un WAV de 120 s, avec une progression intermédiaire observée (ex. `3 → 58 → 76 → 100 %`), étapes « Serveur » et aucune étape simulée ;
-- la persistance côté API (projet, fichier, ffprobe, résultat, événements, aucune clé `bpm`, `key`, `genre`…) ;
-- le rapport (données techniques, « Non disponible », pas de BPM) ;
+- la persistance côté API (projet, fichier, ffprobe, résultat, événements ; pour la sinusoïde de test : rapport musical `unavailable`, ni tempo ni tonalité) ;
+- le rapport de la sinusoïde (données techniques, tempo « Indéterminé », tonalité « Indéterminée », aucun BPM) ;
+- un morceau synthétique (batterie à 100 BPM, cadences en La mineur, `e2e/synth-song.cjs`) : étapes musicales, « ≈ 100 BPM » avec ambiguïté, « La mineur », niveaux de confiance sans pourcentage, grille de l’API et navigation « Temps suivant » dans le Studio ;
 - la lecture depuis `/audio/{id}/stream` ;
 - la suppression côté serveur (404 ensuite) ;
 - le mode démo toujours disponible ;
@@ -67,10 +96,13 @@ Bugs trouvés et corrigés pendant la validation :
 
 ## Problèmes connus et limites
 
-- **Aucune analyse musicale réelle** :
-  - genre, BPM, tonalité, structure, paroles, instruments, stems et interprétations restent des données de démonstration pour les projets de démo et les imports en mode démo ;
-  - pour un import traité par le backend, ces valeurs sont « Non disponible » dans l’en-tête, les KPI et la grille des modules ;
-  - les rubriques détaillées (`/analysis`) et l’assistant restent consultables à titre d’exemple, sous le bandeau « Rapport d’exemple ».
+- **Analyse musicale partielle** :
+  - pour un import traité par le backend, seuls le tempo, la grille rythmique et la tonalité sont réels ; ce sont des estimations ;
+  - genre, signature, structure, accords, paroles, instruments, stems et interprétations restent « Non disponible » ou des données de démonstration signalées ;
+  - c’est le cas des sections, événements, panneau « Accords » du Studio, rubriques `/analysis` et assistant ;
+  - le mode démo n’a pas changé.
+- **Moteur validé sur signaux synthétiques seulement** : aucune évaluation sur des enregistrements réels. Il faut s’attendre à plus d’erreurs (octave du tempo, tonalité relative ou voisine, musique modale). Voir `MUSICAL_ANALYSIS.md` › Limites.
+- **Projets importés avant la mission 03** : pas de rapport musical (le job ne l’a pas produit). Aucun recalcul à la demande dans l’UI pour l’instant ; un nouveau job le produit.
 - **Stems indisponibles** pour tout fichier importé (aucun moteur de séparation).
 - **Sécurité** : pas d’authentification, un seul espace de travail, limitation de débit en mémoire. **Ne pas exposer publiquement** (voir `BACKEND.md` › Sécurité).
 - **Projets backend** : « Tout effacer » (Paramètres) ne supprime que le miroir local. Les projets serveur sont resynchronisés en mode `api`, et se suppriment un par un.
@@ -94,4 +126,10 @@ npm start &                                # après build ; ne pas lancer build 
 npm run test:e2e && npm run test:e2e:api
 ```
 
-Prochaine action recommandée : **mission 03** (`ROADMAP.md`, lot 3). Elle consiste à brancher un premier moteur musical (par exemple tempo/grille ou loudness par section) comme étape de `backend/app/pipeline/`, à partir du dérivé 22 050 Hz, puis à remplacer la donnée de démo correspondante côté frontend par la valeur `origin: 'backend'`. Avant toute mise en ligne, traiter d’abord le lot 2 bis (authentification).
+Prochaine action recommandée : **évaluer le moteur sur des enregistrements réels** (`ROADMAP.md`, lot 3 bis). Il faut constituer un petit corpus annoté sous licence libre, puis mesurer :
+
+- la F-mesure des temps ;
+- l’exactitude du tempo (à ±4 %, octave incluse) ;
+- le score MIREX de la tonalité.
+
+Ensuite, ajuster les seuils de `backend/app/analysis/` avant d’ajouter les temps forts et la signature, puis les accords. Avant toute mise en ligne, traiter d’abord le lot 2 bis (authentification).

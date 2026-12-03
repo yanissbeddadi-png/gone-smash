@@ -2,7 +2,7 @@
 
 Ce document décrit l’API **réellement implémentée** (mission 02, `backend/`). La documentation OpenAPI générée est servie par le backend : <http://localhost:8000/docs> (Swagger) et `/openapi.json`.
 
-> **Périmètre honnête.** Le backend stocke les fichiers, lance un traitement **technique** asynchrone (vérification, ffprobe, mesures du signal, loudness EBU R128, préparation d’un dérivé pour de futurs moteurs) et diffuse sa progression en direct. Il ne produit **aucune** donnée musicale : ni BPM, ni tonalité, ni genre, ni paroles, ni instruments, ni stems. Le résultat d’un job l’indique (`prepared.futureEngines[*].status = "not_available"`).
+> **Périmètre honnête.** Le backend stocke les fichiers, lance un traitement asynchrone (vérification, ffprobe, mesures du signal, loudness EBU R128, dérivé d’analyse) puis le **moteur musical** `sonar-musical` (tempo, grille rythmique, tonalité — mission 03, voir `MUSICAL_ANALYSIS.md`), et diffuse sa progression en direct. Ce sont des **estimations** avec un niveau de confiance heuristique ; quand le signal ne permet pas de conclure, le résultat est `unavailable`, jamais une valeur par défaut. Genre, signature rythmique, accords, structure, paroles, instruments et stems ne sont **pas** produits (`prepared.futureEngines[*].status = "not_available"`).
 
 ## Conventions
 
@@ -132,12 +132,26 @@ Job = {
 | `measure` | décodage ffmpeg en flux (PCM float) : crête, RMS, facteur de crête, dispersion dynamique, corrélation stéréo, écrêtage, courbe d’énergie, 1 600 pics de forme d’onde. Mêmes définitions que `src/lib/signal.ts` | 2 |
 | `loudness` | filtre ffmpeg `ebur128` : loudness intégrée (LUFS), plage (LU), true peak (dBTP) | 1,5 |
 | `prepare` | dérivé mono 22 050 Hz WAV stocké sous `projects/{p}/derived/{jobId}/analysis-22050-mono.wav`, plus le manifeste des moteurs futurs | 1 |
+| `musical_features` | enveloppe d’onsets et chromagramme CQT, par blocs de 60 s (progression réelle) | 3 |
+| `tempo_detection` | tempo, ambiguïtés moitié/double, tempo local | 0,5 |
+| `beat_grid` | grille rythmique, stabilité, densité d’onsets | 0,5 |
+| `key_detection` | tonalité, alternatives, stabilité par fenêtres | 0,5 |
+| `persist_analysis` | enregistrement du rapport dans `musical_analyses` | 0,3 |
+
+Les étapes musicales ne font jamais échouer le job : une erreur ou un dépassement du budget (`MUSICAL_ANALYSIS_TIMEOUT_SECONDS`) devient le statut de l’analyse concernée, et l’étape se termine avec un `message`.
 
 ```ts
 JobResult = {
-  engine: { name: 'sonar-technical', version, kind: 'technical' },
+  engine: { name: 'sonar-pipeline', version, kind: 'technical+musical', musical: { name: 'sonar-musical', version } },
   sha256, probe: {...}, measurements: {...}, loudness: { integratedLufs, loudnessRangeLu, truePeakDbtp },
-  prepared: { analysisAudio: { storageKey, sampleRate, channels, size }, futureEngines: { id, label, status: 'not_available' }[], note }
+  prepared: { analysisAudio: { storageKey, sampleRate, channels, size }, futureEngines: { id, label, status: 'not_available' }[], note },
+  // Résumé ; le rapport complet est servi par GET /jobs/{id}/analysis.
+  analysis: {
+    id, status: AnalysisStatus, engine: { name, version }, schemaVersion: 1,
+    tempo: { status, bpm: number | null, confidenceLevel, ambiguous, stability },
+    beats: { status, count },
+    key: { status, tonic: 0..11 | null, mode: 'major' | 'minor' | null, confidenceLevel }
+  }
 }
 ```
 
@@ -150,6 +164,56 @@ JobResult = {
 | `POST /api/v1/jobs/{id}/retry` | `202 Job` (seulement depuis `failed` ou `cancelled`) |
 | `POST /api/v1/jobs/{id}/cancel` | `200 Job` (seulement depuis `pending`, `queued` ou `processing`) |
 | `GET /api/v1/jobs/{id}/stream` | flux Server-Sent Events (voir ci-dessous) |
+
+### Rapport musical (moteur `sonar-musical`, schéma v1)
+
+| Route | Rôle |
+| --- | --- |
+| `GET /api/v1/jobs/{id}/analysis` | `MusicalAnalysis` produit par ce job (le plus récent s’il y en a plusieurs) ; `404 ANALYSIS_NOT_FOUND` sinon |
+| `GET /api/v1/audio/{id}/analysis` | dernier `MusicalAnalysis` du fichier |
+| `GET /api/v1/audio/{id}/analyses` | historique `{id, jobId, engineVersion, status, createdAt}[]`, plus récent en premier : un recalcul ne remplace rien |
+| `GET /api/v1/analyses/{id}` | rapport complet |
+| `GET /api/v1/analyses/{id}/beats` | `{analysisId, status, bpm, stability, beats}` : grille seule |
+| `GET /api/v1/analyses/{id}/key` | `{analysisId, status, key}` : tonalité, alternatives, chroma, fenêtres |
+
+```ts
+AnalysisStatus = 'completed' | 'partial' | 'unavailable' | 'failed'
+// score : indice HEURISTIQUE NON CALIBRÉ (pas une probabilité) — afficher le niveau.
+Confidence = { score: number /* 0..1 */, level: 'high' | 'medium' | 'low' | 'insufficient' }
+Base = { status: AnalysisStatus, reason?: string, message?: string, method?: object }
+
+MusicalAnalysis = {
+  id, jobId: string | null, audioAssetId, projectId,
+  engineName: 'sonar-musical', engineVersion: '1.0.0', schemaVersion: 1,
+  status: AnalysisStatus, createdAt, durationMs,
+  tempo: Base & {
+    bpm?, bpmEstimate?, bpmSource?: 'autocorrelation' | 'local-tempo' | 'beat-regression',
+    confidence?: Confidence, ambiguous?: boolean,
+    alternatives: { bpm, relation: 'half' | 'double', strength }[],
+    candidates: { bpm, strength, score }[],
+    localTempo: { t, bpm, clarity }[],          // fenêtres de 8 s, pas de 2 s
+    segments: { start, end, bpm }[],            // plages de tempo stable
+    stability?: { class: 'stable' | 'variable' | 'irregular' | 'undetermined', jitter, drift, regularity }
+  },
+  beats: Base & {
+    count?, times: number[] /* s, 0,1 ms */, strengths: number[] /* 0..1 */,
+    firstBeat?, lastBeat?, interval?: { mean, median, std, min, max }, regularity?, meter: null
+  },
+  key: Base & {
+    key?: { tonic: 0..11, tonicName: 'A', mode: 'major' | 'minor', correlation },
+    alternatives: (KeyName & { relation: 'relative' | 'parallel' | 'fifth' | null })[],
+    chroma: number[12] /* Do → Si, somme 1 */, chromaLabels, entropy, activePitchClasses,
+    candidates: KeyName[], confidence?: Confidence,
+    stability?: { agreement: number | null, windowsAnalyzed, windowsTotal },
+    windows: { start, end, key: KeyName | null, confidence }[], segments: { start, end, tonic, tonicName, mode }[]
+  },
+  extra: { rhythmDensity, meter /* unavailable : NOT_IMPLEMENTED */, input, engine: { libraries, parameters }, timings }
+}
+```
+
+Raisons `unavailable` / `failed` : `SILENT`, `NO_ONSETS`, `NO_PULSE`, `NO_CLEAR_PULSE`, `NO_TEMPO`, `TOO_FEW_BEATS`, `NO_HARMONIC_CONTENT`, `NOT_ENOUGH_NOTES`, `LOW_CONFIDENCE`, `UNSTABLE_KEY`, `ANALYSIS_AUDIO_TOO_SHORT`, `ANALYSIS_AUDIO_UNREADABLE`, `ANALYSIS_TIMEOUT`, `ANALYSIS_ERROR`. Les champs inconnus doivent être ignorés par les clients v1 ; un changement incompatible incrémente `schemaVersion`.
+
+### Événements
 
 `Event = { seq, id, jobId, type, message, progress, payload, createdAt }` : `seq` est un entier croissant, `id` un UUID.
 
@@ -165,7 +229,7 @@ Types d’événements :
 
 - cycle de vie : `job_created`, `job_queued`, `job_started`, `job_completed`, `job_failed`, `job_cancelled`, `job_retried`, `job_requeued` ;
 - étapes : `stage_started`, `stage_progress` (au plus tous les 10 % ou toutes les secondes), `stage_completed`, `stage_failed` ;
-- données : `insight` (valeur technique mesurée : fichier, durée, format, débit, crête, RMS, LUFS…), `measurements` (mesures complètes, une fois).
+- données : `insight` (valeur mesurée ou estimée : fichier, durée, format, débit, crête, RMS, LUFS, puis `Tempo`, `Temps détectés`, `Tonalité` — ou « Indéterminé(e) »), `measurements` (mesures complètes, une fois).
 
 Leur forme suit le `JobEvent` du frontend (`src/types/project.ts`). La correspondance est faite dans `src/services/api/mappers.ts` : `measurements` → `local_measurements` avec `origin: 'backend'`, `job_retried` → `job_requeued`.
 
@@ -177,8 +241,9 @@ Leur forme suit le `JobEvent` du frontend (`src/types/project.ts`). La correspon
 | Upload par URL signée + `upload/complete` | `POST /projects/{id}/audio` en multipart, relayé par l’API | Contrôle du format côté serveur avant stockage ; pas d’exposition directe de MinIO au navigateur |
 | `GET /jobs/{id}/events` en SSE | SSE sur `/jobs/{id}/stream` ; `/jobs/{id}/events` renvoie l’historique JSON paginé | Séparer historique et flux |
 | Pagination par curseur | `limit` / `offset` | Suffisant pour un espace local |
-| `GET /projects/{id}/analysis`, `POST /assistant/messages` | **non implémentés** | Aucun moteur d’analyse musicale ni LLM dans cette mission |
+| `GET /projects/{id}/analysis` | `GET /jobs/{id}/analysis`, `/audio/{id}/analysis(es)`, `/analyses/{id}` (mission 03) | Un rapport par calcul, rattaché au job et au fichier ; périmètre limité à tempo, grille et tonalité |
+| `POST /assistant/messages` | **non implémenté** | Aucun LLM |
 
 ## Hors périmètre
 
-Authentification, multi-utilisateur, quotas, URL signées, analyse musicale (stems, tempo, harmonie, structure, transcription, mix), assistant LLM. Voir `ROADMAP.md`.
+Authentification, multi-utilisateur, quotas, URL signées, stems, accords, signature rythmique, structure, transcription, analyse du mix, assistant LLM. Voir `ROADMAP.md`.

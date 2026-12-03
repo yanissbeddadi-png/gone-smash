@@ -1,9 +1,9 @@
 # Backend SONAR
 
-Service FastAPI + worker Celery : stockage des fichiers audio, traitement **technique** asynchrone et suivi en direct. Contrats détaillés : `API_CONTRACTS.md`. Démarrage : `LOCAL_DEVELOPMENT.md`.
+Service FastAPI + worker Celery : stockage des fichiers audio, traitement technique et **moteur musical** asynchrones, suivi en direct. Contrats détaillés : `API_CONTRACTS.md`. Démarrage : `LOCAL_DEVELOPMENT.md`.
 
-> **Ce que le backend fait réellement** : il vérifie et stocke le fichier, lit ses métadonnées (ffprobe), mesure le signal (crête, RMS, dynamique, stéréo, écrêtage, courbe d’énergie, forme d’onde) et la loudness EBU R128 (ffmpeg), puis prépare un dérivé mono 22 050 Hz pour de futurs moteurs.
-> **Ce qu’il ne fait pas** : aucune analyse musicale (BPM, tonalité, genre, structure, paroles, instruments, stems). Rien de tel n’est calculé ni inventé ; le résultat le déclare (`futureEngines[*].status = "not_available"`).
+> **Ce que le backend fait réellement** : il vérifie et stocke le fichier, lit ses métadonnées (ffprobe), mesure le signal (crête, RMS, dynamique, stéréo, écrêtage, courbe d’énergie, forme d’onde) et la loudness EBU R128 (ffmpeg), puis prépare un dérivé mono 22 050 Hz sur lequel le moteur `sonar-musical` **estime** le tempo, la grille rythmique et la tonalité (`MUSICAL_ANALYSIS.md`). Ces estimations portent un niveau de confiance heuristique ; si le signal ne permet pas de conclure, elles sont `unavailable`.
+> **Ce qu’il ne fait pas** : genre, signature rythmique, accords, structure, paroles, instruments, stems. Rien de tel n’est calculé ni inventé ; le résultat le déclare (`futureEngines[*].status = "not_available"`).
 
 ## Services (Docker Compose, `infra/docker-compose.yml`)
 
@@ -20,7 +20,8 @@ Image backend (`backend/Dockerfile`) :
 
 - `python:3.12-slim` avec ffmpeg/ffprobe statiques copiés depuis `mwader/static-ffmpeg:7.1.1` (multi-stage : aucun `apt` nécessaire) ;
 - utilisateur non root `sonar` (uid 10001) ;
-- répertoire temporaire `/tmp/sonar` en `tmpfs` appartenant à cet utilisateur.
+- répertoire temporaire `/tmp/sonar` en `tmpfs` appartenant à cet utilisateur ;
+- librosa/scipy/soundfile/numba ; les noyaux numba sont précompilés au build (`NUMBA_CACHE_DIR=/home/sonar/.cache/numba`, appel de `app.analysis.engine.warmup()`) — environ 3 s restent au premier job d’un worker au lieu d’environ 21 s.
 
 ## Organisation du code (`backend/app/`)
 
@@ -28,8 +29,10 @@ Image backend (`backend/Dockerfile`) :
 | --- | --- |
 | `main.py` | `create_app()` : middlewares, gestionnaires d’erreurs, routeurs, création du bucket au démarrage |
 | `config.py` | `Settings` (pydantic-settings, préfixe `SONAR_`) |
-| `db.py`, `models.py` | SQLAlchemy 2 : `Project`, `AudioAsset`, `ProcessingJob`, `ProcessingEvent` (UUID v4, index, index unique partiel « un job actif par fichier ») |
+| `db.py`, `models.py` | SQLAlchemy 2 : `Project`, `AudioAsset`, `ProcessingJob`, `ProcessingEvent`, `MusicalAnalysis` (UUID v4, index, index unique partiel « un job actif par fichier ») |
 | `alembic/versions/0001_initial_schema.py` | migration initiale (vérifiée : `upgrade` → `downgrade` → `upgrade`, `alembic check` sans écart) |
+| `alembic/versions/0002_musical_analyses.py` | table `musical_analyses` (une ligne par calcul, jamais écrasée ; cascade sur fichier et projet ; `job_id` SET NULL) — vérifiée en `upgrade` / `downgrade` / `upgrade` sur SQLite et appliquée sur PostgreSQL |
+| `analysis/` | moteur musical : `features`, `tempo`, `beats`, `key`, `engine`, `schemas` (voir `MUSICAL_ANALYSIS.md`) |
 | `storage.py` | `ObjectStorage` (protocole) et `S3Storage` (boto3) : `put_file` en flux, `download_to`, `open_range`, `delete_prefix`… |
 | `audio.py` | détection du format par signature binaire, assainissement du nom, ffprobe, mesures ffmpeg + numpy en flux, EBU R128, dérivé d’analyse |
 | `uploads.py` | import d’un fichier : contrôles, fichier temporaire, envoi au stockage, compensation en cas d’échec |
@@ -38,13 +41,15 @@ Image backend (`backend/Dockerfile`) :
 | `pipeline/runner.py` | exécution d’un job : réclamation atomique, étapes, progression, annulation, échecs, reprises automatiques |
 | `worker.py` | application Celery et tâche `sonar.process_job` |
 | `middleware.py` | `X-Request-ID` et journal d’accès JSON, erreurs 500 avec CORS, limite de taille du corps, limitation de débit |
-| `api/*.py` | routes `health`, `projects`, `audio`, `jobs` (dont SSE) |
+| `api/*.py` | routes `health`, `projects`, `audio`, `jobs` (dont SSE), `analysis` (rapport musical) |
 
-### Ajouter un moteur d’analyse (missions suivantes)
+### Ajouter un moteur d’analyse
+
+Procédure détaillée et exemple réel (tempo, grille, tonalité) : `MUSICAL_ANALYSIS.md` › « Ajouter un moteur ». En résumé :
 
 1. Ajouter une étape dans `pipeline/steps.py` (`StepDef(id, label, description, poids)`).
-2. Ajouter sa fonction dans `pipeline/runner.py` (`STEP_FUNCS`). Elle reçoit le `Context` (fichier local, dérivé 22 050 Hz, résultats précédents) et un `StepReporter` (`progress()`, `insight()`, `check()` pour l’annulation).
-3. Écrire son résultat sous une clé dédiée de `result` et retirer le moteur de `FUTURE_ENGINES`.
+2. Ajouter sa fonction dans `pipeline/runner.py` (`STEP_FUNCS`). Elle reçoit le `Context` (fichier local, dérivé 22 050 Hz, descripteurs partagés `ctx.features`, résultats précédents) et un `StepReporter` (`progress()`, `check()` pour l’annulation). Les erreurs d’un moteur d’analyse deviennent son statut (`_run_analysis`) au lieu de faire échouer le job.
+3. Persister le résultat (table dédiée versionnée, ou clé de `result` pour un résumé) et retirer le moteur de `FUTURE_ENGINES`.
 4. Côté frontend, remplacer la donnée de démo correspondante par la valeur `origin: 'backend'`.
 
 Un moteur lourd (séparation de sources sur GPU, par exemple) devra probablement avoir sa propre file Celery et son propre worker.
@@ -63,7 +68,8 @@ Un moteur lourd (séparation de sources sur GPU, par exemple) devra probablement
   - jusqu’à `SONAR_JOB_AUTO_RETRIES` reprises automatiques sur erreur transitoire du stockage ;
   - relance manuelle via `/retry`.
 - **Worker mort** : un job `processing` sans activité depuis `SONAR_JOB_STALE_AFTER_SECONDS` redevient réclamable.
-- **Mémoire** : upload copié par blocs dans un fichier temporaire, téléchargement en flux, décodage ffmpeg lu par blocs (aucun fichier chargé entièrement).
+- **Mémoire** : upload copié par blocs dans un fichier temporaire, téléchargement en flux, décodage ffmpeg lu par blocs. Le moteur musical charge le dérivé mono 22 050 Hz (≈ 106 Mo pour 20 min) et calcule ses descripteurs par blocs de 60 s : pic mesuré ≈ +430 Mo par job de 20 min.
+- **Moteur musical** : jamais fatal pour le job ; budget `MUSICAL_ANALYSIS_TIMEOUT_SECONDS` ; le rapport est inséré dans la même transaction qu’une vérification « job toujours en cours ».
 
 ## Variables d’environnement (préfixe `SONAR_`)
 
@@ -80,6 +86,7 @@ Un moteur lourd (séparation de sources sur GPU, par exemple) devra probablement
 | `JOB_STALE_AFTER_SECONDS` | 900 | délai avant de considérer un worker comme mort |
 | `FFMPEG_TIMEOUT_SECONDS` | 600 | délai maximal d’une commande ffmpeg |
 | `ANALYSIS_SAMPLE_RATE` | 22050 | fréquence du dérivé d’analyse |
+| `MUSICAL_ANALYSIS_TIMEOUT_SECONDS` | 300 | budget du moteur musical ; au-delà, analyse `failed` / `ANALYSIS_TIMEOUT` (job conservé) |
 | `SSE_POLL_INTERVAL` / `SSE_HEARTBEAT_SECONDS` | 0.5 / 15 | flux SSE |
 | `TEMP_DIR` | répertoire temporaire système | fichiers de travail |
 | `FFMPEG_PATH` / `FFPROBE_PATH` | `ffmpeg` / `ffprobe` | binaires |
@@ -108,7 +115,7 @@ Les mots de passe sont **obligatoires** : compose refuse de démarrer sans eux. 
 
 ## Tests
 
-`backend/tests/` (Pytest), 47 tests :
+`backend/tests/` (Pytest), 95 tests (dont 48 pour le moteur musical : `test_analysis.py`, `test_musical_pipeline.py`, signaux synthétiques de `synth.py`) :
 
 - santé et disponibilité ;
 - projets ;
@@ -123,6 +130,7 @@ Les mots de passe sont **obligatoires** : compose refuse de démarrer sans eux. 
 - file indisponible ;
 - CORS, y compris sur les erreurs 500 ;
 - limitation de débit ;
-- course worker/API.
+- course worker/API ;
+- moteur musical : tempo, grille, tonalité sur signaux de vérité terrain connue, cas indéterminés, isolation des échecs, intégration au pipeline, recalcul sans écrasement, annulation, budget dépassé, cascade.
 
 Le stockage S3 est simulé par `moto`. La base est SQLite en mémoire par défaut, ou PostgreSQL via `SONAR_TEST_DATABASE_URL` : dans ce cas, le schéma est construit par les migrations Alembic.

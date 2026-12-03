@@ -45,7 +45,7 @@ components/
 Deux axes séparent la nature des informations, et l’UI les affiche toujours :
 
 - `Provenance` : `measurement` (mesure du signal), `algorithmic` (détection), `ai_interpretation` (interprétation) ou `creative_recommendation` (suggestion).
-- `DataOrigin` : `local` (calculé dans le navigateur sur le vrai fichier), `demo` (fixture) ou `backend` (futur).
+- `DataOrigin` : `local` (calculé dans le navigateur sur le vrai fichier), `demo` (fixture) ou `backend` (calculé par le serveur : mesures techniques, et depuis la mission 03 tempo, grille et tonalité).
 
 ## Flux principaux
 
@@ -118,13 +118,18 @@ report / studio ─► <audio src=streamUrl> ◄────── GET /audio/{i
 | Suivi | `services/jobs/api-job-runner.ts` | `JobRunner` « backend » : SSE, reprise `Last-Event-ID`, relecture `GET /jobs/{id}` après erreur HTTP, état de connexion affiché |
 | Orchestration | `services/jobs/job-controller.ts` | choisit le runner selon `job.runner` ; relance et annulation passent par l’API pour les jobs backend |
 
-Le store local reste la source d’affichage. Pour un projet backend, c’est un **miroir** (`project.backend` : `apiUrl`, `projectId`, `audioId`, `jobId`, `lastEventSeq`, `technical`) ; l’API reste la source de vérité. L’audio d’un tel projet a une source `remote` (`url = streamUrl`).
+Le store local reste la source d’affichage. Pour un projet backend, c’est un **miroir** (`project.backend` : `apiUrl`, `projectId`, `audioId`, `jobId`, `lastEventSeq`, `technical`, `musical`) ; l’API reste la source de vérité. L’audio d’un tel projet a une source `remote` (`url = streamUrl`).
 
 **Transition démo → backend** : les données de démonstration (`data/mock/`) ne sont pas supprimées. Elles alimentent les projets de démo et le mode démo, et servent de gabarit au rapport. Pour un projet backend :
 
-- les KPI musicaux et l’en-tête affichent « Non disponible » au lieu de valeurs d’exemple ;
+- les KPI tempo et tonalité et l’en-tête affichent la valeur **réelle** du rapport musical (`project.backend.musical`) seulement si elle existe. On écrit « ≈ 100 BPM » et « La mineur », avec le niveau de confiance en mots, jamais en pourcentage ; sinon « Indéterminé(e) » avec la raison du moteur. Genre et signature restent « Non disponible » ;
+- la carte « Analyse musicale (serveur) » (`components/reports/musical-analysis-card.tsx`) montre les ambiguïtés, la stabilité, les segments, la grille cliquable, le chroma et les alternatives ;
+- le Studio ajoute la rangée « Temps » et la grille sur la piste originale (`components/studio/beat-canvas.tsx`, canvas à l’échelle du zoom), ainsi que les boutons temps précédent / suivant (`lib/music.ts` › `beatIndex`) ;
 - les mesures réelles portent `origin: 'backend'` (badge « Mesuré (serveur) ») ;
-- la carte « Données techniques (serveur) » expose ffprobe, la loudness et le dérivé préparé.
+- la carte « Données techniques (serveur) » expose ffprobe, la loudness et le dérivé préparé ;
+- les autres sections (structure, événements, synthèses, accords, rubriques) restent des démonstrations signalées.
+
+Flux du rapport musical : `job_completed` → `GET /jobs/{id}` (résumé `result.analysis`) → `GET /jobs/{id}/analysis` → `musicalFromApi` (`services/api/mappers.ts`, testé) → `project.backend.musical`. Aucune valeur n’est complétée côté client : un tempo ou une tonalité `unavailable` n’est jamais affiché.
 
 À chaque nouveau moteur backend, on remplace le module de démo correspondant par sa valeur `backend`.
 
@@ -135,7 +140,7 @@ Le store local reste la source d’affichage. Pour un projet backend, c’est un
 | `JobRunner` | `services/jobs/job-runner.ts` | ✅ `api-job-runner.ts` (SSE `GET /jobs/{id}/stream`) |
 | `createProjectFromDraft` | `services/projects/project-service.ts` | ✅ `createBackendProjectFromDraft` (mode `api`) |
 | Lecture audio d’un import | `services/audio/audio-source.ts` | ✅ source `remote` (`GET /audio/{id}/stream`) |
-| `AnalysisProvider` | `services/analysis/analysis-service.ts` | `GET /projects/{id}/analysis` quand des moteurs musicaux existeront (devient asynchrone) |
+| `AnalysisProvider` | `services/analysis/analysis-service.ts` | partiel : le rapport musical réel (`GET /jobs/{id}/analysis`) complète le gabarit de démo ; le reste attend d’autres moteurs |
 | `AssistantProvider` | `services/assistant/assistant-service.ts` | `POST /assistant/messages` en streaming (LLM côté serveur) |
 
 ## Choix notables
