@@ -5,3 +5,8 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 e2e/screenshots
+
+# Secrets locaux (backend / infra)
+.env
+infra/.env
+backend/.env

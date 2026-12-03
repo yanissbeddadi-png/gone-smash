@@ -1,0 +1,125 @@
+# SONAR — environnement local de développement.
+#   cp infra/.env.example infra/.env && docker compose -f infra/docker-compose.yml --env-file infra/.env up -d --build
+# Ports publiés sur 127.0.0.1 uniquement. Ne pas utiliser tel quel en production.
+
+name: sonar
+
+x-backend-env: &backend-env
+  SONAR_ENV: development
+  SONAR_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sonar}:${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans infra/.env}@postgres:5432/${POSTGRES_DB:-sonar}
+  SONAR_REDIS_URL: redis://redis:6379/0
+  SONAR_S3_ENDPOINT_URL: http://minio:9000
+  SONAR_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-sonar}
+  SONAR_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?définir MINIO_ROOT_PASSWORD dans infra/.env}
+  SONAR_S3_BUCKET: ${SONAR_S3_BUCKET:-sonar-audio}
+  SONAR_MAX_UPLOAD_MB: ${SONAR_MAX_UPLOAD_MB:-200}
+  SONAR_MIN_DURATION_SECONDS: ${SONAR_MIN_DURATION_SECONDS:-5}
+  SONAR_MAX_DURATION_SECONDS: ${SONAR_MAX_DURATION_SECONDS:-1200}
+  SONAR_CORS_ORIGINS: ${SONAR_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+  SONAR_RATE_LIMIT_PER_MINUTE: ${SONAR_RATE_LIMIT_PER_MINUTE:-30}
+  SONAR_LOG_LEVEL: ${SONAR_LOG_LEVEL:-INFO}
+  SONAR_TEMP_DIR: /tmp/sonar
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sonar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-sonar}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    # Serveur MinIO (paquet Bitnami). L'image officielle minio/minio n'est plus servie par Docker Hub :
+    # remplaçable via MINIO_IMAGE (le volume /bitnami/minio/data est alors à adapter, cf. docs/LOCAL_DEVELOPMENT.md).
+    image: ${MINIO_IMAGE:-bitnamilegacy/minio:2025.4.22}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-sonar}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?définir MINIO_ROOT_PASSWORD dans infra/.env}
+      MINIO_DEFAULT_BUCKETS: ${SONAR_S3_BUCKET:-sonar-audio}
+    volumes:
+      - minio-data:/bitnami/minio/data
+    ports:
+      - "127.0.0.1:9000:9000"   # API S3
+      - "127.0.0.1:9001:9001"   # console web
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Applique les migrations Alembic puis s'arrête (l'API et le worker attendent sa réussite).
+  migrate:
+    build: ../backend
+    image: sonar-backend:dev
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: sonar-backend:dev
+    environment: *backend-env
+    tmpfs:
+      - /tmp/sonar
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    image: sonar-backend:dev
+    command: ["celery", "-A", "app.worker", "worker", "-l", "info", "-c", "${WORKER_CONCURRENCY:-2}", "-Q", "sonar.processing"]
+    environment: *backend-env
+    tmpfs:
+      - /tmp/sonar
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  minio-data:

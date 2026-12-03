@@ -1,0 +1,14 @@
+# Dépendances d'exécution (API + worker). Versions figées pour des builds reproductibles.
+fastapi==0.118.3
+starlette==0.48.0
+uvicorn[standard]==0.37.0
+pydantic==2.11.10
+pydantic-settings==2.11.0
+SQLAlchemy==2.0.58
+alembic==1.16.5
+psycopg[binary]==3.2.13
+celery[redis]==5.5.3
+redis==5.2.1
+boto3==1.40.76
+python-multipart==0.0.20
+numpy==2.3.5
