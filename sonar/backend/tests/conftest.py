@@ -110,7 +110,7 @@ def _clean() -> Iterator[None]:
     yield
     engine = get_engine()
     with engine.begin() as c:
-        for table in ("processing_events", "processing_jobs", "audio_assets", "projects"):
+        for table in ("musical_analyses", "processing_events", "processing_jobs", "audio_assets", "projects"):
             c.execute(text(f"DELETE FROM {table}"))
     get_storage().delete_prefix("projects/")
 

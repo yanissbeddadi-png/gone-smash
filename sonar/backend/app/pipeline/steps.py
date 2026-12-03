@@ -1,8 +1,11 @@
 """Définition des étapes du pipeline.
 
 Chaque étape correspond à une opération RÉELLEMENT exécutée par le worker. Les futurs moteurs
-(séparation, tempo, harmonie, structure, transcription, mixage) s'ajouteront ici : il suffit de
-déclarer une `StepDef` et d'implémenter sa fonction dans `runner.py`.
+(séparation, accords, structure, transcription, mixage) s'ajouteront ici : il suffit de déclarer une
+`StepDef` et d'implémenter sa fonction dans `runner.py`.
+
+Les étapes musicales (`musical_features` → `persist_analysis`) ne font jamais échouer le job : un
+résultat indisponible ou une erreur de calcul devient le statut de l'analyse concernée.
 
 Les identifiants sont repris tels quels par le frontend (`StageId` dans src/types/project.ts).
 """
@@ -36,8 +39,38 @@ STEPS: tuple[StepDef, ...] = (
     StepDef(
         "prepare",
         "Préparation pour l’analyse",
-        "Dérivé mono normalisé en fréquence pour les futurs moteurs (étape de préparation).",
+        "Dérivé mono 22 050 Hz utilisé par le moteur musical.",
         1.0,
+    ),
+    StepDef(
+        "musical_features",
+        "Descripteurs musicaux",
+        "Enveloppe des attaques (onsets) et chromagramme CQT, calculés une fois et partagés par les analyses.",
+        3.0,
+    ),
+    StepDef(
+        "tempo_detection",
+        "Détection du tempo",
+        "Autocorrélation des attaques : tempo, ambiguïtés demi/double, tempo local et changements.",
+        0.5,
+    ),
+    StepDef(
+        "beat_grid",
+        "Grille rythmique",
+        "Positions des temps, intervalle moyen, régularité et stabilité du tempo.",
+        0.5,
+    ),
+    StepDef(
+        "key_detection",
+        "Détection de la tonalité",
+        "Profils de Krumhansl–Kessler sur le chromagramme, stabilité par fenêtres de 20 s.",
+        0.5,
+    ),
+    StepDef(
+        "persist_analysis",
+        "Enregistrement du rapport musical",
+        "Rapport versionné enregistré ; les calculs précédents sont conservés.",
+        0.3,
     ),
 )
 
@@ -46,8 +79,7 @@ STEP_IDS = tuple(s.id for s in STEPS)
 # Moteurs prévus, NON exécutés dans cette version (affichés comme tels, jamais simulés).
 FUTURE_ENGINES: tuple[dict[str, str], ...] = (
     {"id": "separation", "label": "Séparation des sources (stems)"},
-    {"id": "rhythm", "label": "Détection du tempo et de la grille"},
-    {"id": "harmony", "label": "Détection harmonique (tonalité, accords)"},
+    {"id": "chords", "label": "Détection des accords"},
     {"id": "structure", "label": "Reconnaissance de la structure"},
     {"id": "lyrics", "label": "Transcription vocale"},
     {"id": "mix", "label": "Analyse du mixage"},

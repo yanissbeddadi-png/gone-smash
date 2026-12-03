@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     job_auto_retries: int = Field(default=2, ge=0, le=5)
     job_stale_after_seconds: int = 900
     analysis_sample_rate: int = 22050
+    # Budget du moteur musical (descripteurs) : au-delà, analyse « failed » (ANALYSIS_TIMEOUT), job conservé.
+    musical_analysis_timeout_seconds: int = Field(default=300, gt=0)
 
     # SSE.
     sse_poll_interval: float = 0.5

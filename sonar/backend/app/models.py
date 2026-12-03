@@ -1,4 +1,4 @@
-"""Entités persistées : Project, AudioAsset, ProcessingJob, ProcessingEvent.
+"""Entités persistées : Project, AudioAsset, ProcessingJob, ProcessingEvent, MusicalAnalysis.
 
 Identifiants publics : UUID v4 (aléatoires, non prédictibles). ProcessingEvent possède en plus
 une séquence monotone `seq` (clé primaire interne) qui sert d'identifiant SSE (`Last-Event-ID`).
@@ -122,7 +122,8 @@ class ProcessingJob(Base):
     auto_retries: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     # État détaillé de chaque étape : [{id, label, description, status, progress, startedAt, finishedAt, message}]
     steps: Mapped[list[dict[str, Any]]] = mapped_column(JsonType, nullable=False, default=list)
-    # Résultat technique (mesures réelles + manifeste de préparation). Aucune donnée musicale.
+    # Résultat technique (mesures réelles, manifeste de préparation) et résumé de l'analyse musicale.
+    # Le rapport musical complet vit dans `musical_analyses`.
     result: Mapped[dict[str, Any] | None] = mapped_column(JsonType)
     celery_task_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
@@ -169,3 +170,43 @@ class ProcessingEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     __table_args__ = (Index("ix_processing_events_job_seq", "job_id", "seq"),)
+
+
+ANALYSIS_STATUSES = ("completed", "partial", "unavailable", "failed")
+
+
+class MusicalAnalysis(Base):
+    """Résultat d'un calcul du moteur musical (tempo, grille, tonalité).
+
+    Une ligne par calcul : un recalcul (nouveau job, nouvelle version du moteur) ajoute une ligne et
+    n'écrase jamais les précédentes. Le contenu JSON suit `app/analysis/schemas.py` (`schema_version`).
+    """
+
+    __tablename__ = "musical_analyses"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), nullable=False)
+    audio_asset_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("audio_assets.id", ondelete="CASCADE"), nullable=False
+    )
+    job_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("processing_jobs.id", ondelete="SET NULL"))
+    engine_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    engine_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    schema_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    tempo: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False)
+    beats: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False)
+    key: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False)
+    # rhythmDensity, meter, input, engine (bibliothèques, paramètres), timings.
+    extra: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('completed', 'partial', 'unavailable', 'failed')", name="ck_musical_analyses_status"
+        ),
+        Index("ix_musical_analyses_audio_created", "audio_asset_id", "created_at"),
+        Index("ix_musical_analyses_job", "job_id"),
+        Index("ix_musical_analyses_project", "project_id"),
+    )

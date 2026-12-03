@@ -15,7 +15,18 @@ from app.storage import StorageError, get_storage
 
 from .conftest import make_project, upload
 
-STEP_IDS = ["ingest", "probe", "measure", "loudness", "prepare"]
+STEP_IDS = [
+    "ingest",
+    "probe",
+    "measure",
+    "loudness",
+    "prepare",
+    "musical_features",
+    "tempo_detection",
+    "beat_grid",
+    "key_detection",
+    "persist_analysis",
+]
 
 
 def setup_job(
@@ -127,11 +138,15 @@ def test_pipeline_completes_with_real_measurements(client: TestClient, audio_dir
     prepared = res["prepared"]["analysisAudio"]
     assert get_storage().head(prepared["storageKey"]).size == prepared["size"]
     assert all(e["status"] == "not_available" for e in res["prepared"]["futureEngines"])
-    # aucune donnée musicale inventée
-    assert set(res) == {"sha256", "probe", "measurements", "loudness", "prepared", "engine"}
-    assert res["engine"]["kind"] == "technical"
+    # aucune donnée musicale inventée : une sinusoïde pure n'a ni tempo ni tonalité
+    assert set(res) == {"sha256", "probe", "measurements", "loudness", "prepared", "engine", "analysis"}
+    assert res["engine"]["kind"] == "technical+musical"
+    summary = res["analysis"]
+    assert summary["status"] == "unavailable"
+    assert summary["tempo"]["status"] == "unavailable" and summary["tempo"]["bpm"] is None
+    assert summary["key"]["status"] == "unavailable" and summary["key"]["tonic"] is None
     flat = json.dumps(res).lower()
-    assert "bpm" not in flat and '"genre"' not in flat and '"tonality"' not in flat
+    assert '"genre"' not in flat and '"tonality"' not in flat and '"mood"' not in flat
     # empreinte enregistrée sur le fichier
     assert client.get(f"/api/v1/audio/{a['id']}").json()["sha256"] == res["sha256"]
 

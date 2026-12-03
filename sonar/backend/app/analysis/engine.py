@@ -160,3 +160,26 @@ def analyze_file(path: str, source: dict[str, Any] | None = None) -> dict[str, A
     analyses["key"] = guarded("key", lambda: run_key(features), timings)
     analyses["rhythmDensity"] = guarded("rhythmDensity", lambda: run_density(features), timings)
     return build_document(analyses, timings, features, source or {})
+
+
+def warmup() -> float:
+    """Compile les fonctions numba de librosa (≈ 3 s au premier appel) sur un signal de 4 s.
+
+    Appelé au build de l'image (cache numba persistant) : le premier job n'en paie plus le coût.
+    """
+    import os
+    import tempfile
+
+    import numpy as np
+    import soundfile as sf
+
+    t0 = time.perf_counter()
+    y = np.zeros(feat.SR * 4, dtype=np.float32)
+    y[:: feat.SR // 2] = 1.0  # impulsions à 120 BPM
+    t = np.arange(len(y)) / feat.SR
+    y += 0.1 * np.sin(2 * np.pi * 440 * t).astype(np.float32)
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "warmup.wav")
+        sf.write(path, y, feat.SR)
+        analyze_file(path)
+    return round(time.perf_counter() - t0, 2)

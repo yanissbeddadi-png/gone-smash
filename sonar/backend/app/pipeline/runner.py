@@ -23,13 +23,16 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from celery.exceptions import SoftTimeLimitExceeded
 from sqlalchemy import or_, select, update
 
 from .. import audio as audiolib
+from ..analysis import engine as music
+from ..analysis import features as feat
 from ..config import get_settings
 from ..db import session_scope
 from ..jobs import iso_now, record_event
-from ..models import AudioAsset, JobStatus, ProcessingJob
+from ..models import AudioAsset, JobStatus, MusicalAnalysis, ProcessingJob
 from ..storage import ObjectNotFound, StorageError, get_storage
 from .steps import FUTURE_ENGINES, STEPS, overall_progress
 
@@ -67,6 +70,14 @@ class Context:
     sample_rate: int | None = None
     result: dict[str, Any] = field(default_factory=dict)
     steps: list[dict[str, Any]] = field(default_factory=list)
+    project_id: uuid.UUID | None = None
+    audio_asset_id: uuid.UUID | None = None
+    analysis_path: str = ""
+    analysis_key: str = ""
+    # Moteur musical : descripteurs partagés, résultats par analyse, durées mesurées.
+    features: feat.Features | None = None
+    analyses: dict[str, dict[str, Any]] = field(default_factory=dict)
+    analysis_timings: dict[str, float] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -283,6 +294,7 @@ def step_prepare(ctx: Context, report: StepReporter) -> list[Any]:
     with open(out_path, "rb") as f:
         get_storage().put_file(key, f, "audio/wav")
     report(1.0)
+    ctx.analysis_path, ctx.analysis_key = out_path, key
     ctx.result["prepared"] = {
         "analysisAudio": {
             "storageKey": key,
@@ -291,8 +303,200 @@ def step_prepare(ctx: Context, report: StepReporter) -> list[Any]:
             "size": os.path.getsize(out_path),
         },
         "futureEngines": [{**e, "status": "not_available"} for e in FUTURE_ENGINES],
-        "note": "Aucune analyse musicale n'a été effectuée : seules des mesures techniques sont disponibles.",
+        "note": "Ce dérivé alimente le moteur musical (tempo, grille rythmique, tonalité).",
     }
+    return []
+
+
+# --- Moteur musical ----------------------------------------------------------------------------
+# Les erreurs du moteur ne font jamais échouer le job : elles deviennent le statut de l'analyse.
+# Seules l'annulation et la limite de temps Celery remontent.
+
+_PASSTHROUGH = (JobCancelled, SoftTimeLimitExceeded)
+NOTE_FR = ["Do", "Do♯", "Ré", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"]
+NOTE_FR_MINOR = ["Do", "Do♯", "Ré", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "Si♭", "Si"]
+LEVEL_FR = {"high": "élevée", "medium": "moyenne", "low": "faible", "insufficient": "insuffisante"}
+
+
+def _num(v: float) -> str:
+    return (f"{v:.0f}" if abs(v - round(v)) < 0.05 else f"{v:.1f}").replace(".", ",")
+
+
+def _key_fr(k: dict[str, Any]) -> str:
+    names = NOTE_FR if k["mode"] == "major" else NOTE_FR_MINOR
+    return f"{names[k['tonic']]} {'majeur' if k['mode'] == 'major' else 'mineur'}"
+
+
+def _set_message(ctx: Context, step_id: str, message: str) -> None:
+    _step(ctx, step_id)["message"] = message
+
+
+def _features_missing(ctx: Context, step_id: str, name: str) -> bool:
+    if ctx.features is not None:
+        return False
+    ctx.analyses.setdefault(name, dict(ctx.analyses.get("_features") or {"status": "failed", "reason": "NO_FEATURES"}))
+    _set_message(ctx, step_id, "Non calculé : descripteurs musicaux indisponibles.")
+    return True
+
+
+def _run_analysis(ctx: Context, name: str, fn: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    try:
+        out = fn()
+    except _PASSTHROUGH:
+        raise
+    except Exception as e:  # une analyse en échec n'annule ni les autres ni le job
+        out = music.failed(name, e)
+    ctx.analysis_timings[name] = round(time.perf_counter() - t0, 3)
+    ctx.analyses[name] = out
+    return out
+
+
+def step_musical_features(ctx: Context, report: StepReporter) -> list[Any]:
+    budget = get_settings().musical_analysis_timeout_seconds
+    deadline = time.monotonic() + budget
+
+    def progress(p: float) -> None:
+        if time.monotonic() > deadline:
+            raise feat.FeatureError("ANALYSIS_TIMEOUT", f"Analyse musicale interrompue après {budget} s.")
+        report(p)
+
+    t0 = time.perf_counter()
+    try:
+        ctx.features = feat.extract(ctx.analysis_path, progress)
+    except _PASSTHROUGH:
+        raise
+    except feat.FeatureError as e:
+        status = "unavailable" if e.code == "ANALYSIS_AUDIO_TOO_SHORT" else "failed"
+        ctx.analyses["_features"] = {"status": status, "reason": e.code, "message": e.message}
+        _set_message(ctx, "musical_features", e.message)
+    except Exception as e:
+        ctx.analyses["_features"] = music.failed("features", e)
+        _set_message(ctx, "musical_features", "Erreur pendant le calcul des descripteurs.")
+    ctx.analysis_timings["features"] = round(time.perf_counter() - t0, 3)
+    if ctx.features is not None and ctx.features.silent:
+        _set_message(ctx, "musical_features", "Signal silencieux : aucune analyse musicale possible.")
+    return []
+
+
+def step_tempo_detection(ctx: Context, report: StepReporter) -> list[Any]:
+    if _features_missing(ctx, "tempo_detection", "tempo"):
+        return [_insight(ctx, "tempo_detection", "Tempo", "Indéterminé")]
+    features = ctx.features
+    assert features is not None
+    t = _run_analysis(ctx, "tempo", lambda: music.run_tempo(features))
+    if t["status"] != "completed":
+        _set_message(ctx, "tempo_detection", t.get("message") or "Tempo indisponible.")
+        return [_insight(ctx, "tempo_detection", "Tempo", "Indéterminé")]
+    return []  # l'insight est émis après la grille (BPM affiné, stabilité connue)
+
+
+def step_beat_grid(ctx: Context, report: StepReporter) -> list[Any]:
+    if _features_missing(ctx, "beat_grid", "beats"):
+        return []
+    features = ctx.features
+    assert features is not None
+    tempo = ctx.analyses.get("tempo") or {"status": "failed"}
+    b = _run_analysis(ctx, "beats", lambda: music.run_beats(features, tempo))
+    _run_analysis(ctx, "rhythmDensity", lambda: music.run_density(features))
+    out: list[Any] = []
+    if tempo.get("status") == "completed":
+        level = tempo["confidence"]["level"]
+        value = f"≈ {_num(tempo['bpm'])} BPM · confiance {LEVEL_FR[level]}"
+        if tempo.get("ambiguous"):
+            value += " · ou " + " / ".join(_num(a["bpm"]) for a in tempo["alternatives"])
+        out.append(_insight(ctx, "tempo_detection", "Tempo", value))
+    if b["status"] == "completed":
+        stability = {"stable": "stable", "variable": "variable", "irregular": "irrégulière"}
+        cls = (tempo.get("stability") or {}).get("class", "")
+        out.append(_insight(ctx, "beat_grid", "Temps détectés", f"{b['count']} · pulsation {stability.get(cls, cls)}"))
+    else:
+        _set_message(ctx, "beat_grid", b.get("message") or "Grille rythmique indisponible.")
+    return out
+
+
+def step_key_detection(ctx: Context, report: StepReporter) -> list[Any]:
+    if _features_missing(ctx, "key_detection", "key"):
+        return [_insight(ctx, "key_detection", "Tonalité", "Indéterminée")]
+    features = ctx.features
+    assert features is not None
+    k = _run_analysis(ctx, "key", lambda: music.run_key(features))
+    if k["status"] != "completed":
+        _set_message(ctx, "key_detection", k.get("message") or "Tonalité indisponible.")
+        return [_insight(ctx, "key_detection", "Tonalité", "Indéterminée")]
+    return [
+        _insight(
+            ctx, "key_detection", "Tonalité", f"{_key_fr(k['key'])} · confiance {LEVEL_FR[k['confidence']['level']]}"
+        )
+    ]
+
+
+def analysis_summary(row_id: uuid.UUID, doc: dict[str, Any]) -> dict[str, Any]:
+    """Résumé gardé dans `job.result["analysis"]` ; le rapport complet est dans `musical_analyses`."""
+    tempo, key, beats = doc["tempo"], doc["key"], doc["beats"]
+    return {
+        "id": str(row_id),
+        "status": doc["status"],
+        "engine": {"name": doc["engine"]["name"], "version": doc["engine"]["version"]},
+        "schemaVersion": doc["schemaVersion"],
+        "tempo": {
+            "status": tempo["status"],
+            "bpm": tempo.get("bpm"),
+            "confidenceLevel": (tempo.get("confidence") or {}).get("level"),
+            "ambiguous": tempo.get("ambiguous"),
+            "stability": (tempo.get("stability") or {}).get("class"),
+        },
+        "beats": {"status": beats["status"], "count": beats.get("count")},
+        "key": {
+            "status": key["status"],
+            "tonic": (key.get("key") or {}).get("tonic"),
+            "mode": (key.get("key") or {}).get("mode"),
+            "confidenceLevel": (key.get("confidence") or {}).get("level"),
+        },
+    }
+
+
+def step_persist_analysis(ctx: Context, report: StepReporter) -> list[Any]:
+    fallback = ctx.analyses.get("_features") or {"status": "failed", "reason": "NO_FEATURES"}
+    analyses = {k: ctx.analyses.get(k) or dict(fallback) for k in ("tempo", "beats", "key")}
+    if "rhythmDensity" in ctx.analyses:
+        analyses["rhythmDensity"] = ctx.analyses["rhythmDensity"]
+    doc = music.build_document(analyses, ctx.analysis_timings, ctx.features, {"storageKey": ctx.analysis_key})
+    assert ctx.project_id is not None and ctx.audio_asset_id is not None
+    total_ms = round(sum(ctx.analysis_timings.values()) * 1000)
+    row = MusicalAnalysis(
+        project_id=ctx.project_id,
+        audio_asset_id=ctx.audio_asset_id,
+        job_id=ctx.job_id,
+        engine_name=doc["engine"]["name"],
+        engine_version=doc["engine"]["version"],
+        schema_version=doc["schemaVersion"],
+        status=doc["status"],
+        duration_ms=total_ms,
+        tempo=doc["tempo"],
+        beats=doc["beats"],
+        key=doc["key"],
+        extra={k: doc[k] for k in ("rhythmDensity", "meter", "input", "engine", "timings")},
+    )
+    with session_scope() as s:
+        # Insertion conditionnée au job toujours en cours, dans la même transaction.
+        res = s.execute(
+            update(ProcessingJob)
+            .where(ProcessingJob.id == ctx.job_id, ProcessingJob.status == JobStatus.processing.value)
+            .values(updated_at=datetime.now(UTC))
+        )
+        if res.rowcount == 0:  # type: ignore[attr-defined]
+            raise JobCancelled()
+        s.add(row)
+        s.flush()
+        row_id = row.id
+    ctx.result["analysis"] = analysis_summary(row_id, doc)
+    labels = {"completed": "complet", "partial": "partiel", "unavailable": "indisponible", "failed": "en échec"}
+    _set_message(ctx, "persist_analysis", f"Rapport musical {labels[doc['status']]} enregistré.")
+    log.info(
+        "musical_analysis_saved",
+        extra={"job_id": str(ctx.job_id), "analysis_id": str(row_id), "status": doc["status"], "ms": total_ms},
+    )
     return []
 
 
@@ -302,6 +506,11 @@ STEP_FUNCS: dict[str, Callable[[Context, StepReporter], list[Any]]] = {
     "measure": step_measure,
     "loudness": step_loudness,
     "prepare": step_prepare,
+    "musical_features": step_musical_features,
+    "tempo_detection": step_tempo_detection,
+    "beat_grid": step_beat_grid,
+    "key_detection": step_key_detection,
+    "persist_analysis": step_persist_analysis,
 }
 assert set(STEP_FUNCS) == {s.id for s in STEPS}
 
@@ -340,7 +549,13 @@ def _claim(job_id: uuid.UUID) -> Context | None:
             st.pop("message", None)
         record_event(s, job_id, "job_started", {"at": iso_now(), "attempt": job.attempt}, "Traitement démarré.", 0.0)
         return Context(
-            job_id=job_id, workdir="", storage_key=asset.storage_key, expected_size=asset.file_size, steps=steps
+            job_id=job_id,
+            workdir="",
+            storage_key=asset.storage_key,
+            expected_size=asset.file_size,
+            steps=steps,
+            project_id=job.project_id,
+            audio_asset_id=asset.id,
         )
 
 
@@ -434,7 +649,12 @@ def run_job(job_id: str | uuid.UUID) -> Outcome:
                     ),
                 ],
             )
-        ctx.result["engine"] = {"name": "sonar-technical-pipeline", "version": settings.version, "kind": "technical"}
+        ctx.result["engine"] = {
+            "name": "sonar-pipeline",
+            "version": settings.version,
+            "kind": "technical+musical",
+            "musical": {"name": music.ENGINE_NAME, "version": music.ENGINE_VERSION},
+        }
         _write(
             ctx,
             {
@@ -444,7 +664,7 @@ def run_job(job_id: str | uuid.UUID) -> Outcome:
                 "result": ctx.result,
                 "completed_at": datetime.now(UTC),
             },
-            [("job_completed", {"at": iso_now()}, "Traitement technique terminé.", 1.0)],
+            [("job_completed", {"at": iso_now()}, "Traitement terminé.", 1.0)],
         )
         log.info("job_completed", extra={"job_id": str(jid), "seconds": round(time.monotonic() - t0, 2)})
         return Outcome("completed")

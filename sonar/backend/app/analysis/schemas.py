@@ -73,6 +73,9 @@ class TempoResult(AnalysisBase):
     confidence: Confidence | None = None
     ambiguous: bool | None = None
     alternatives: list[TempoAlternative] = []
+    candidates: list[dict[str, float]] = Field(
+        [], description="Pics d'autocorrélation examinés (bpm, strength, score)."
+    )
     local_tempo: list[TempoPoint] = []
     segments: list[TempoSegment] = []
     stability: TempoStability | None = None

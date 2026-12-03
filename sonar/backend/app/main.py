@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import audio, health, jobs, projects
+from .api import analysis, audio, health, jobs, projects
 from .config import get_settings
 from .errors import install_error_handlers
 from .log_config import configure_logging
@@ -69,6 +69,7 @@ def create_app() -> FastAPI:
     app.include_router(projects.router)
     app.include_router(audio.router)
     app.include_router(jobs.router)
+    app.include_router(analysis.router)
     return app
 
 
