@@ -116,36 +116,41 @@ export class AudioEngine {
       });
   }
 
-  /** Charge les stems réels (si disponibles). */
-  async loadStems(): Promise<boolean> {
-    if (!this.source || !this.state.stemsAvailable) return false;
-    if (this.state.stemsStatus === 'ready') return true;
-    if (this.state.stemsStatus === 'loading') return false;
+  private stemsPromise: Promise<boolean> | null = null;
+
+  /** Charge les stems réels (si disponibles). Appels concurrents : même promesse. */
+  loadStems(): Promise<boolean> {
+    if (!this.source || !this.state.stemsAvailable) return Promise.resolve(false);
+    if (this.stemsPromise) return this.stemsPromise;
+    const source = this.source;
     this.set({ stemsStatus: 'loading' });
-    try {
-      const results = await Promise.all(
-        STEMS.map((kind) => {
-          const { promise, release } = acquireAudio(this.source!, kind);
-          this.releases.push(release);
-          return promise.then((r) => [kind, r] as const);
-        }),
-      );
-      if (this.destroyed) return false;
-      const stemPeaks: Partial<Record<StemKind, number[]>> = {};
-      results.forEach(([kind, r]) => {
-        const el = new Audio();
-        el.preload = 'auto';
-        el.src = r.url;
-        this.stems[kind] = el;
-        if (r.peaks) stemPeaks[kind] = r.peaks;
+    this.stemsPromise = Promise.all(
+      STEMS.map((kind) => {
+        const { promise, release } = acquireAudio(source, kind);
+        this.releases.push(release);
+        return promise.then((r) => [kind, r] as const);
+      }),
+    )
+      .then((results) => {
+        if (this.destroyed) return false;
+        const stemPeaks: Partial<Record<StemKind, number[]>> = {};
+        results.forEach(([kind, r]) => {
+          const el = new Audio();
+          el.preload = 'auto';
+          el.src = r.url;
+          this.stems[kind] = el;
+          if (r.peaks) stemPeaks[kind] = r.peaks;
+        });
+        this.set({ stemsStatus: 'ready', stemPeaks });
+        this.applyGains();
+        return true;
+      })
+      .catch(() => {
+        this.stemsPromise = null;
+        this.set({ stemsStatus: 'error' });
+        return false;
       });
-      this.set({ stemsStatus: 'ready', stemPeaks });
-      this.applyGains();
-      return true;
-    } catch {
-      this.set({ stemsStatus: 'error' });
-      return false;
-    }
+    return this.stemsPromise;
   }
 
   private forEachStem(fn: (el: HTMLAudioElement, kind: StemKind) => void) {

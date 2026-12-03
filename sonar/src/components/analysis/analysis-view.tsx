@@ -33,8 +33,8 @@ function AnalysisContent({ a }: { a: ProjectAnalysis }) {
   return (
     <div className="space-y-6">
       <DemoNotice project={project} />
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="Rubriques d’analyse" className="lg:sticky lg:top-6 lg:self-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="Rubriques d’analyse" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {moduleOrder.map((k) => {
               const MIcon = moduleMeta[k].icon;

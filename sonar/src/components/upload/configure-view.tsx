@@ -91,12 +91,11 @@ export function ConfigureView() {
     if (savedConfig) setConfig(savedConfig);
   }, [savedConfig]);
 
-  const update = (patch: Partial<AnalysisConfig>) =>
-    setConfig((c) => {
-      const next = { ...c, ...patch };
-      useDraftStore.getState().setConfig(next);
-      return next;
-    });
+  const update = (patch: Partial<AnalysisConfig>) => {
+    const next = { ...config, ...patch };
+    setConfig(next);
+    useDraftStore.getState().setConfig(next);
+  };
 
   const setType = (trackType: TrackType) => {
     const options = { ...config.options };

@@ -1,0 +1,112 @@
+# Architecture du frontend SONAR
+
+Ce document explique **comment le code est organisé et pourquoi**. Les contrats serveur sont dans `API_CONTRACTS.md`, l’état d’avancement dans `PROGRESS.md`.
+
+## Pile
+
+Next.js 15 (App Router), React 19, TypeScript strict (`noUncheckedIndexedAccess`), Tailwind 3, Lucide, Wavesurfer.js 7 (lecteur d’import), Recharts 3, Zustand 5 (projets, conversations, brouillon d’import, toasts). Polices Inter et JetBrains Mono auto-hébergées (@fontsource). Aucun appel réseau sortant, aucun secret.
+
+Toutes les pages applicatives sont des composants client : l’état vit dans le navigateur (localStorage et IndexedDB) tant qu’il n’y a pas de backend. Le layout `projects/[id]` est un composant serveur qui ne fait que transmettre l’`id`.
+
+## Arborescence `src/`
+
+```
+app/                    routes (App Router) ; (app)/ = groupe avec AppShell
+  (app)/dashboard, projects, analyze/{new,configure}, assistant, settings
+  (app)/projects/[id]/{processing,report,studio,analysis}
+types/                  modèle de domaine centralisé (aucune logique)
+config/                 constantes d’app, limites d’upload, métadonnées de modules et couleurs
+lib/                    fonctions pures : format, validation et parsing audio, mesures signal, WAV, RNG
+data/mock/              TOUTES les données de démo : profils, constructeurs de structure, modules, seed
+services/
+  audio/                synthèse démo, décodage, stockage IndexedDB, acquisition d’URL, moteur de lecture
+  jobs/                 étapes, réducteur d’événements, JobRunner (démo), contrôleur
+  analysis/             AnalysisProvider (démo, mémoïsé)
+  assistant/            AssistantProvider (démo), détection d’intention
+  projects/             création, suppression, renommage, favoris, purge
+store/                  stores Zustand (projets persistés, assistant persisté, brouillon en session, toasts)
+hooks/                  useProject, useJob, useAnalysis, useHydrated, raccourcis
+components/
+  ui/                   primitives (Button, Card, Badge, Modal natif, Switch, Segmented, badges de provenance)
+  layout/               AppShell (sidebar desktop, barre et navigation basse mobile), providers
+  projects/ upload/ processing/ reports/ studio/ analysis/ assistant/ audio/ timeline/ charts/ settings/
+```
+
+**Règle :** les composants de présentation ne contiennent aucune donnée fictive. Ils reçoivent un `ProjectAnalysis`, un `AnalysisJob` ou un `Project` venant des services, et les données de démo ne vivent que dans `data/mock/`.
+
+## Modèle de données (`types/`)
+
+- `Track`, `AudioMetadata`, `AudioSource` (`upload` | `demo-synth` | `remote`), `AudioStem`, `LocalAudioMeasurements`.
+- `Project`, `AnalysisConfig`, `AnalysisJob`, `JobStage`, `JobInsight`, `JobError`, `JobEvent`.
+- `ProjectAnalysis` : `overview`, `structure` (`MusicalStructure` / `MusicalSection`), `events` (`MusicalEvent`), `stems`, `modules` (8 × `ModuleBase<Kind, Details>`), `energyCurve`, `local?`.
+- `ChatConversation`, `ChatMessage`, `AssistantBlock` (paragraph, heading, list, metrics, timestamps, excerpt, note).
+- Transverses : `ConfidenceScore`, `AnalysisEvidence`, `TimeRef`.
+
+Deux axes séparent la nature des informations, et l’UI les affiche toujours :
+
+- `Provenance` : `measurement` (mesure du signal), `algorithmic` (détection), `ai_interpretation` (interprétation) ou `creative_recommendation` (suggestion).
+- `DataOrigin` : `local` (calculé dans le navigateur sur le vrai fichier), `demo` (fixture) ou `backend` (futur).
+
+## Flux principaux
+
+### Import
+
+`Dropzone` → `validateAudioFile` (extension, MIME, taille) → `inspectAudioFile` (signature binaire `sniffFormat`, en-têtes `parseAudioHeader`, puis décodage `decodeAudioData` pour la durée et les pics). Le `Blob` est rangé dans IndexedDB (`indexedDbAudioStore`) dès l’import, et le brouillon (`draft-store`, sessionStorage) ne garde que les métadonnées et la clé de stockage ; le projet créé à la configuration reprend cette clé. Les URL `blob:` sont créées par `acquireAudio` avec comptage de références, puis révoquées 15 s après la dernière libération ; l’URL de prévisualisation est révoquée au démontage.
+
+### Traitement
+
+`createProjectFromDraft` crée `Project` et `AnalysisJob` (`createStages` selon la configuration), puis `startJob`. Le contrôleur instancie un `JobRunner` ; l’implémentation `demoJobRunner` :
+
+- exécute **réellement** `ingest` (lecture du blob) et `decode` (décodage et `measureSignal` : crête, RMS, crête/RMS, dynamique, corrélation, écrêtage, courbe d’énergie), puis émet `local_measurements` ;
+- **simule** les autres étapes avec des durées fixes et des insights marqués `origin: 'demo'` ;
+- peut simuler un échec sur l’étape « Paroles » (`config.simulateFailure`) pour tester l’interface d’erreur et la relance.
+
+Chaque `JobEvent` passe par le réducteur pur `applyJobEvent`, testé unitairement. Brancher le backend revient à écrire un `JobRunner` qui lit le flux SSE et émet les mêmes événements, sans toucher à l’UI. Les jobs non terminés sont repris au chargement (`resumePendingJobs`).
+
+### Rapport et analyses
+
+`useAnalysis(project)` → `analysisProvider.getAnalysis(project)`. L’implémentation de démo choisit un profil (`profileIdForProject` : profil du seed, genre imposé, sinon profil générique) et construit structure, événements, stems et modules **à l’échelle de la durée réelle du fichier**. Pour un import, l’origine reste `demo` avec un avertissement explicite ; seules les mesures `local` (badge « Local ») viennent du fichier.
+
+### Lecture audio
+
+`AudioEngine` (`services/audio/audio-engine.ts`) :
+
+- un `HTMLAudioElement` maître sert d’horloge (original) ;
+- en mode stems, quatre éléments `<audio>` sont alignés sur le maître, avec correction de dérive au-delà de 60 ms ;
+- gère mute/solo/volume par piste, la sélection et la boucle, les extraits (`playExcerpt` sur une piste donnée), la vitesse et le saut.
+
+L’état est exposé via `useSyncExternalStore` (`PlayerProvider` / `usePlayerState`). Le rapport, le studio, les analyses et l’assistant partagent le même lecteur dans la coquille projet ; les boutons de timestamp (`TimeRefButton`) appellent `seek` puis `play`.
+
+L’audio des projets de démo est **synthétisé** (`demo-synth.ts`, OfflineAudioContext, 22,05 kHz mono, rendu par blocs de 4 mesures via `suspend()`, environ 2–3 s). Comme les stems sont rendus séparément, ce qu’on entend correspond à la structure et aux stems affichés.
+
+### Assistant
+
+`AssistantProvider.respond(req, onBlock, signal)` émet des `AssistantBlock` au fil de l’eau. `demoAssistantProvider` détecte une intention par mots-clés (structure, tempo, harmonie, voix, mix, production, paroles, conseils…) et compose une réponse depuis le `ProjectAnalysis`. Chaque réponse se termine par une note « démo ». L’annulation passe par un `AbortSignal`. Un fournisseur LLM implémentera la même interface côté serveur (voir `API_CONTRACTS.md`).
+
+## Persistance
+
+| Clé | Contenu |
+| --- | --- |
+| `localStorage` `sonar.v1.projects` | projets et jobs (Zustand persist, `skipHydration` et réhydratation manuelle dans `AppProviders`) |
+| `localStorage` `sonar.v1.assistant` | conversations |
+| `sessionStorage` `sonar.v1.draft` | brouillon d’import (métadonnées seulement) |
+| IndexedDB `sonar-audio/files` | fichiers audio importés (`AudioBlobStore`) |
+
+L’audio synthétisé des démos n’est pas persisté ; il est régénéré à la demande et mis en cache en mémoire.
+
+## Points d’extension (où brancher le backend)
+
+| Interface | Fichier | Remplacement prévu |
+| --- | --- | --- |
+| `JobRunner` | `services/jobs/job-runner.ts` | `ApiJobRunner` : SSE `GET /jobs/{id}/events` |
+| `AnalysisProvider` | `services/analysis/analysis-service.ts` | `GET /projects/{id}/analysis` (devient asynchrone) |
+| `AssistantProvider` | `services/assistant/assistant-service.ts` | `POST /assistant/messages` en streaming |
+| `AudioBlobStore` | `services/audio/audio-storage.ts` | upload via URL signée et lecture via URL signée |
+| `createProjectFromDraft` | `services/projects/project-service.ts` | `POST /projects` puis upload |
+| `appConfig.dataMode` | `config/app.ts` | `NEXT_PUBLIC_SONAR_DATA_MODE=api` pour choisir les implémentations |
+
+## Choix notables
+
+- **Studio en canvas maison** plutôt que Wavesurfer multipiste : un seul jeu de pics par piste, rendu rapide au zoom, sélection par glisser. Wavesurfer reste utilisé pour le lecteur d’import (lecture du `<audio>` réel).
+- **Tests unitaires avec `node --test`** : l’installation de Vitest échouait dans l’environnement. Les modules testés n’importent que des types via l’alias `@/`.
+- **Mobile** : navigation basse et barre de lecture collante. Le conteneur racine est `relative overflow-x-clip`, et les tables larges sont dans des conteneurs `relative overflow-x-auto` pour que les `sr-only` absolus ne s’échappent pas.

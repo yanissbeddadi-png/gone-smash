@@ -9,3 +9,5 @@
 - La scène du burger utilise les container queries sur un div `absolute inset-0` : un élément `flex-1` en `container-type:size` donne `cqh = 0` dans Chrome.
 - Le parent racine reste en `overflow-x-clip`.
 - Tests : `e2e.test.cjs` (35, Playwright, `npm run test:e2e` sur la preview). Lighthouse mobile : Perf ~98, A11y 100.
+
+- `sonar/` = projet SONAR (Next.js 15, analyse musicale, mode démo), indépendant de GONE SMASH. Doc : `sonar/README.md`, `sonar/docs/` (ARCHITECTURE, API_CONTRACTS, ROADMAP, PROGRESS). Vérifs : `cd sonar && npm run check && npm run test:e2e` (serveur lancé). Ne pas lancer `build` pendant `dev`.

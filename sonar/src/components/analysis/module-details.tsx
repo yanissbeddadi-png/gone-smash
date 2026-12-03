@@ -28,7 +28,7 @@ export function ModuleDetails({ module: m, structure }: { module: AnalysisModule
       return (
         <div className="space-y-6">
           <Block title="Présence des instruments par section">
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full min-w-[560px] border-separate border-spacing-0.5 text-2xs">
                 <thead>
                   <tr>

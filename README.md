@@ -17,3 +17,7 @@ npm run test:e2e   # 35 tests Playwright (preview lancé, Playwright installé)
 - Déploiement : chaque push sur `main` publie sur GitHub Pages — https://yanissbeddadi-png.github.io/gone-smash/
 - L'ancienne version complète (site multi-sections) est sur la branche `v2-complet`.
 - La version précédente (boutons autour du burger, sans roulette) est le commit `500f57c`.
+
+## SONAR (projet séparé)
+
+Le dossier [`sonar/`](sonar/README.md) contient SONAR, un frontend Next.js d’analyse musicale en mode démo, indépendant de GONE SMASH (son propre `package.json`).
