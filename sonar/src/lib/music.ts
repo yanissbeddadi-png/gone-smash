@@ -22,6 +22,31 @@ export const confidenceWord: Record<MusicalConfidence, string> = {
   insufficient: 'insuffisante',
 };
 
+/**
+ * Tempo : le niveau renvoyé par le backend mesure la CLARTÉ de la pulsation, pas la justesse du BPM.
+ * Mesuré sur 59 enregistrements réels (docs/MUSICAL_BENCHMARK.md) : BPM juste dans 75 % des cas au niveau
+ * « élevé », 82 % au niveau « moyen », 70 % au niveau « faible ». On ne l'affiche donc pas comme une confiance.
+ */
+export const pulseWord: Record<MusicalConfidence, string> = {
+  high: 'nette',
+  medium: 'moyenne',
+  low: 'faible',
+  insufficient: 'insuffisante',
+};
+
+/** Libellé court du niveau, selon l'analyse (tempo : clarté de la pulsation ; tonalité : indice heuristique). */
+export function levelLabel(kind: 'tempo' | 'key', level: MusicalConfidence): string {
+  return kind === 'tempo' ? `Pulsation ${pulseWord[level]}` : `Indice ${keyIndexWord[level]}`;
+}
+
+/** Tonalité : indice heuristique. Sur le corpus réel, 60 % de tonalités exactes au niveau « élevé », 25 % au « faible ». */
+export const keyIndexWord: Record<MusicalConfidence, string> = {
+  high: 'élevé',
+  medium: 'moyen',
+  low: 'faible',
+  insufficient: 'insuffisant',
+};
+
 export const stabilityWord: Record<NonNullable<MusicalReport['tempo']['stability']>, string> = {
   stable: 'stable',
   variable: 'variable',

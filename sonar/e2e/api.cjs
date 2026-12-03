@@ -206,7 +206,7 @@ async function importAndConfigure(page, file) {
     expect(Math.abs(bpm - 100) <= 1, `tempo ${tempo}`);
     expect(tempo.includes('≈'), 'le tempo est présenté comme une certitude');
     expect(((await page.getByTestId('musical-key').textContent()) || '').trim() === 'La mineur', 'tonalité');
-    expect((await card.getByText(/Confiance (élevée|moyenne|faible)/).count()) >= 2, 'niveaux de confiance absents');
+    expect((await card.getByText(/^(Pulsation (nette|moyenne|faible)|Indice (élevé|moyen|faible))$/).count()) >= 2, 'niveaux de confiance absents');
     expect((await card.getByText(/\d+ ?%/).filter({ hasText: /confiance/i }).count()) === 0, 'confiance affichée en pourcentage');
     await page.getByTestId('demo-notice-musical').waitFor();
     // Navigation sur la grille : « temps suivant » place la lecture sur un temps détecté.

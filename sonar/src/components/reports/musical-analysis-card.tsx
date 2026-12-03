@@ -8,17 +8,23 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { OriginBadge } from '@/components/ui/data-badges';
 import { formatTime } from '@/lib/format';
-import { beatIndex, confidenceWord, formatBpm, keyNameFr, PITCH_CLASSES, relationWord, stabilityWord } from '@/lib/music';
+import { beatIndex, formatBpm, keyNameFr, levelLabel, PITCH_CLASSES, relationWord, stabilityWord } from '@/lib/music';
 import type { MusicalConfidence, MusicalReport } from '@/types';
 
 const levelTone: Record<MusicalConfidence, BadgeTone> = { high: 'success', medium: 'accent', low: 'warning', insufficient: 'neutral' };
 
-/** Niveau de confiance en mots — jamais en pourcentage (indice heuristique, non calibré). */
-export function ConfidenceLevel({ level }: { level?: MusicalConfidence }) {
+const levelHelp = {
+  tempo:
+    'Clarté de la pulsation (indice heuristique non calibré) : elle dit si un rythme régulier se dégage, pas si le BPM est juste. Le BPM peut être au double ou à la moitié du tempo ressenti.',
+  key: 'Indice heuristique non calibré, ce n’est pas une probabilité. Même élevé, une confusion avec la tonalité relative ou voisine reste possible.',
+} as const;
+
+/** Niveau en mots — jamais en pourcentage (indice heuristique, non calibré). */
+export function ConfidenceLevel({ level, kind }: { level?: MusicalConfidence; kind: 'tempo' | 'key' }) {
   if (!level) return null;
   return (
-    <Badge tone={levelTone[level]} title="Indice heuristique non calibré : ce n’est pas une probabilité.">
-      Confiance {confidenceWord[level]}
+    <Badge tone={levelTone[level]} title={levelHelp[kind]}>
+      {levelLabel(kind, level)}
     </Badge>
   );
 }
@@ -136,8 +142,8 @@ export function MusicalAnalysisCard({ m, duration }: { m: MusicalReport; duratio
                     ≈ {formatBpm(tempo.bpm)} BPM
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    <ConfidenceLevel level={tempo.confidence} />
-                    {tempo.stability && <Badge>Pulsation {stabilityWord[tempo.stability]}</Badge>}
+                    <ConfidenceLevel kind="tempo" level={tempo.confidence} />
+                    {tempo.stability && <Badge>Tempo {stabilityWord[tempo.stability]}</Badge>}
                   </div>
                   {tempo.ambiguous && tempo.alternatives.length > 0 && (
                     <p className="mt-2 text-xs text-fg-muted" data-testid="tempo-ambiguity">
@@ -169,7 +175,7 @@ export function MusicalAnalysisCard({ m, duration }: { m: MusicalReport; duratio
                     {keyNameFr(key.tonic, key.mode)}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    <ConfidenceLevel level={key.confidence} />
+                    <ConfidenceLevel kind="key" level={key.confidence} />
                     {key.agreement != null && <Badge>Stable sur {Math.round(key.agreement * 100)} % des fenêtres</Badge>}
                   </div>
                   {key.alternatives.length > 0 && (
@@ -224,8 +230,10 @@ export function MusicalAnalysisCard({ m, duration }: { m: MusicalReport; duratio
 
         <p className="flex gap-2 text-2xs leading-relaxed text-fg-faint">
           <Info size={12} className="mt-0.5 shrink-0" />
-          Les niveaux de confiance résument des indices heuristiques, non calibrés : ce ne sont pas des probabilités. Erreurs typiques : tempo moitié ou double, tonalité
-          relative ou voisine. Quand le signal ne permet pas de conclure, le résultat reste « Indéterminé ».
+          Les niveaux affichés résument des indices heuristiques, non calibrés : ce ne sont pas des probabilités. Sur un corpus de validation de 59 extraits réels
+          (guitare, boucles électro et hip-hop, piano classique), le tempo est juste à 4 % près dans 7 cas sur 10 et la tonalité exacte dans 1 cas sur 2 environ ; le
+          piano classique (rubato) est le cas le plus difficile. Erreurs typiques : tempo moitié ou double, tonalité relative ou voisine. Quand le signal ne permet pas
+          de conclure, le résultat reste « Indéterminé ».
         </p>
       </CardBody>
     </Card>

@@ -18,7 +18,7 @@ import { moduleMeta, moduleOrder } from '@/config/modules';
 import { formatBytes, formatDb, formatTime } from '@/lib/format';
 import type { BackendTechnicalInfo, ConfidenceScore, DataOrigin, ProjectAnalysis } from '@/types';
 import { usePlayerHotkeys } from '@/components/audio/player-bar';
-import { confidenceWord, keyLabel, relationWord, stabilityWord, formatBpm, tempoLabel } from '@/lib/music';
+import { keyLabel, levelLabel, relationWord, stabilityWord, formatBpm, tempoLabel } from '@/lib/music';
 import { MusicalAnalysisCard } from './musical-analysis-card';
 
 function Kpi({ label, value, sub, confidence, origin }: { label: string; value: string; sub?: string; confidence?: ConfidenceScore; origin: DataOrigin }) {
@@ -57,7 +57,7 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
     if (!musical) return 'Aucun rapport musical';
     const t = musical.tempo;
     if (!tempoKpi) return t.message ?? 'Confiance insuffisante';
-    const parts = [t.confidence ? `Confiance ${confidenceWord[t.confidence]}` : '', t.stability ? stabilityWord[t.stability] : ''];
+    const parts = [t.confidence ? levelLabel('tempo', t.confidence) : '', t.stability ? `tempo ${stabilityWord[t.stability]}` : ''];
     if (t.ambiguous && t.alternatives.length) parts.push(`ou ${t.alternatives.map((a) => `${formatBpm(a.bpm)} (${relationWord[a.relation] ?? a.relation})`).join(' / ')}`);
     return parts.filter(Boolean).join(' · ');
   };
@@ -76,7 +76,7 @@ function ReportContent({ a }: { a: ProjectAnalysis }) {
                 <Kpi
                   label="Tonalité"
                   value={keyKpi ?? 'Indéterminée'}
-                  sub={keyKpi && musical.key.confidence ? `Confiance ${confidenceWord[musical.key.confidence]}` : (musical.key.message ?? 'Confiance insuffisante')}
+                  sub={keyKpi && musical.key.confidence ? levelLabel('key', musical.key.confidence) : (musical.key.message ?? 'Confiance insuffisante')}
                   origin="backend"
                 />
               </>

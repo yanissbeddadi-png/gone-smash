@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { musicalFromApi } from '../src/services/api/mappers.ts';
 import { computeProgress } from '../src/services/jobs/apply-event.ts';
-import { beatIndex, formatBpm, keyLabel, keyNameFr, tempoLabel } from '../src/lib/music.ts';
+import { beatIndex, formatBpm, keyLabel, keyNameFr, levelLabel, tempoLabel } from '../src/lib/music.ts';
 import type { ApiMusicalAnalysis } from '../src/types/api.ts';
 import type { JobStage } from '../src/types/index.ts';
 
@@ -111,4 +111,12 @@ test('progression : poids des étapes musicales identiques au backend', () => {
   assert.equal(computeProgress(done), Math.round((6 / 10.8) * 1000) / 1000);
   const half = done.map((s) => (s.id === 'musical_features' ? { ...s, progress: 0.5 } : s));
   assert.equal(computeProgress(half), Math.round((7.5 / 10.8) * 1000) / 1000);
+});
+
+test('niveaux : le tempo affiche la clarté de la pulsation, jamais une « confiance » ni un pourcentage', () => {
+  assert.equal(levelLabel('tempo', 'high'), 'Pulsation nette');
+  assert.equal(levelLabel('key', 'high'), 'Indice élevé');
+  for (const lvl of ['high', 'medium', 'low', 'insufficient'] as const) {
+    for (const kind of ['tempo', 'key'] as const) assert.doesNotMatch(levelLabel(kind, lvl), /%|confiance/i);
+  }
 });
