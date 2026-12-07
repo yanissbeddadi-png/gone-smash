@@ -44,12 +44,21 @@ Voir `BACKEND.md` et `PROGRESS.md`.
 - Moteur 1.1.0 : peigne métrique du tempo, validation des changements de tempo, grille plus rigide. Sur test : tempo Acc1 51 → 68 %, F des temps 0,53 → 0,60, faux changements de tempo 4 → 0 ; tonalité inchangée (MIREX 0,55).
 - Libellés de fiabilité de l’UI alignés sur les mesures. Détails : `MUSICAL_BENCHMARK.md`.
 
+## Objectif actuel — constructeur de sets DJ
+
+Spec : `docs/superpowers/specs/2026-12-07-sonar-dj-set-builder-design.md`. L’outil analyse une playlist et propose un ordre de passage et des transitions, que le DJ joue lui-même (Pioneer DDJ-FLX4 + rekordbox). La mission 03 ter (corpus élargi) est **suspendue** ; son travail sur la mesure est repris ici.
+
+- **Phase 1a — analyse : livrée** (moteur 1.2.0). Mesure et premiers temps, phrases, énergie et sections, notation Camelot, évaluation des premiers temps sur le corpus. Résultat honnête : premiers temps fiables seulement au niveau « élevé ».
+- **Phase 1b — constructeur** (à planifier) : import en lot depuis le dossier de musique local (bibliothèque dédupliquée par SHA-256), ordre du set (tonalité, tempo, énergie, durée cible optionnelle), fiches de transition expliquées pour débutant, verrouiller/retirer/réordonner ; repli sur des techniques simples quand les phrases sont incertaines.
+- **Phase 1c — export rekordbox XML** (à planifier) : TEMPO, repères mémoire et hot cues, chemins Windows, avertissement avant écrasement.
+- **Phase 2 — voix et mash-up** (à planifier) : détection des voix, transitions mash-up ; disponibilité des STEMS rekordbox sur le FLX4 à confirmer.
+
 ## Lot 3 bis — Suite des moteurs
 
 - **Corpus élargi** (priorité) : morceaux complets mixés avec voix (pop, rap, électro) sous licence libre, annotés tempo/temps/premiers temps/tonalité ; recalibrer ensuite les niveaux de confiance du tempo, qui ne prédisent pas la justesse aujourd’hui.
-- Temps forts et signature rythmique (premier temps) : corrige aussi les grilles décalées d’un demi-temps sur le grattage en contretemps. Swing et mesures composées (erreurs d’octave du jazz rapide).
+- Premier temps et signature : livrés en 1.2.0 mais à fiabiliser (erreur de demi-mesure, niveaux moyen et faible) ; mesures composées (6/8), swing (erreurs d’octave du jazz rapide).
 - Tonalité : séparation harmonique/percussive avant le chroma (faux positifs sur percussions), modes (funk, mixolydien), refus sur les solos trop pauvres en notes.
-- Accords (chroma + modèle de Markov caché ou modèle appris), modes, segmentation en sections.
+- Accords (chroma + modèle de Markov caché ou modèle appris), modes. Sections : rôles énergétiques livrés en 1.2.0 ; couplets/refrains et évaluation sur données réelles restent à faire.
 - Séparation de sources (modèle open source de type Demucs, sur GPU, file Celery dédiée) et stems servis par le backend.
 - Balance spectrale, largeur stéréo. La loudness EBU R128 est déjà mesurée.
 - Recalcul à la demande (`POST /audio/{id}/analyses`) quand la version du moteur change : la table conserve déjà l’historique.

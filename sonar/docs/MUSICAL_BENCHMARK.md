@@ -99,6 +99,14 @@ Toutes calculées avec `mir_eval` 0.8.2 (`benchmark/sonar_bench/metrics.py`).
 - Calculé **avec** les indéterminés (comptés 0, mesure « tous ») et **sans** (mesure « réponses »), plus la couverture.
 - **Faux positif** : tonalité affirmée sur un extrait `harmonic = false`.
 
+### Premiers temps et mesure (1.2.0)
+
+- **Références** : `benchmark/downbeat_refs.json`, généré par `python -m sonar_bench refs` à partir des annotations déjà téléchargées, sans toucher au manifeste (empreinte vérifiée par un test). GuitarSet : premiers temps du JAMS (`beat_position` = 1) ; ASAP : marqueurs `db` de l’annotation, ramenés à la fenêtre de l’extrait. 36 extraits annotés sur 59 (34 en 4/4, 2 en 3/4 ; 14 en dev, 22 en test) ; FSLD n’a pas de premiers temps.
+- **F des premiers temps** à ±70 ms (`mir_eval.beat.f_measure`, sans rognage des 5 premières secondes), sur les réponses et sur tous (refus = 0), plus la couverture.
+- **F si la grille est juste** : même mesure, restreinte aux extraits dont la F des temps est ≥ 0,8. Elle sépare les erreurs de mesure des erreurs héritées de la grille.
+- **Signature exacte** : `beatsPerBar` égal à la référence, sur les réponses.
+- Justesse par niveau de confiance affiché et décompte des raisons de refus.
+
 ### Confiance
 
 Justesse par niveau affiché (high / medium / low), pour vérifier si le niveau prédit la justesse.
@@ -110,6 +118,7 @@ cd sonar/benchmark
 pip install -r requirements.txt           # mir_eval, remotezip (+ dépendances du backend)
 python -m sonar_bench fetch               # ≈ 380 Mo dans $SONAR_BENCH_DATA (défaut ~/.cache/sonar-benchmark)
 python -m sonar_bench fetch --no-nc       # sans le sous-ensemble non commercial ASAP/MAESTRO
+python -m sonar_bench refs                # → downbeat_refs.json (premiers temps de référence)
 python -m sonar_bench run --label v1.1.0 --jobs 4            # → results/v1.1.0.json et .md
 python -m sonar_bench run --label exp --split dev            # réglage sur dev seulement
 python -m sonar_bench compare results/A.json results/B.json --split test --out results/cmp.md
@@ -128,11 +137,30 @@ python -m sonar_bench compare results/A.json results/B.json --split test --out r
   - puis passé à `app.analysis.engine.analyze_file` ;
   - aucune base, aucun Celery, aucun MinIO.
 - **Sortie** : le JSON contient, pour chaque extrait, la prédiction complète, les métriques et le temps de calcul, avec les versions (moteur, git, bibliothèques).
-- **Tests** : `cd benchmark && pytest && ruff check .` (5 tests de métriques).
+- **Tests** : `cd benchmark && pytest && ruff check .` (12 tests : métriques, premiers temps, références).
 
 ## 4. Résultats
 
-Fichiers : `benchmark/results/v1.0.0-baseline.{json,md}`, `v1.1.0.{json,md}`, `compare-v1.0.0-v1.1.0-{dev,test,all}.md`.
+Fichiers : `benchmark/results/v1.0.0-baseline.{json,md}`, `v1.1.0.{json,md}`, `compare-v1.0.0-v1.1.0-{dev,test,all}.md`, `v1.2.0.{json,md}`, `compare-v1.1.0-v1.2.0-{dev,test}.md`.
+
+### Moteur 1.2.0 : premiers temps et mesure
+
+Tempo, temps et tonalité : **identiques** à 1.1.0 sur les 59 extraits (métriques et prédictions ; aucun changement de catégorie). Premiers temps, tolérance ±70 ms :
+
+| Métrique | dev (14 annotés) | test (22 annotés) | corpus (36) |
+| --- | --- | --- | --- |
+| Couverture | 21 % (3) | 50 % (11) | 39 % (14) |
+| F sur les réponses | 0,53 | **0,33** | 0,37 |
+| F, refus comptés 0 | 0,11 | 0,16 | 0,14 |
+| F si grille juste (F beats ≥ 0,8) | 0,48 | 0,45 | 0,46 (n = 10) |
+| Signature exacte (réponses) | 100 % | 91 % | 93 % |
+
+- Par niveau affiché, test : élevé F 0,68 (n = 4), moyen 0,00 (n = 3), faible 0,23 (n = 4). Corpus : élevé 0,72 (n = 6), moyen 0,00 (n = 3), faible 0,18 (n = 5).
+- Refus (corpus) : `WEAK_ACCENTS` 14, `NO_BEATS` 5, `NOT_ENOUGH_BARS` 3.
+- **Lecture** : le résultat **ne se généralise pas** (0,53 sur dev, sur 3 réponses, contre 0,33 sur test). L’erreur dominante est la phase d’une demi-mesure. Seul le niveau « élevé » est exploitable ; il sera présenté comme tel, et les autres « à vérifier ».
+- **Réglage** : les constantes initiales ont été essayées sur dev seul, sans gain net (n = 14) ; elles sont gardées telles quelles. Test n’a été lancé qu’une fois, et aucun seuil n’a été modifié ensuite.
+- Phrases et sections : **non évaluées** (aucune référence de structure dans le corpus).
+
 
 ### Split test (tenu à l’écart du réglage, 37 extraits)
 
@@ -330,14 +358,15 @@ Moteur seul, signal synthétique, 4 cœurs, cache numba chaud. Les mesures sont 
   - ASAP : tempo = IBI médian, sur une interprétation en rubato ; la tonalité est celle de l’œuvre, alors qu’un extrait de 45 s peut moduler.
 - **Non mesurable ici** :
   - faux tempos sur du contenu sans pulsation (aucune référence « pas de pulsation ») ;
-  - premier temps et mesure (non estimés) ;
+  - premier temps et mesure : 36 extraits seulement (guitare au clic, piano), un extrait pèse ≈ 5 à 9 points ; pas de musique électronique ni de morceau à voix, l’usage DJ visé ;
+  - phrases et sections (aucune référence) ;
   - fiabilité au-delà de 45 s.
 - **Licence** : le sous-ensemble ASAP/MAESTRO est non commercial. Il sert à l’évaluation interne et peut être exclu (`--no-nc`, 48 extraits restants).
 
 ## 9. Prochaines étapes
 
 - Ajouter au corpus des morceaux complets mixés avec voix, sous licence libre et annotés : tempo, beats, premiers temps, tonalité.
-- Estimer le premier temps et la mesure, pour corriger les erreurs de phase sur le grattage en contretemps.
+- Premier temps (1.2.0, à améliorer) : corriger l’erreur de demi-mesure, références sur musique électronique et morceaux à voix, puis recalibrer les niveaux.
 - Erreurs d’octave du jazz et du swing rapide : a priori contextuel, détection du swing.
 - Tonalité :
   - séparation harmonique/percussive avant le chroma (faux positifs sur percussions) ;

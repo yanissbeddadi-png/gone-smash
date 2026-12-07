@@ -132,9 +132,11 @@ Job = {
 | `measure` | décodage ffmpeg en flux (PCM float) : crête, RMS, facteur de crête, dispersion dynamique, corrélation stéréo, écrêtage, courbe d’énergie, 1 600 pics de forme d’onde. Mêmes définitions que `src/lib/signal.ts` | 2 |
 | `loudness` | filtre ffmpeg `ebur128` : loudness intégrée (LUFS), plage (LU), true peak (dBTP) | 1,5 |
 | `prepare` | dérivé mono 22 050 Hz WAV stocké sous `projects/{p}/derived/{jobId}/analysis-22050-mono.wav`, plus le manifeste des moteurs futurs | 1 |
-| `musical_features` | enveloppe d’onsets et chromagramme CQT, par blocs de 60 s (progression réelle) | 3 |
+| `musical_features` | enveloppe d’onsets, chromagramme CQT, MFCC et énergie par bande, par blocs de 60 s (progression réelle) | 3 |
 | `tempo_detection` | tempo, ambiguïtés moitié/double, tempo local | 0,5 |
 | `beat_grid` | grille rythmique, stabilité, densité d’onsets | 0,5 |
+| `meter_detection` | signature (4/4, 3/4) et premiers temps de mesure (moteur 1.2.0) | 0,3 |
+| `structure_analysis` | limites et grille de phrases, énergie par mesure, rôles des sections (moteur 1.2.0) | 0,5 |
 | `key_detection` | tonalité, alternatives, stabilité par fenêtres | 0,5 |
 | `persist_analysis` | enregistrement du rapport dans `musical_analyses` | 0,3 |
 
@@ -150,6 +152,7 @@ JobResult = {
     id, status: AnalysisStatus, engine: { name, version }, schemaVersion: 1,
     tempo: { status, bpm: number | null, confidenceLevel, ambiguous, stability },
     beats: { status, count },
+    meter: { status, signature: '4/4' | '3/4' | null, confidenceLevel },   // moteur 1.2.0
     key: { status, tonic: 0..11 | null, mode: 'major' | 'minor' | null, confidenceLevel }
   }
 }
@@ -175,6 +178,7 @@ JobResult = {
 | `GET /api/v1/analyses/{id}` | rapport complet |
 | `GET /api/v1/analyses/{id}/beats` | `{analysisId, status, bpm, stability, beats}` : grille seule |
 | `GET /api/v1/analyses/{id}/key` | `{analysisId, status, key}` : tonalité, alternatives, chroma, fenêtres |
+| `GET /api/v1/analyses/{id}/structure` | `{analysisId, meter, structure}` (moteur 1.2.0) ; analyse plus ancienne : `meter` et `structure` `unavailable` (`NOT_IMPLEMENTED` / `NOT_COMPUTED`) ; `404 ANALYSIS_NOT_FOUND` sinon |
 
 ```ts
 AnalysisStatus = 'completed' | 'partial' | 'unavailable' | 'failed'
@@ -184,7 +188,7 @@ Base = { status: AnalysisStatus, reason?: string, message?: string, method?: obj
 
 MusicalAnalysis = {
   id, jobId: string | null, audioAssetId, projectId,
-  engineName: 'sonar-musical', engineVersion: '1.0.0', schemaVersion: 1,
+  engineName: 'sonar-musical', engineVersion: '1.2.0', schemaVersion: 1,
   status: AnalysisStatus, createdAt, durationMs,
   tempo: Base & {
     bpm?, bpmEstimate?, bpmSource?: 'autocorrelation' | 'local-tempo' | 'beat-regression',
@@ -207,11 +211,28 @@ MusicalAnalysis = {
     stability?: { agreement: number | null, windowsAnalyzed, windowsTotal },
     windows: { start, end, key: KeyName | null, confidence }[], segments: { start, end, tonic, tonicName, mode }[]
   },
-  extra: { rhythmDensity, meter /* unavailable : NOT_IMPLEMENTED */, input, engine: { libraries, parameters }, timings }
+  // KeyName (1.2.0) : { tonic, tonicName, mode, camelot: '1A'..'12B' }
+  extra: { rhythmDensity, meter: Meter, structure?: Structure, input, engine: { libraries, parameters }, timings }
+}
+
+// Moteur 1.2.0 (avant : meter = unavailable / NOT_IMPLEMENTED, pas de structure)
+Meter = Base & {
+  beatsPerBar?: 4 | 3, signature?: '4/4' | '3/4', phase?, downbeats: number[] /* s */, barCount?,
+  phaseChanges: number[] /* s */, confidence?: Confidence,
+  alternative?: { beatsPerBar, phase, score } | null,
+  stability?: { agreement: number | null, windowsAnalyzed, windowsTotal },
+  uncertainZones: { start, end, reason: 'PHASE_DISAGREEMENT' }[],
+  candidates?: { beatsPerBar, score }[]            // avec WEAK_ACCENTS
+}
+Structure = Base & {
+  phrases?: Base & { boundaries: { bar, time, strength /* relative au morceau */ }[],
+                     grid: { periodBars: 32 | 16 | 8 | 4, offsetBars, share } | null, barCount? },
+  energy?: Base & { curve: { bar, start, energy /* 0..1, relative au morceau */ }[],
+                    sections: { start, end, startBar, endBar, role: 'intro' | 'build' | 'main' | 'break' | 'outro', energy }[] }
 }
 ```
 
-Raisons `unavailable` / `failed` : `SILENT`, `NO_ONSETS`, `NO_PULSE`, `NO_CLEAR_PULSE`, `NO_TEMPO`, `TOO_FEW_BEATS`, `NO_HARMONIC_CONTENT`, `NOT_ENOUGH_NOTES`, `LOW_CONFIDENCE`, `UNSTABLE_KEY`, `ANALYSIS_AUDIO_TOO_SHORT`, `ANALYSIS_AUDIO_UNREADABLE`, `ANALYSIS_TIMEOUT`, `ANALYSIS_ERROR`. Les champs inconnus doivent être ignorés par les clients v1 ; un changement incompatible incrémente `schemaVersion`.
+Raisons `unavailable` / `failed` : `SILENT`, `NO_ONSETS`, `NO_PULSE`, `NO_CLEAR_PULSE`, `NO_TEMPO`, `TOO_FEW_BEATS`, `NO_HARMONIC_CONTENT`, `NOT_ENOUGH_NOTES`, `LOW_CONFIDENCE`, `UNSTABLE_KEY`, `NO_BEATS`, `NOT_ENOUGH_BARS`, `WEAK_ACCENTS`, `NO_DOWNBEATS`, `NOT_COMPUTED`, `ANALYSIS_AUDIO_TOO_SHORT`, `ANALYSIS_AUDIO_UNREADABLE`, `ANALYSIS_TIMEOUT`, `ANALYSIS_ERROR`. Les champs inconnus doivent être ignorés par les clients v1 ; un changement incompatible incrémente `schemaVersion`.
 
 ### Événements
 

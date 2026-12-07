@@ -72,3 +72,28 @@ def test_v11_fields_identical(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     for k in ("tempo", "beats", "key", "rhythmDensity"):
         assert _strip_camelot(full[k]) == _strip_camelot(bare[k]), k
     assert full["status"] == bare["status"]
+
+
+def test_long_track_budget(tmp_path: Path) -> None:
+    """10 min stéréo 44,1 kHz : mesure et structure coûtent chacune < 10 % des descripteurs ; mémoire bornée."""
+    import resource
+
+    import librosa
+    import numpy as np
+    import soundfile as sf
+
+    bars = 310  # ≈ 10 min à 124 BPM
+    layout = [("intro", 16), ("build", 8)] + [("main", 32), ("break", 16)] * 5 + [("main", 30), ("outro", 16)]
+    assert sum(b for _, b in layout) == bars
+    y, _, _ = synth.sectioned_track(124, layout)
+    y44 = librosa.resample(y, orig_sr=synth.SR, target_sr=44100)
+    p = tmp_path / "long.wav"
+    sf.write(str(p), np.stack([y44, 0.9 * y44], axis=1), 44100, subtype="PCM_16")
+    doc = engine.analyze_file(str(p))
+    t = doc["timings"]
+    assert doc["meter"]["status"] == "completed" and doc["structure"]["status"] == "completed"
+    assert t["meter"] < 0.1 * t["features"], t
+    assert t["structure"] < 0.1 * t["features"], t
+    peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    assert peak_mb < 1536, peak_mb
+    print(f"\nlong-track timings {t} peak RSS {peak_mb:.0f} MB")

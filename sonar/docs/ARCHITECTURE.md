@@ -45,7 +45,7 @@ components/
 Deux axes séparent la nature des informations, et l’UI les affiche toujours :
 
 - `Provenance` : `measurement` (mesure du signal), `algorithmic` (détection), `ai_interpretation` (interprétation) ou `creative_recommendation` (suggestion).
-- `DataOrigin` : `local` (calculé dans le navigateur sur le vrai fichier), `demo` (fixture) ou `backend` (calculé par le serveur : mesures techniques, et depuis la mission 03 tempo, grille et tonalité).
+- `DataOrigin` : `local` (calculé dans le navigateur sur le vrai fichier), `demo` (fixture) ou `backend` (calculé par le serveur : mesures techniques, et depuis la mission 03 tempo, grille et tonalité). Depuis le moteur 1.2.0, le serveur produit aussi la mesure, les premiers temps, les phrases et les sections (`GET /analyses/{id}/structure`) ; l’interface ne les affiche pas encore (phase 1b du constructeur de sets).
 
 ## Flux principaux
 

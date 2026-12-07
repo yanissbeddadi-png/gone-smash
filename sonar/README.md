@@ -6,9 +6,9 @@ SONAR est un SaaS d’analyse musicale : on importe un morceau, on lance une ana
 > - **Démonstration** (par défaut) : tout reste dans le navigateur.
 > - **Backend SONAR** (mission 02) : le fichier est envoyé à un backend FastAPI. Il y est stocké (MinIO) et traité de façon asynchrone par un worker Celery, avec une progression en direct (SSE).
 >
-> Le backend fait un **traitement technique réel** (vérification, ffprobe, mesures du signal, loudness EBU R128). Depuis la mission 03, il fait aussi tourner un **premier moteur musical réel**, qui **estime** le tempo, la grille rythmique et la tonalité. Ces estimations portent un niveau de confiance ; elles sont « Indéterminé » quand le signal ne permet pas de conclure. Fiabilité mesurée sur un petit corpus réel annoté (59 extraits) : voir [`docs/MUSICAL_ANALYSIS.md`](docs/MUSICAL_ANALYSIS.md) et [`docs/MUSICAL_BENCHMARK.md`](docs/MUSICAL_BENCHMARK.md).
+> Le backend fait un **traitement technique réel** (vérification, ffprobe, mesures du signal, loudness EBU R128). Depuis la mission 03, il fait aussi tourner un **premier moteur musical réel**, qui **estime** le tempo, la grille rythmique et la tonalité ; depuis le moteur 1.2.0 (préparation de sets DJ), aussi la mesure, les premiers temps, les phrases et les sections, exposés par l’API mais pas encore affichés. Ces estimations portent un niveau de confiance ; elles sont « Indéterminé » quand le signal ne permet pas de conclure. Fiabilité mesurée sur un petit corpus réel annoté (59 extraits) : voir [`docs/MUSICAL_ANALYSIS.md`](docs/MUSICAL_ANALYSIS.md) et [`docs/MUSICAL_BENCHMARK.md`](docs/MUSICAL_BENCHMARK.md).
 >
-> **Aucun modèle de langage ni autre moteur n’est connecté.** Genre, signature, structure, accords, stems, interprétations et réponses de l’assistant sont des **données de démonstration**, signalées partout dans l’interface. Pour un fichier traité par le backend, ces valeurs sont « Non disponible » ou marquées « Démo ».
+> **Aucun modèle de langage ni autre moteur n’est connecté.** Dans l’interface, genre, signature, structure, accords, stems, interprétations et réponses de l’assistant sont des **données de démonstration**, signalées partout. Pour un fichier traité par le backend, ces valeurs sont « Non disponible » ou marquées « Démo ».
 
 ## Démarrer
 
@@ -59,9 +59,10 @@ Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 | Audio des projets de démo et leurs 4 stems | synthétisés dans le navigateur à partir des profils de démo, donc structure et stems correspondent à ce qu’on entend |
 | Envoi, stockage, métadonnées ffprobe, mesures du signal et loudness LUFS/true peak d’un fichier (mode backend) | **réel** (serveur, badge « Mesuré (serveur) ») |
 | Progression du traitement (mode backend) | **réelle** (événements du worker, SSE, reprise après coupure) |
-| Tempo (avec ambiguïtés), grille rythmique et tonalité d’un fichier (mode backend) | **estimés** par le moteur `sonar-musical` (badge « Mesuré (serveur) », confiance en mots, « Indéterminé » si non concluant) ; validés sur signaux synthétiques seulement |
+| Tempo (avec ambiguïtés), grille rythmique et tonalité d’un fichier (mode backend) | **estimés** par le moteur `sonar-musical` (badge « Mesuré (serveur) », confiance en mots, « Indéterminé » si non concluant) ; mesurés sur un corpus réel de 59 extraits (`docs/MUSICAL_BENCHMARK.md`) |
+| Mesure et premiers temps, phrases, énergie et sections, code Camelot (mode backend, moteur 1.2.0) | **estimés**, exposés par l’API seulement (`/analyses/{id}/structure`) ; premiers temps fiables seulement au niveau « élevé », phrases et sections non évaluées sur morceaux réels |
 | Stems d’un fichier importé | **indisponibles** (aucun moteur de séparation, y compris côté backend) |
-| Genre, signature, sections, accords, voix, paroles, interprétations ; BPM et tonalité des projets de démo et des imports en mode démo | **démo** |
+| Genre, accords, voix, paroles, interprétations ; signature et sections dans l’interface ; BPM et tonalité des projets de démo et des imports en mode démo | **démo** |
 | Réponses de l’assistant | **démo** (aucun LLM connecté) |
 | Persistance | `localStorage` pour les projets et les conversations, IndexedDB pour les fichiers audio |
 

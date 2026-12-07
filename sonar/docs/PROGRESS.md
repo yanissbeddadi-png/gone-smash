@@ -1,6 +1,33 @@
 # Avancement — SONAR
 
-Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-03 (mission 03 bis).
+Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-07 (constructeur de sets DJ, phase 1a).
+
+## Constructeur de sets DJ — phase 1a (analyse, moteur 1.2.0) : terminée
+
+Nouvel objectif : un outil qui analyse une playlist et prépare un set (ordre, transitions) que l’utilisateur joue lui-même sur DDJ-FLX4 avec rekordbox. Spec : `docs/superpowers/specs/2026-12-07-sonar-dj-set-builder-design.md` ; plan 1a : `docs/superpowers/plans/2026-12-07-sonar-dj-phase-1a-analysis.md`. La mission 03 ter (corpus élargi) est suspendue ; son travail sur la mesure est repris. Détails : `MUSICAL_ANALYSIS.md`, `MUSICAL_BENCHMARK.md`.
+
+| Élément | Statut | Notes |
+| --- | --- | --- |
+| Descripteurs : 13 MFCC et énergie de 3 bandes par trame | ✅ | tirés du spectrogramme mel existant |
+| Mesure : 4/4 ou 3/4, premiers temps, suivi de phase, zones incertaines, confiance en niveaux | ✅ | `WEAK_ACCENTS` sur une pulsation sans accents |
+| Phrases : nouveauté de Foote sur les mesures, grille 32/16/8/4 | ✅ | synthétique seulement |
+| Énergie relative par mesure, sections intro/build/main/break/outro | ✅ | rôles énergétiques, pas couplet/refrain ; synthétique seulement |
+| Camelot sur chaque tonalité | ✅ | notation, aucune tonalité changée |
+| Pipeline : étapes `meter_detection` et `structure_analysis`, insights « Mesure » et « Structure » | ✅ | sans migration (`extra.meter`, `extra.structure`), `SCHEMA_VERSION` 1 |
+| API `GET /analyses/{id}/structure` | ✅ | ligne ancienne → `NOT_COMPUTED` |
+| Benchmark : références de premiers temps (36 extraits), métriques, `sonar_bench refs` | ✅ | manifeste inchangé |
+| Non-régression tempo, grille, tonalité | ✅ | identiques sur les 59 extraits |
+| Premiers temps fiables sur données réelles | ⚠️ | test : couverture 50 %, F 0,33 (dev 0,53 sur 3 réponses) ; ne se généralise pas ; seul le niveau « élevé » est exploitable (F 0,68, n = 4) |
+| Interface (mesure, phrases, sections) | ⏳ | phase 1b |
+
+Décisions prises pendant l’exécution :
+
+- suivi de phase (Viterbi) et `phaseChanges` plutôt qu’une phase unique ; contraste local des attaques et seuil `EFFECT_MIN` contre les faux 3/4 sur une pulsation plate ; niveau plafonné à « moyen » dès qu’une zone est incertaine ;
+- test du 3/4 à 120 BPM : à 150 BPM, le module tempo inchangé lit 75 BPM (limite documentée) ;
+- grille de phrases fixée par les seules limites marquées (`GRID_MIN_STRENGTH` 0,5) ;
+- constantes de la mesure non retouchées après le test (aucun gain net sur dev, n = 14).
+
+Constat : une intro aux charlestons en contretemps décale la grille 1.1.0 d’un demi-temps jusqu’à l’entrée de la grosse caisse.
 
 ## Mission 03 bis : validation du moteur musical sur de vrais enregistrements — terminée
 
@@ -79,7 +106,18 @@ Parcours réel vérifié de bout en bout (Docker Compose + navigateur) :
 | Mode démo et projets de démo | ✅ | inchangés, 12/12 e2e |
 | Docker Compose (6 services, volumes persistants, healthchecks) | ✅ | ports liés à 127.0.0.1 |
 
-## Vérifications (dernière exécution : 2026-12-03, fin de mission 03 bis)
+## Vérifications (dernière exécution : 2026-12-07, fin de la phase 1a DJ)
+
+| Vérification | Résultat |
+| --- | --- |
+| `pytest` backend (SQLite + moto) | ✅ 130/130 (dont 10 min stéréo : mesure 0,08 s, structure 0,03 s, descripteurs 3,3 s, pic 771 Mo) |
+| `ruff check`, `mypy app` (backend) | ✅ (`ruff format --check` signale `beats.py`, écart antérieur non modifié) |
+| `cd benchmark && pytest && ruff check .` | ✅ 12/12 |
+| `npm run check` | ✅ (36 tests unitaires) |
+| `npm run test:e2e` (démo) | ✅ 12/12 |
+| `npm run test:e2e:api` | ✅ 10/10 (stack locale : PostgreSQL, Redis, moto, uvicorn, Celery) |
+
+### Fin de mission 03 bis
 
 | Vérification | Résultat |
 | --- | --- |
@@ -129,7 +167,8 @@ Bugs trouvés et corrigés pendant la validation :
 ## Problèmes connus et limites
 
 - **Analyse musicale partielle** :
-  - pour un import traité par le backend, seuls le tempo, la grille rythmique et la tonalité sont réels ; ce sont des estimations ;
+  - pour un import traité par le backend, le tempo, la grille rythmique, la tonalité et, depuis 1.2.0, la mesure, les phrases et les sections sont calculés ; ce sont des estimations. Mesure, phrases et sections ne sont visibles que par l’API pour l’instant ;
+  - premiers temps peu fiables sur données réelles hors niveau « élevé » ; phrases et sections non évaluées sur morceaux réels ;
   - genre, signature, structure, accords, paroles, instruments, stems et interprétations restent « Non disponible » ou des données de démonstration signalées ;
   - c’est le cas des sections, événements, panneau « Accords » du Studio, rubriques `/analysis` et assistant ;
   - le mode démo n’a pas changé.
@@ -166,4 +205,4 @@ python -m sonar_bench fetch && python -m sonar_bench run --label essai --jobs 4
 python -m sonar_bench compare results/v1.1.0.json results/essai.json --split test
 ```
 
-Prochaine action recommandée : **élargir le corpus à des morceaux complets mixés avec voix** (pop, rap, électro, sous licence libre et annotés), puis estimer le premier temps et la mesure, qui corrigeraient les grilles décalées d’un demi-temps. Tout changement du moteur se règle sur le split dev et se juge sur test avec `sonar_bench compare`. Avant toute mise en ligne, traiter d’abord le lot 2 bis (authentification).
+Prochaine action recommandée : **écrire le plan de la phase 1b** du constructeur de sets (import en lot du dossier de musique, ordre du set, fiches de transition, interface), à partir de la spec `docs/superpowers/specs/2026-12-07-sonar-dj-set-builder-design.md`. Les premiers temps n’y seront exploités qu’au niveau « élevé » ; sinon, transitions simples et repères « à vérifier ». Tout changement du moteur se règle sur le split dev et se juge sur test avec `sonar_bench compare`. Avant toute mise en ligne, traiter d’abord le lot 2 bis (authentification).
