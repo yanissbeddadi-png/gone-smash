@@ -126,8 +126,20 @@ def _confidence(r1: float, r2: float) -> float:
     return 0.5 * fit + 0.5 * margin
 
 
+def camelot(tonic: int, mode: str) -> str:
+    """Notation Camelot des DJ : C majeur = 8B, la mineur = 8A ; relatives = même numéro, quinte = ±1."""
+    t = tonic if mode == "major" else (tonic + 3) % 12
+    return f"{(t * 7 + 7) % 12 + 1}{'B' if mode == 'major' else 'A'}"
+
+
 def _key_dict(tonic: int, mode: str, r: float) -> dict[str, Any]:
-    return {"tonic": tonic, "tonicName": key_name(tonic, mode), "mode": mode, "correlation": round(r, 3)}
+    return {
+        "tonic": tonic,
+        "tonicName": key_name(tonic, mode),
+        "mode": mode,
+        "correlation": round(r, 3),
+        "camelot": camelot(tonic, mode),
+    }
 
 
 def _windows(features: Features) -> list[dict[str, Any]]:

@@ -28,14 +28,17 @@ from importlib.metadata import version as pkg_version
 from typing import Any
 
 from . import beats as beats_mod
+from . import energy as energy_mod
 from . import features as feat
 from . import key as key_mod
+from . import meter as meter_mod
+from . import phrases as phrases_mod
 from . import tempo as tempo_mod
 
 log = logging.getLogger("sonar.analysis")
 
 ENGINE_NAME = "sonar-musical"
-ENGINE_VERSION = "1.1.0"
+ENGINE_VERSION = "1.2.0"
 SCHEMA_VERSION = 1
 PRIMARY = ("tempo", "beats", "key")
 
@@ -63,6 +66,9 @@ def engine_info() -> dict[str, Any]:
                 "subdivisionWeight": tempo_mod.SUBDIVISION_WEIGHT,
             },
             "key": {"profiles": key_mod.PROFILE_NAME, "windowSeconds": key_mod.WINDOW_S},
+            "meter": meter_mod.method_info(),
+            "phrases": phrases_mod.method_info(),
+            "energy": energy_mod.method_info(),
         },
     }
 
@@ -100,6 +106,24 @@ def run_key(features: feat.Features) -> dict[str, Any]:
 
 def run_density(features: feat.Features) -> dict[str, Any]:
     return beats_mod.onset_density(features)
+
+
+def run_meter(features: feat.Features, beats: dict[str, Any]) -> dict[str, Any]:
+    return meter_mod.estimate(features, beats)
+
+
+def run_structure(features: feat.Features, meter: dict[str, Any]) -> dict[str, Any]:
+    """Phrases + énergie. `completed` si les deux le sont, `partial` si seule l'énergie l'est."""
+    phrases = phrases_mod.estimate(features, meter)
+    energy = energy_mod.estimate(features, meter, phrases)
+    out: dict[str, Any] = {"phrases": phrases, "energy": energy}
+    if energy["status"] == "completed":
+        out["status"] = "completed" if phrases["status"] == "completed" else "partial"
+        if out["status"] == "partial":
+            out["reason"], out["message"] = phrases.get("reason"), phrases.get("message")
+    else:
+        out.update(status=energy["status"], reason=energy.get("reason"), message=energy.get("message"))
+    return out
 
 
 METER_UNAVAILABLE = {
@@ -143,6 +167,7 @@ def build_document(
         "key": analyses.get("key"),
         "rhythmDensity": analyses.get("rhythmDensity"),
         "meter": analyses.get("meter", METER_UNAVAILABLE),
+        "structure": analyses.get("structure"),
         "timings": timings,
     }
 
@@ -162,6 +187,8 @@ def analyze_file(path: str, source: dict[str, Any] | None = None) -> dict[str, A
     analyses: dict[str, dict[str, Any]] = {}
     analyses["tempo"] = guarded("tempo", lambda: run_tempo(features), timings)
     analyses["beats"] = guarded("beats", lambda: run_beats(features, analyses["tempo"]), timings)
+    analyses["meter"] = guarded("meter", lambda: run_meter(features, analyses["beats"]), timings)
+    analyses["structure"] = guarded("structure", lambda: run_structure(features, analyses["meter"]), timings)
     analyses["key"] = guarded("key", lambda: run_key(features), timings)
     analyses["rhythmDensity"] = guarded("rhythmDensity", lambda: run_density(features), timings)
     return build_document(analyses, timings, features, source or {})

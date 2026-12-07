@@ -111,6 +111,7 @@ class KeyName(Model):
     tonic_name: str
     mode: Literal["major", "minor"]
     correlation: float
+    camelot: str | None = Field(None, description="Notation Camelot des DJ (ex. 8A = la mineur), depuis 1.2.0.")
 
 
 class KeyAlternative(KeyName):
@@ -150,6 +151,91 @@ class KeyResult(AnalysisBase):
     stability: KeyStability | None = None
     windows: list[KeyWindow] = []
     segments: list[KeySegment] = []
+
+
+# --- Mesure et structure (1.2.0) -----------------------------------------------------------------
+
+
+class MeterAlternative(Model):
+    beats_per_bar: int
+    phase: int | None = None
+    score: float
+
+
+class MeterStability(Model):
+    agreement: float
+    windows_analyzed: int
+    windows_total: int
+
+
+class UncertainZone(Model):
+    start: float
+    end: float
+    reason: str
+
+
+class MeterResult(AnalysisBase):
+    """Premier temps de mesure et signature. `unavailable` : NO_BEATS, NOT_ENOUGH_BARS, WEAK_ACCENTS,
+    NOT_IMPLEMENTED (analyse antérieure à 1.2.0)."""
+
+    beats_per_bar: int | None = Field(None, description="4 (4/4, 2/4 inclus) ou 3 (3/4).")
+    signature: Literal["4/4", "3/4"] | None = None
+    phase: int | None = Field(None, description="Index, dans beats.times, du premier premier-temps.")
+    downbeats: list[float] = Field([], description="Premiers temps de mesure, en secondes.")
+    bar_count: int | None = None
+    phase_changes: list[float] = Field(
+        [], description="Instants où la phase de mesure bascule (montage, temps ajouté)."
+    )
+    confidence: Confidence | None = None
+    alternative: MeterAlternative | None = None
+    stability: MeterStability | None = None
+    uncertain_zones: list[UncertainZone] = []
+    candidates: list[dict[str, Any]] = []
+
+
+class PhraseBoundary(Model):
+    bar: int
+    time: float
+    strength: float = Field(description="Relative à la limite la plus marquée du morceau (0–1), pas une probabilité.")
+
+
+class PhraseGrid(Model):
+    period_bars: int
+    offset_bars: int
+    share: float
+
+
+class PhrasesResult(AnalysisBase):
+    boundaries: list[PhraseBoundary] = []
+    grid: PhraseGrid | None = None
+    bar_count: int | None = None
+
+
+class EnergyPoint(Model):
+    bar: int
+    start: float
+    energy: float = Field(description="0–1, relative au morceau.")
+
+
+class Section(Model):
+    start: float
+    end: float
+    start_bar: int
+    end_bar: int
+    role: Literal["intro", "build", "main", "break", "outro"]
+    energy: float
+
+
+class EnergyResult(AnalysisBase):
+    curve: list[EnergyPoint] = []
+    sections: list[Section] = []
+
+
+class StructureResult(AnalysisBase):
+    """Phrases + énergie. `partial` : courbe d'énergie sans phrases (morceau trop court…)."""
+
+    phrases: PhrasesResult | None = None
+    energy: EnergyResult | None = None
 
 
 # --- Complémentaires --------------------------------------------------------------------------
@@ -195,7 +281,8 @@ class MusicalDocument(Model):
     beats: BeatsResult
     key: KeyResult
     rhythm_density: DensityResult | None = None
-    meter: AnalysisBase
+    meter: MeterResult
+    structure: StructureResult | None = None
     timings: dict[str, float]
 
 
