@@ -149,6 +149,14 @@ def _gs_reference(z: zipfile.ZipFile, title: str) -> dict[str, Any]:
     }
 
 
+def gs_downbeats(jams: dict[str, Any]) -> tuple[list[float], int | None]:
+    """Premiers temps annotés (`beat_position.position == 1`) et nombre de temps par mesure (`num_beats`)."""
+    data = next(a["data"] for a in jams["annotations"] if a["namespace"] == "beat_position")
+    downbeats = [round(float(b["time"]), 6) for b in data if int(b["value"]["position"]) == 1]
+    nums = {int(b["value"]["num_beats"]) for b in data}
+    return downbeats, (nums.pop() if len(nums) == 1 else None)
+
+
 def select_guitarset() -> list[dict[str, Any]]:
     """5 styles × joueurs 00–04 ; joueurs 00–01 = dev, 02–04 = test ; solo pour les joueurs 01 et 04."""
     z = _gs_annotations()
@@ -586,3 +594,83 @@ def fetch(manifest: dict[str, Any], only: set[str] | None = None, verify: bool =
         if verify and audio["sha256"] != it["audio"]["sha256"]:
             mismatched.append(it["id"])
     return mismatched
+
+
+# --------------------------------------------------------------------------------------------------
+# Références de premiers temps (moteur 1.2.0) : tirées des annotations, jamais de SONAR
+# --------------------------------------------------------------------------------------------------
+
+DOWNBEAT_REFS = ROOT / "downbeat_refs.json"
+
+
+def asap_downbeats(annotation: dict[str, Any], excerpt_s: float) -> tuple[list[float], int | None, int]:
+    """Premiers temps ASAP de l'extrait, temps par mesure (médiane annotée) et changements de signature."""
+    types = sorted(((float(t), v) for t, v in _literal(annotation["performance_beats_type"]).items()))
+    inside = [(t, v) for t, v in types if t <= excerpt_s]
+    downbeats = [t for t, v in inside if v == "db"]
+    counts, n = [], None
+    for _t, v in inside:
+        if v == "db":
+            if n is not None:
+                counts.append(n)
+            n = 1
+        elif n is not None:
+            n += 1
+    bpb = int(np.median(counts)) if counts else None
+    sigs = sorted(float(t) for t in _literal(annotation["perf_time_signatures"]))
+    changes = sum(1 for t in sigs[1:] if t <= excerpt_s)
+    return downbeats, bpb, changes
+
+
+def downbeat_reference(item: dict[str, Any]) -> dict[str, Any] | None:
+    """Référence complète (avec les temps) pour un élément, ou None si le dataset n'annote pas les mesures."""
+    if item["dataset"] == "guitarset":
+        jams = json.loads(_gs_annotations().read(f"{item['id'][3:]}.jams"))
+        downbeats, bpb = gs_downbeats(jams)
+        return {
+            "downbeats": downbeats,
+            "beatsPerBar": bpb,
+            "meterChanges": 0,
+            "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+            "limits": "toutes les pièces GuitarSet sont en 4/4",
+        }
+    if item["dataset"] == "asap-maestro":
+        rows, ann = _asap_files()
+        composer, title = next(
+            (c, t) for c, t, _, _ in ASAP_PIECES if f"asap-{c}-{t}".replace(".", "_") == item["id"]
+        )
+        row = next(
+            r for r in rows if r["composer"] == composer and r["title"] == title and r["maestro_audio_performance"]
+        )
+        downbeats, bpb, changes = asap_downbeats(ann[row["midi_performance"]], ASAP_EXCERPT_S)
+        return {
+            "downbeats": downbeats,
+            "beatsPerBar": bpb,
+            "meterChanges": changes,
+            "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux "
+            "premiers temps",
+            "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)",
+        }
+    return None
+
+
+def write_downbeat_refs(manifest: dict[str, Any]) -> dict[str, Any]:
+    """Écrit refs/{id}.downbeats.json (cache) et downbeat_refs.json (versionné, sans les temps)."""
+    summary: dict[str, Any] = {}
+    (data_dir() / "refs").mkdir(parents=True, exist_ok=True)
+    for item in manifest["items"]:
+        ref = downbeat_reference(item)
+        if ref is None:
+            summary[item["id"]] = {"available": False}
+            continue
+        (data_dir() / "refs" / f"{item['id']}.downbeats.json").write_text(json.dumps(ref))
+        summary[item["id"]] = {
+            "available": True,
+            "beatsPerBar": ref["beatsPerBar"],
+            "count": len(ref["downbeats"]),
+            "meterChanges": ref["meterChanges"],
+            "method": ref["method"],
+            "limits": ref["limits"],
+        }
+    DOWNBEAT_REFS.write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
+    return summary

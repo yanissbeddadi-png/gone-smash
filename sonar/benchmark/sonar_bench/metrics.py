@@ -283,3 +283,63 @@ def key_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "exactAnswered": round(sum(1 for r in ans if r["category"] == "exact") / len(ans), 3) if ans else None,
         "categories": cats,
     }
+
+
+# --- Premier temps de mesure (moteur 1.2.0) --------------------------------------------------------
+
+DOWNBEAT_TOL = 0.07  # s, même tolérance que les beats ; aucun rognage des 5 premières secondes (extraits courts)
+BEATS_OK_F = 0.8  # grille jugée correcte : sert à séparer erreurs de phase de mesure et erreurs de grille
+
+
+def downbeat_item(
+    ref_downbeats: list[float], ref_bpb: int | None, est: dict[str, Any], beats_f: float | None = None
+) -> dict[str, Any] | None:
+    """F des premiers temps (±70 ms), signature correcte, niveau de confiance affiché ; None si pas de référence."""
+    if not ref_downbeats:
+        return None
+    base: dict[str, Any] = {"beatsF": beats_f, "refBeatsPerBar": ref_bpb}
+    if est.get("status") != "completed" or not est.get("downbeats"):
+        return {**base, "answered": False, "f": 0.0, "meterCorrect": False, "level": None, "reason": est.get("reason")}
+    ref = np.asarray(ref_downbeats, dtype=float)
+    e = np.unique(np.asarray(est["downbeats"], dtype=float))
+    f = float(mir_eval.beat.f_measure(ref, e, DOWNBEAT_TOL))
+    return {
+        **base,
+        "answered": True,
+        "f": round(f, 3),
+        "meterCorrect": ref_bpb is not None and est.get("beatsPerBar") == ref_bpb,
+        "estBeatsPerBar": est.get("beatsPerBar"),
+        "level": (est.get("confidence") or {}).get("level"),
+        "reason": None,
+    }
+
+
+def downbeat_summary(rows: list[dict[str, Any] | None]) -> dict[str, Any]:
+    rows_ = [r for r in rows if r]
+    answered = [r for r in rows_ if r["answered"]]
+    beats_ok = [r for r in answered if (r.get("beatsF") or 0.0) >= BEATS_OK_F]
+
+    def mean_f(rs: list[dict[str, Any]]) -> float | None:
+        return round(float(np.mean([r["f"] for r in rs])), 3) if rs else None
+
+    by_level: dict[str, dict[str, Any]] = {}
+    for lvl in sorted({r["level"] for r in answered if r["level"]}):
+        rs = [r for r in answered if r["level"] == lvl]
+        by_level[lvl] = {"n": len(rs), "f": mean_f(rs)}
+    reasons: dict[str, int] = {}
+    for r in rows_:
+        if not r["answered"]:
+            reasons[r.get("reason") or "unknown"] = reasons.get(r.get("reason") or "unknown", 0) + 1
+    return {
+        "nAnnotated": len(rows_),
+        "nAnswered": len(answered),
+        "coverage": round(len(answered) / len(rows_), 3) if rows_ else None,
+        "fAnswered": mean_f(answered),
+        "fAll": round(float(np.mean([r["f"] for r in rows_])), 3) if rows_ else None,
+        "nBeatsOk": len(beats_ok),
+        "fAnsweredBeatsOk": mean_f(beats_ok),
+        "meterAccuracy": round(sum(r["meterCorrect"] for r in answered) / len(answered), 3) if answered else None,
+        "byLevel": by_level,
+        "unavailableReasons": reasons,
+        "tolerance": DOWNBEAT_TOL,
+    }

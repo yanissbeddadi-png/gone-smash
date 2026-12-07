@@ -30,6 +30,11 @@ METRICS = [
     ("Tonalité — MIREX (tous)", "key", "mirexAll", False),
     ("Tonalité — MIREX (réponses)", "key", "mirexAnswered", False),
     ("Tonalité — exacte (tous)", "key", "exactAll", True),
+    ("Premier temps — couverture", "downbeat", "coverage", True),
+    ("Premier temps — F ±70 ms (réponses)", "downbeat", "fAnswered", False),
+    ("Premier temps — F ±70 ms (tous, refus = 0)", "downbeat", "fAll", False),
+    ("Premier temps — F si grille juste (beats F ≥ 0,8)", "downbeat", "fAnsweredBeatsOk", False),
+    ("Signature — exacte (réponses)", "downbeat", "meterAccuracy", True),
 ]
 
 
@@ -55,7 +60,9 @@ def compare(before: Path, after: Path, split: str = "all") -> str:
         "|---|---|---|",
     ]
     for name, sec, key, is_pct in METRICS:
-        lines.append(f"| {name} | {_fmt(sa[sec].get(key), is_pct)} | {_fmt(sb[sec].get(key), is_pct)} |")
+        lines.append(
+            f"| {name} | {_fmt(sa.get(sec, {}).get(key), is_pct)} | {_fmt(sb.get(sec, {}).get(key), is_pct)} |"
+        )
     for name, sec in (
         ("Faux changements de tempo", "tempoChangeFalsePositives"),
         ("Tonalité affirmée sur contenu non harmonique", "keyFalsePositives"),

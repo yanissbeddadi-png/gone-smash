@@ -56,7 +56,7 @@ def predict(item: dict[str, Any]) -> dict[str, Any]:
         t0 = time.perf_counter()
         doc = engine.analyze_file(str(wav))
         elapsed = time.perf_counter() - t0
-    t, b, k = doc["tempo"], doc["beats"], doc["key"]
+    t, b, k, mt = doc["tempo"], doc["beats"], doc["key"], doc.get("meter") or {}
     key = k.get("key") if k.get("status") == "completed" else None
     return {
         "elapsed": round(elapsed, 3),
@@ -86,6 +86,15 @@ def predict(item: dict[str, Any]) -> dict[str, Any]:
             "candidates": [f"{c['tonicName']} {c['mode']} {c['correlation']}" for c in (k.get("candidates") or [])[:3]],
             "alternatives": [f"{a['tonicName']} {a['mode']}" for a in k.get("alternatives") or []],
         },
+        "meter": {
+            "status": mt.get("status"),
+            "reason": mt.get("reason"),
+            "beatsPerBar": mt.get("beatsPerBar"),
+            "downbeats": mt.get("downbeats") or [],
+            "confidence": mt.get("confidence"),
+            "phaseChanges": len(mt.get("phaseChanges") or []),
+            "uncertainZones": len(mt.get("uncertainZones") or []),
+        },
         "engine": doc["engine"]["version"],
     }
 
@@ -95,11 +104,20 @@ def evaluate(item: dict[str, Any], pred: dict[str, Any]) -> dict[str, Any]:
     ref = item["reference"]
     t, b, k = pred["tempo"], pred["beats"], pred["key"]
     est_key = (k["tonic"], k["mode"]) if k["tonic"] is not None else None
+    beats_eval = metrics.beats_item(ref_full["beats"], b["times"] if b["status"] == "completed" else None)
+    db_path = corpus.data_dir() / "refs" / f"{item['id']}.downbeats.json"
+    downbeat = None
+    if db_path.exists() and "meter" in pred:
+        db = json.loads(db_path.read_text())
+        downbeat = metrics.downbeat_item(
+            db["downbeats"], db["beatsPerBar"], pred["meter"], (beats_eval or {}).get("f")
+        )
     return {
         "tempo": metrics.tempo_item(
             ref["tempo"]["bpm"], t["bpm"] if t["status"] == "completed" else None, t["alternatives"]
         ),
-        "beats": metrics.beats_item(ref_full["beats"], b["times"] if b["status"] == "completed" else None),
+        "beats": beats_eval,
+        "downbeat": downbeat,
         "key": metrics.key_item(ref["key"], est_key, k["status"], k["reason"]),
         # Faux positif de tonalité : réponse affirmée sur un contenu que les annotateurs jugent non harmonique.
         "keyOnNonHarmonic": item.get("harmonic") is False and est_key is not None,
@@ -113,6 +131,8 @@ def _one(item: dict[str, Any]) -> dict[str, Any]:
     ev = evaluate(item, pred)
     pred["beats"] = {**pred["beats"], "count": len(pred["beats"]["times"])}
     pred["beats"].pop("times")
+    if "meter" in pred:
+        pred["meter"] = {**pred["meter"], "downbeats": len(pred["meter"]["downbeats"])}
     return {
         "id": item["id"],
         "dataset": item["dataset"],
@@ -134,6 +154,7 @@ def summarize(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
         "tempo": metrics.tempo_summary([r["metrics"]["tempo"] for r in rows]),
         "beats": metrics.beats_summary([r["metrics"]["beats"] for r in rows]),
         "key": metrics.key_summary([r["metrics"]["key"] for r in rows]),
+        "downbeat": metrics.downbeat_summary([r["metrics"].get("downbeat") for r in rows]),
         "keyFalsePositives": {
             "nonHarmonicItems": len(non_h),
             "answered": sum(1 for r in non_h if r["metrics"]["keyOnNonHarmonic"]),

@@ -66,6 +66,27 @@ def summary_rows(groups: dict[str, Any]) -> list[str]:
     return lines
 
 
+def downbeat_lines(d: dict[str, Any]) -> list[str]:
+    """Section « Premier temps et mesure » (moteur ≥ 1.2.0) ; vide pour un résultat plus ancien."""
+    if not d.get("nAnnotated"):
+        return []
+    levels = ", ".join(f"{lvl} : n = {v['n']}, F {num(v['f'])}" for lvl, v in d.get("byLevel", {}).items()) or "—"
+    reasons = ", ".join(f"{k} {v}" for k, v in d.get("unavailableReasons", {}).items()) or "aucun"
+    return [
+        "## Premier temps et mesure",
+        "",
+        f"- {d['nAnnotated']} extraits annotés (GuitarSet, ASAP), {d['nAnswered']} réponses (couverture "
+        f"{pct(d.get('coverage'))}), tolérance ±{d['tolerance'] * 1000:.0f} ms, sans rognage du début.",
+        f"- F des premiers temps : {num(d.get('fAnswered'))} sur les réponses, {num(d.get('fAll'))} sur tous "
+        f"(refus = 0) ; {num(d.get('fAnsweredBeatsOk'))} quand la grille des temps est juste "
+        f"(F beats ≥ 0,8, n = {d.get('nBeatsOk')}).",
+        f"- Signature exacte (réponses) : {pct(d.get('meterAccuracy'))}.",
+        f"- Par niveau de confiance affiché : {levels}.",
+        f"- Refus : {reasons}.",
+        "",
+    ]
+
+
 def markdown(r: dict[str, Any]) -> str:
     s = r["summary"]
     a = s["all"]
@@ -104,6 +125,7 @@ def markdown(r: dict[str, Any]) -> str:
         f"- Faux changements de tempo (plusieurs segments sur un extrait à tempo constant) : "
         f"{a['tempoChangeFalsePositives']['flagged']} / {a['tempoChangeFalsePositives']['constantItems']}.",
         "",
+        *downbeat_lines(a.get("downbeat") or {}),
         "## Justesse par niveau de confiance affiché",
         "",
         "| Analyse | Niveau | n | Acc1 / exacte | Acc2 / MIREX moyen |",

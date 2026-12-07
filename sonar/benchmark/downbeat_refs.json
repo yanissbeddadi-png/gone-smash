@@ -1,0 +1,359 @@
+{
+ "gs-00_BN1-129-Eb_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-01_BN2-131-B_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-02_BN3-119-G_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-03_BN3-119-G_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-04_BN3-154-E_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-00_Funk1-114-Ab_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-01_Funk1-97-C_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-02_Funk3-112-C#_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-03_Funk3-112-C#_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-04_Funk3-112-C#_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-00_Jazz2-187-F#_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-01_Jazz3-137-Eb_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-02_Jazz3-137-Eb_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-03_Jazz3-150-C_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-04_Jazz2-187-F#_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-00_Rock3-117-Bb_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-01_Rock2-85-F_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-02_Rock1-90-C#_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-03_Rock1-130-A_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-04_Rock3-117-Bb_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-00_SS1-100-C#_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-01_SS1-100-C#_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-02_SS2-107-Ab_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-03_SS1-100-C#_comp": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 12,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "gs-04_SS2-88-F_solo": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "annotation GuitarSet `beat_position` (position = 1), grille du métronome imposé",
+  "limits": "toutes les pièces GuitarSet sont en 4/4"
+ },
+ "fsld-192346": {
+  "available": false
+ },
+ "fsld-200897": {
+  "available": false
+ },
+ "fsld-151762": {
+  "available": false
+ },
+ "fsld-69606": {
+  "available": false
+ },
+ "fsld-175551": {
+  "available": false
+ },
+ "fsld-192443": {
+  "available": false
+ },
+ "fsld-85264": {
+  "available": false
+ },
+ "fsld-128493": {
+  "available": false
+ },
+ "fsld-276804": {
+  "available": false
+ },
+ "fsld-222461": {
+  "available": false
+ },
+ "fsld-125367": {
+  "available": false
+ },
+ "fsld-127338": {
+  "available": false
+ },
+ "fsld-393330": {
+  "available": false
+ },
+ "fsld-271146": {
+  "available": false
+ },
+ "fsld-238660": {
+  "available": false
+ },
+ "fsld-179544": {
+  "available": false
+ },
+ "fsld-399325": {
+  "available": false
+ },
+ "fsld-261318": {
+  "available": false
+ },
+ "fsld-431875": {
+  "available": false
+ },
+ "fsld-270711": {
+  "available": false
+ },
+ "fsld-141884": {
+  "available": false
+ },
+ "fsld-178176": {
+  "available": false
+ },
+ "fsld-93637": {
+  "available": false
+ },
+ "asap-Bach-Prelude_bwv_846": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 13,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Beethoven-Piano_Sonatas_23-1": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Chopin-Etudes_op_10_12": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 25,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Debussy-Pour_le_Piano_1": {
+  "available": true,
+  "beatsPerBar": 3,
+  "count": 38,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Bach-Fugue_bwv_857": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 13,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Bach-Prelude_bwv_864": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 18,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Bach-Fugue_bwv_865": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 16,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Beethoven-Piano_Sonatas_21-1": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 29,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Beethoven-Piano_Sonatas_12-1": {
+  "available": true,
+  "beatsPerBar": 3,
+  "count": 22,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Chopin-Etudes_op_25_1": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 17,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ },
+ "asap-Schubert-Impromptu_op_90_D_899_1": {
+  "available": true,
+  "beatsPerBar": 4,
+  "count": 15,
+  "meterChanges": 0,
+  "method": "ASAP `performance_beats_type` (db) ; temps par mesure = médiane des temps annotés entre deux premiers temps",
+  "limits": "niveau métrique de la partition (ex. 6/8 noté en 2 ou 6 temps selon l'annotation)"
+ }
+}

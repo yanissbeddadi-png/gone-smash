@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--no-nc", action="store_true", help="exclure le sous-ensemble non commercial (ASAP/MAESTRO)")
     f = sub.add_parser("fetch")
     f.add_argument("--no-nc", action="store_true")
+    sub.add_parser("refs", help="références de premiers temps tirées des annotations (GuitarSet, ASAP)")
     r = sub.add_parser("run")
     r.add_argument("--label", required=True)
     r.add_argument(
@@ -51,6 +52,11 @@ def main(argv: list[str] | None = None) -> int:
         bad = corpus.fetch(corpus.load_manifest(), only={"guitarset", "fsld"} if a.no_nc else None)
         print("Empreintes différentes : " + ", ".join(bad) if bad else "Corpus prêt : " + str(corpus.data_dir()))
         return 1 if bad else 0
+    elif a.cmd == "refs":
+        from . import corpus
+
+        s = corpus.write_downbeat_refs(corpus.load_manifest())
+        print(f"{sum(1 for v in s.values() if v['available'])} / {len(s)} extraits annotés → {corpus.DOWNBEAT_REFS}")
     elif a.cmd == "run":
         sys.path.insert(0, a.backend)
         from . import run
