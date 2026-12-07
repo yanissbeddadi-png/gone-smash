@@ -104,13 +104,13 @@ test('navigation sur la grille : temps le plus proche, suivant, précédent', ()
 });
 
 test('progression : poids des étapes musicales identiques au backend', () => {
-  const ids: JobStage['id'][] = ['ingest', 'probe', 'measure', 'loudness', 'prepare', 'musical_features', 'tempo_detection', 'beat_grid', 'key_detection', 'persist_analysis'];
+  const ids: JobStage['id'][] = ['ingest', 'probe', 'measure', 'loudness', 'prepare', 'musical_features', 'tempo_detection', 'beat_grid', 'meter_detection', 'structure_analysis', 'key_detection', 'persist_analysis'];
   const stages = ids.map((id) => ({ id, label: id, description: '', status: 'pending', progress: 0, executedLocally: false }) as JobStage);
-  // ingest 1 + probe 0,5 + measure 2 + loudness 1,5 + prepare 1 = 6 sur un total de 10,8
+  // ingest 1 + probe 0,5 + measure 2 + loudness 1,5 + prepare 1 = 6 sur un total de 11,6 (mesure 0,3 + structure 0,5)
   const done = stages.map((s, i) => (i < 5 ? { ...s, status: 'completed' as const } : s));
-  assert.equal(computeProgress(done), Math.round((6 / 10.8) * 1000) / 1000);
+  assert.equal(computeProgress(done), Math.round((6 / 11.6) * 1000) / 1000);
   const half = done.map((s) => (s.id === 'musical_features' ? { ...s, progress: 0.5 } : s));
-  assert.equal(computeProgress(half), Math.round((7.5 / 10.8) * 1000) / 1000);
+  assert.equal(computeProgress(half), Math.round((7.5 / 11.6) * 1000) / 1000);
 });
 
 test('niveaux : le tempo affiche la clarté de la pulsation, jamais une « confiance » ni un pourcentage', () => {

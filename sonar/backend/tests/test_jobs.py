@@ -24,6 +24,8 @@ STEP_IDS = [
     "musical_features",
     "tempo_detection",
     "beat_grid",
+    "meter_detection",
+    "structure_analysis",
     "key_detection",
     "persist_analysis",
 ]

@@ -156,6 +156,22 @@ class KeyResult(AnalysisBase):
 # --- Mesure et structure (1.2.0) -----------------------------------------------------------------
 
 
+METER_UNAVAILABLE: dict[str, Any] = {
+    "status": "unavailable",
+    "reason": "NOT_IMPLEMENTED",
+    "message": (
+        "Signature rythmique non estimée : la détection des temps forts n'est pas assez fiable dans cette version."
+    ),
+}
+"""Valeur stockée par les moteurs < 1.2.0 (et repli si la mesure n'a pas été calculée)."""
+
+STRUCTURE_NOT_COMPUTED: dict[str, Any] = {
+    "status": "unavailable",
+    "reason": "NOT_COMPUTED",
+    "message": "Analyse calculée par une version antérieure du moteur.",
+}
+
+
 class MeterAlternative(Model):
     beats_per_bar: int
     phase: int | None = None
@@ -319,6 +335,12 @@ class BeatsOut(Model):
     bpm: float | None
     stability: TempoStability | None
     beats: BeatsResult
+
+
+class StructureOut(Model):
+    analysis_id: uuid.UUID
+    meter: MeterResult
+    structure: StructureResult
 
 
 class KeyOut(Model):

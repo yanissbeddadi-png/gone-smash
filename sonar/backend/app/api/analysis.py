@@ -1,4 +1,4 @@
-"""Rapport musical : tempo, grille rythmique, tonalité (moteur `sonar-musical`).
+"""Rapport musical : tempo, grille rythmique, mesure, structure, tonalité (moteur `sonar-musical`).
 
 Lecture seule. Un recalcul ajoute une analyse et n'écrase jamais les précédentes : `/audio/{id}/analysis`
 renvoie la plus récente, `/audio/{id}/analyses` tout l'historique.
@@ -12,7 +12,16 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import Session
 
-from ..analysis.schemas import BeatsOut, KeyOut, MusicalAnalysisOut, MusicalAnalysisSummary, TempoResult
+from ..analysis.schemas import (
+    METER_UNAVAILABLE,
+    STRUCTURE_NOT_COMPUTED,
+    BeatsOut,
+    KeyOut,
+    MusicalAnalysisOut,
+    MusicalAnalysisSummary,
+    StructureOut,
+    TempoResult,
+)
 from ..config import get_settings
 from ..db import get_db
 from ..errors import ApiError
@@ -107,3 +116,20 @@ def get_beats(analysis_id: uuid.UUID, session: Session = Depends(get_db)) -> Bea
 def get_key(analysis_id: uuid.UUID, session: Session = Depends(get_db)) -> KeyOut:
     row = get_analysis_or_404(session, analysis_id)
     return KeyOut.model_validate({"analysisId": row.id, "status": row.key.get("status", "failed"), "key": row.key})
+
+
+@router.get(
+    "/analyses/{analysis_id}/structure",
+    response_model=StructureOut,
+    summary="Mesure (premiers temps, signature), phrases, énergie par mesure et sections",
+)
+def get_structure(analysis_id: uuid.UUID, session: Session = Depends(get_db)) -> StructureOut:
+    row = get_analysis_or_404(session, analysis_id)
+    extra = row.extra or {}
+    return StructureOut.model_validate(
+        {
+            "analysisId": row.id,
+            "meter": extra.get("meter") or METER_UNAVAILABLE,
+            "structure": extra.get("structure") or STRUCTURE_NOT_COMPUTED,
+        }
+    )

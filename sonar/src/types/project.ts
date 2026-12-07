@@ -149,6 +149,9 @@ export type StageId =
   | 'musical_features'
   | 'tempo_detection'
   | 'beat_grid'
+  // Moteur musical 1.2.0 (assistant DJ, phase 1a).
+  | 'meter_detection'
+  | 'structure_analysis'
   | 'key_detection'
   | 'persist_analysis';
 

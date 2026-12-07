@@ -415,6 +415,40 @@ def step_beat_grid(ctx: Context, report: StepReporter) -> list[Any]:
     return out
 
 
+def step_meter_detection(ctx: Context, report: StepReporter) -> list[Any]:
+    if _features_missing(ctx, "meter_detection", "meter"):
+        return [_insight(ctx, "meter_detection", "Mesure", "Indéterminée")]
+    features = ctx.features
+    assert features is not None
+    beats = ctx.analyses.get("beats") or {"status": "failed"}
+    m = _run_analysis(ctx, "meter", lambda: music.run_meter(features, beats))
+    if m["status"] != "completed":
+        _set_message(ctx, "meter_detection", m.get("message") or "Mesure indéterminée.")
+        return [_insight(ctx, "meter_detection", "Mesure", "Indéterminée")]
+    value = f"{m['signature']} · confiance {LEVEL_FR[m['confidence']['level']]}"
+    if m.get("uncertainZones"):
+        value += " · zones incertaines"
+    return [_insight(ctx, "meter_detection", "Mesure", value)]
+
+
+def step_structure_analysis(ctx: Context, report: StepReporter) -> list[Any]:
+    if _features_missing(ctx, "structure_analysis", "structure"):
+        return []
+    features = ctx.features
+    assert features is not None
+    meter = ctx.analyses.get("meter") or {"status": "failed"}
+    s = _run_analysis(ctx, "structure", lambda: music.run_structure(features, meter))
+    if s["status"] not in ("completed", "partial"):
+        _set_message(ctx, "structure_analysis", s.get("message") or "Structure indisponible.")
+        return [_insight(ctx, "structure_analysis", "Structure", "Indéterminée")]
+    sections = (s.get("energy") or {}).get("sections") or []
+    grid = (s.get("phrases") or {}).get("grid")
+    value = f"{len(sections)} sections" if sections else "courbe d'énergie seule"
+    if grid:
+        value += f" · phrases de {grid['periodBars']} mesures"
+    return [_insight(ctx, "structure_analysis", "Structure", value)]
+
+
 def step_key_detection(ctx: Context, report: StepReporter) -> list[Any]:
     if _features_missing(ctx, "key_detection", "key"):
         return [_insight(ctx, "key_detection", "Tonalité", "Indéterminée")]
@@ -447,6 +481,11 @@ def analysis_summary(row_id: uuid.UUID, doc: dict[str, Any]) -> dict[str, Any]:
             "stability": (tempo.get("stability") or {}).get("class"),
         },
         "beats": {"status": beats["status"], "count": beats.get("count")},
+        "meter": {
+            "status": doc["meter"]["status"],
+            "signature": doc["meter"].get("signature"),
+            "confidenceLevel": (doc["meter"].get("confidence") or {}).get("level"),
+        },
         "key": {
             "status": key["status"],
             "tonic": (key.get("key") or {}).get("tonic"),
@@ -459,8 +498,9 @@ def analysis_summary(row_id: uuid.UUID, doc: dict[str, Any]) -> dict[str, Any]:
 def step_persist_analysis(ctx: Context, report: StepReporter) -> list[Any]:
     fallback = ctx.analyses.get("_features") or {"status": "failed", "reason": "NO_FEATURES"}
     analyses = {k: ctx.analyses.get(k) or dict(fallback) for k in ("tempo", "beats", "key")}
-    if "rhythmDensity" in ctx.analyses:
-        analyses["rhythmDensity"] = ctx.analyses["rhythmDensity"]
+    for name in ("rhythmDensity", "meter", "structure"):
+        if name in ctx.analyses:
+            analyses[name] = ctx.analyses[name]
     doc = music.build_document(analyses, ctx.analysis_timings, ctx.features, {"storageKey": ctx.analysis_key})
     assert ctx.project_id is not None and ctx.audio_asset_id is not None
     total_ms = round(sum(ctx.analysis_timings.values()) * 1000)
@@ -476,7 +516,7 @@ def step_persist_analysis(ctx: Context, report: StepReporter) -> list[Any]:
         tempo=doc["tempo"],
         beats=doc["beats"],
         key=doc["key"],
-        extra={k: doc[k] for k in ("rhythmDensity", "meter", "input", "engine", "timings")},
+        extra={k: doc[k] for k in ("rhythmDensity", "meter", "structure", "input", "engine", "timings")},
     )
     with session_scope() as s:
         # Insertion conditionnée au job toujours en cours, dans la même transaction.
@@ -509,6 +549,8 @@ STEP_FUNCS: dict[str, Callable[[Context, StepReporter], list[Any]]] = {
     "musical_features": step_musical_features,
     "tempo_detection": step_tempo_detection,
     "beat_grid": step_beat_grid,
+    "meter_detection": step_meter_detection,
+    "structure_analysis": step_structure_analysis,
     "key_detection": step_key_detection,
     "persist_analysis": step_persist_analysis,
 }

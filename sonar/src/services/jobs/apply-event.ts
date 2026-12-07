@@ -13,6 +13,8 @@ const WEIGHTS: Partial<Record<JobStage['id'], number>> = {
   musical_features: 3,
   tempo_detection: 0.5,
   beat_grid: 0.5,
+  meter_detection: 0.3,
+  structure_analysis: 0.5,
   key_detection: 0.5,
   persist_analysis: 0.3,
 };

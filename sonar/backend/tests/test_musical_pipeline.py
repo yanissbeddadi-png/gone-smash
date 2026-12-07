@@ -17,7 +17,15 @@ from app.pipeline.runner import run_job
 from . import synth
 from .conftest import make_project, upload
 
-MUSICAL_STEPS = ["musical_features", "tempo_detection", "beat_grid", "key_detection", "persist_analysis"]
+MUSICAL_STEPS = [
+    "musical_features",
+    "tempo_detection",
+    "beat_grid",
+    "meter_detection",
+    "structure_analysis",
+    "key_detection",
+    "persist_analysis",
+]
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +70,10 @@ def test_song_gets_real_tempo_beats_and_key(client: TestClient, song_wav: Path) 
     assert len(times) >= 35 and all(b > a_ for a_, b in pairwise(times))
     assert abs(report["beats"]["interval"]["median"] - 0.6) < 0.01
     assert report["key"]["key"]["tonicName"] == "A" and len(report["key"]["chroma"]) == 12
-    assert report["extra"]["meter"]["status"] == "unavailable"
+    # Depuis 1.2.0 la mesure est réellement estimée (ou refusée avec une raison mesurée).
+    assert report["extra"]["meter"].get("reason") != "NOT_IMPLEMENTED"
+    assert "structure" in report["extra"]
+    assert summary["meter"]["status"] == report["extra"]["meter"]["status"]
     assert report["durationMs"] is not None and report["durationMs"] >= 0
 
     beats = client.get(f"/api/v1/analyses/{report['id']}/beats").json()
@@ -79,7 +90,8 @@ def test_musical_steps_emit_real_events_and_insights(client: TestClient, song_wa
     evs = events(client, job["id"])
     started = [e["payload"]["stageId"] for e in evs if e["type"] == "stage_started"]
     completed = [e["payload"]["stageId"] for e in evs if e["type"] == "stage_completed"]
-    assert started[-5:] == MUSICAL_STEPS and completed[-5:] == MUSICAL_STEPS
+    n = len(MUSICAL_STEPS)
+    assert started[-n:] == MUSICAL_STEPS and completed[-n:] == MUSICAL_STEPS
     # Progression du calcul des descripteurs : valeurs réelles, croissantes.
     feats = [
         e["payload"]["progress"]
@@ -170,3 +182,68 @@ def test_analysis_endpoints_404_and_cascade(client: TestClient, song_wav: Path) 
     analysis_id = client.get(f"/api/v1/jobs/{job['id']}/analysis").json()["id"]
     assert client.delete(f"/api/v1/audio/{a['id']}").status_code == 204
     assert client.get(f"/api/v1/analyses/{analysis_id}").status_code == 404
+
+
+@pytest.fixture(scope="module")
+def sectioned_wav(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """4/4 à 124 BPM : intro 8, main 16, break 8, main 16 mesures (≈ 93 s)."""
+    p = tmp_path_factory.mktemp("music") / "sections.wav"
+    layout = [("intro", 8), ("main", 16), ("break", 8), ("main", 16)]
+    synth.write_wav(str(p), synth.sectioned_track(124, layout)[0])
+    return p
+
+
+def test_meter_and_structure_persisted_and_served(client: TestClient, sectioned_wav: Path) -> None:
+    _, _, job = start(client, sectioned_wav)
+    assert run_job(job["id"]).status == "completed"
+    report = client.get(f"/api/v1/jobs/{job['id']}/analysis").json()
+    assert report["engineVersion"] == "1.2.0"
+    assert report["extra"]["meter"]["status"] == "completed"
+    assert report["extra"]["structure"]["status"] == "completed"
+    r = client.get(f"/api/v1/analyses/{report['id']}/structure")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["analysisId"] == report["id"]
+    assert body["meter"]["signature"] == "4/4" and body["meter"]["downbeats"]
+    assert body["structure"]["energy"]["sections"]
+    evs = events(client, job["id"])
+    insights = {e["payload"]["insight"]["label"] for e in evs if e["type"] == "insight"}
+    assert {"Mesure", "Structure"} <= insights
+
+
+def test_structure_endpoint_old_row(client: TestClient, song_wav: Path) -> None:
+    """Une analyse 1.1.0 (sans structure) reste lisible : 200, raisons explicites, jamais de 500."""
+    from app.analysis.schemas import METER_UNAVAILABLE
+    from app.db import session_scope
+    from app.models import MusicalAnalysis
+
+    _, _, job = start(client, song_wav)
+    run_job(job["id"])
+    current = client.get(f"/api/v1/jobs/{job['id']}/analysis").json()
+    with session_scope() as s:
+        row = MusicalAnalysis(
+            project_id=uuid.UUID(current["projectId"]),
+            audio_asset_id=uuid.UUID(current["audioAssetId"]),
+            job_id=None,
+            engine_name="sonar-musical",
+            engine_version="1.1.0",
+            schema_version=1,
+            status="completed",
+            duration_ms=1,
+            tempo=current["tempo"],
+            beats=current["beats"],
+            key=current["key"],
+            extra={"meter": dict(METER_UNAVAILABLE)},
+        )
+        s.add(row)
+        s.flush()
+        old_id = row.id
+    r = client.get(f"/api/v1/analyses/{old_id}/structure")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["meter"]["reason"] == "NOT_IMPLEMENTED"
+    assert (body["structure"]["status"], body["structure"]["reason"]) == ("unavailable", "NOT_COMPUTED")
+
+
+def test_structure_404(client: TestClient) -> None:
+    assert client.get(f"/api/v1/analyses/{uuid.uuid4()}/structure").status_code == 404

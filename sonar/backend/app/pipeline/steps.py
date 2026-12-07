@@ -61,6 +61,18 @@ STEPS: tuple[StepDef, ...] = (
         0.5,
     ),
     StepDef(
+        "meter_detection",
+        "Mesure et premier temps",
+        "Premier temps de chaque mesure et signature (4/4, 3/4), avec fiabilité.",
+        0.3,
+    ),
+    StepDef(
+        "structure_analysis",
+        "Phrases et énergie",
+        "Limites de phrases, courbe d'énergie par mesure et sections.",
+        0.5,
+    ),
+    StepDef(
         "key_detection",
         "Détection de la tonalité",
         "Profils de Krumhansl–Kessler sur le chromagramme, stabilité par fenêtres de 20 s.",

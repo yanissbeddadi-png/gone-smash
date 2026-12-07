@@ -33,6 +33,7 @@ from . import features as feat
 from . import key as key_mod
 from . import meter as meter_mod
 from . import phrases as phrases_mod
+from . import schemas
 from . import tempo as tempo_mod
 
 log = logging.getLogger("sonar.analysis")
@@ -126,13 +127,7 @@ def run_structure(features: feat.Features, meter: dict[str, Any]) -> dict[str, A
     return out
 
 
-METER_UNAVAILABLE = {
-    "status": "unavailable",
-    "reason": "NOT_IMPLEMENTED",
-    "message": (
-        "Signature rythmique non estimée : la détection des temps forts n'est pas assez fiable dans cette version."
-    ),
-}
+METER_UNAVAILABLE = schemas.METER_UNAVAILABLE
 
 
 def overall_status(analyses: dict[str, dict[str, Any]]) -> str:
