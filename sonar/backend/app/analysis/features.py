@@ -111,9 +111,7 @@ def spectral_frames(
             progress(stop / n_frames)
     centers = librosa.mel_frequencies(n_mels=N_MELS + 2, fmax=sr / 2)[1:-1]
     low, high = centers < LOW_HZ, centers > HIGH_HZ
-    bands = np.stack(
-        [mel[low].sum(axis=0), mel[~low & ~high].sum(axis=0), mel[high].sum(axis=0)]
-    ).astype(np.float32)
+    bands = np.stack([mel[low].sum(axis=0), mel[~low & ~high].sum(axis=0), mel[high].sum(axis=0)]).astype(np.float32)
     s_db = librosa.power_to_db(mel)
     env = librosa.onset.onset_strength(S=s_db, sr=sr, hop_length=HOP, n_fft=N_FFT, center=True)
     mfcc = librosa.feature.mfcc(S=s_db, n_mfcc=N_MFCC).astype(np.float32)
