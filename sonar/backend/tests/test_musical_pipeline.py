@@ -197,7 +197,7 @@ def test_meter_and_structure_persisted_and_served(client: TestClient, sectioned_
     _, _, job = start(client, sectioned_wav)
     assert run_job(job["id"]).status == "completed"
     report = client.get(f"/api/v1/jobs/{job['id']}/analysis").json()
-    assert report["engineVersion"] == "1.2.0"
+    assert report["engineVersion"] == "1.2.1"
     assert report["extra"]["meter"]["status"] == "completed"
     assert report["extra"]["structure"]["status"] == "completed"
     r = client.get(f"/api/v1/analyses/{report['id']}/structure")

@@ -87,3 +87,12 @@ def test_no_downbeats(tmp_path: Path) -> None:
     assert (p["status"], p["reason"]) == ("unavailable", "NO_DOWNBEATS")
     e = energy.estimate(f, m, p)
     assert (e["status"], e["reason"]) == ("unavailable", "NO_DOWNBEATS")
+
+
+def test_homogeneous_loop_invents_no_sections(tmp_path: Path) -> None:
+    y, _, _ = synth.bar_track(BPM, 4, 64)
+    f, m = run_chain(y, tmp_path / "loop.wav")
+    assert m["status"] == "completed", m
+    e = energy.estimate(f, m, phrases.estimate(f, m))
+    assert e["status"] == "completed" and e["curve"]
+    assert e["sections"] == [] and e["reason"] == "LOW_CONTRAST", [s["role"] for s in e["sections"]]

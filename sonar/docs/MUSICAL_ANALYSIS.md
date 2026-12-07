@@ -1,6 +1,6 @@
-# Moteur d’analyse musicale — `sonar-musical` 1.2.0
+# Moteur d’analyse musicale — `sonar-musical` 1.2.1
 
-Premier moteur musical réel de SONAR (mission 03, révisé en 1.1.0 par la mission 03 bis après évaluation sur enregistrements réels, étendu en 1.2.0 pour la préparation de sets DJ). Il tourne **côté serveur, dans le worker Celery**, sur le dérivé mono 22 050 Hz produit par l’étape `prepare`. Il estime :
+Premier moteur musical réel de SONAR (mission 03, révisé en 1.1.0 par la mission 03 bis après évaluation sur enregistrements réels, étendu en 1.2.0 pour la préparation de sets DJ, corrigé en 1.2.1 après revue : refus de la mesure sur boucles sans accent, zones `TEMPO_CHANGE` et niveau plafonné si le tempo varie, alternative 4/4 = demi-mesure, pas de sections inventées sur énergie constante — `LOW_CONTRAST`). Il tourne **côté serveur, dans le worker Celery**, sur le dérivé mono 22 050 Hz produit par l’étape `prepare`. Il estime :
 
 - le **tempo** : BPM, ambiguïtés moitié/double, confiance, stabilité, variations ;
 - la **grille rythmique** : positions des temps, intervalle, régularité ;

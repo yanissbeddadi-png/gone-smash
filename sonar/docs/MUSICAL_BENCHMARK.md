@@ -141,7 +141,7 @@ python -m sonar_bench compare results/A.json results/B.json --split test --out r
 
 ## 4. Résultats
 
-Fichiers : `benchmark/results/v1.0.0-baseline.{json,md}`, `v1.1.0.{json,md}`, `compare-v1.0.0-v1.1.0-{dev,test,all}.md`, `v1.2.0.{json,md}`, `compare-v1.1.0-v1.2.0-{dev,test}.md`.
+Fichiers : `benchmark/results/v1.0.0-baseline.{json,md}`, `v1.1.0.{json,md}`, `compare-v1.0.0-v1.1.0-{dev,test,all}.md`, `v1.2.0.{json,md}`, `compare-v1.1.0-v1.2.0-{dev,test}.md`, `v1.2.1.{json,md}`, `compare-v1.2.0-v1.2.1-{dev,test}.md`.
 
 ### Moteur 1.2.0 : premiers temps et mesure
 
@@ -160,6 +160,19 @@ Tempo, temps et tonalité : **identiques** à 1.1.0 sur les 59 extraits (métriq
 - **Lecture** : le résultat **ne se généralise pas** (0,53 sur dev, sur 3 réponses, contre 0,33 sur test). L’erreur dominante est la phase d’une demi-mesure. Seul le niveau « élevé » est exploitable ; il sera présenté comme tel, et les autres « à vérifier ».
 - **Réglage** : les constantes initiales ont été essayées sur dev seul, sans gain net (n = 14) ; elles sont gardées telles quelles. Test n’a été lancé qu’une fois, et aucun seuil n’a été modifié ensuite.
 - Phrases et sections : **non évaluées** (aucune référence de structure dans le corpus).
+
+### Moteur 1.2.1 : correctifs de la revue de la phase 1a
+
+Changements : refus (`WEAK_ACCENTS`) quand le contraste global est insuffisant ou qu’aucune fenêtre ne confirme la phase (au lieu d’une mesure forcée sur des boucles sans accent) ; zones `TEMPO_CHANGE` et niveau plafonné à « moyen » quand le tempo varie ; alternative 4/4 = phase décalée d’une demi-mesure ; aucune section si l’énergie est quasi constante (`LOW_CONTRAST`). Ce sont des corrections de défauts trouvés sur signaux synthétiques, pas un réglage sur le corpus. Tempo, temps et tonalité inchangés.
+
+| Métrique (premiers temps) | dev 1.2.0 → 1.2.1 | test 1.2.0 → 1.2.1 |
+| --- | --- | --- |
+| Couverture | 21 % → 21 % | 50 % → 46 % |
+| F sur les réponses | 0,53 → 0,53 | 0,33 → 0,34 |
+| F, refus comptés 0 | 0,11 → 0,11 | 0,16 → 0,15 |
+| Signature exacte (réponses) | 100 % → 100 % | 91 % → 100 % |
+
+Lecture : même niveau de fiabilité, un peu moins de réponses sur test ; la conclusion de 1.2.0 tient (seul « élevé » est exploitable).
 
 
 ### Split test (tenu à l’écart du réglage, 37 extraits)

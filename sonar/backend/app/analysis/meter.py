@@ -198,7 +198,24 @@ def _windows(acc: np.ndarray, times: np.ndarray, m: int, pos: np.ndarray) -> tup
     return agree, zones
 
 
-def estimate(features: Features, beats: dict[str, Any]) -> dict[str, Any]:
+def _tempo_zones(tempo: dict[str, Any] | None, bar: float) -> tuple[list[dict[str, Any]], bool]:
+    """Zones autour de chaque changement de tempo détecté ; vrai si le tempo n'est pas stable."""
+    if not tempo:
+        return [], False
+    segs = tempo.get("segments") or []
+    zones = [
+        {
+            "start": round(max(0.0, g["start"] - 2 * bar), 3),
+            "end": round(g["start"] + 2 * bar, 3),
+            "reason": "TEMPO_CHANGE",
+        }
+        for g in segs[1:]
+    ]
+    unstable = len(segs) > 1 or (tempo.get("stability") or {}).get("class") in {"variable", "irregular"}
+    return zones, unstable
+
+
+def estimate(features: Features, beats: dict[str, Any], tempo: dict[str, Any] | None = None) -> dict[str, Any]:
     if beats.get("status") != "completed" or not beats.get("times"):
         return _unavailable("NO_BEATS", "Pas de grille des temps : premier temps de mesure impossible.")
     times = np.asarray(beats["times"], dtype=np.float64)
@@ -216,22 +233,34 @@ def estimate(features: Features, beats: dict[str, Any]) -> dict[str, Any]:
     effect = float(acc[is_down].mean() - acc[~is_down].mean()) if is_down.any() and (~is_down).any() else 0.0
     shifted = max((_labels_welch(acc, (pos + k) % m == 0), k) for k in range(1, m))
     t_alt, k_alt = shifted
-    alt = {"beatsPerBar": m, "phase": int(np.argmax((pos + k_alt) % m == 0)), "score": round(t_alt, 3)}
-    if t_other > t_alt:
+    # En 4/4, l'alternative montrée est toujours la phase décalée d'une demi-mesure : c'est l'erreur la plus
+    # fréquente sur morceaux réels (cf. MUSICAL_BENCHMARK.md), donc le repli utile pour le DJ.
+    k_show = 2 if m == 4 else k_alt
+    t_show = _labels_welch(acc, (pos + k_show) % m == 0)
+    alt = {"beatsPerBar": m, "phase": int(np.argmax((pos + k_show) % m == 0)), "score": round(t_show, 3)}
+    if m != 4 and t_other > t_alt:
         alt = {"beatsPerBar": m_other, "phase": best[m_other][1], "score": round(t_other, 3)}
     margin = min(t_path - max(t_alt, t_other), t_m - t_other)
-    if max(t_m, t_path) < T_MIN or effect < EFFECT_MIN or margin < MARGIN_MIN:
+    # Seuil sur la statistique globale (non biaisée) : t_path est mesurée sur les étiquettes que le chemin a
+    # choisies pour maximiser les accents, elle est donc optimiste sur du bruit.
+    if t_m < T_MIN or effect < EFFECT_MIN or margin < MARGIN_MIN:
         out = _unavailable("WEAK_ACCENTS", "Accents trop faibles ou trop ambigus pour placer le premier temps.")
         out["candidates"] = [{"beatsPerBar": mm, "score": round(t, 3)} for t, mm in ranked]
         return out
     agree, zones = _windows(acc, times, m, pos)
+    if agree and not any(agree):
+        out = _unavailable("WEAK_ACCENTS", "Aucune fenêtre ne confirme la phase : premier temps non estimé.")
+        out["candidates"] = [{"beatsPerBar": mm, "score": round(t, 3)} for t, mm in ranked]
+        return out
+    t_zones, unstable = _tempo_zones(tempo, m * float(np.median(np.diff(times))))
+    zones = sorted(zones + t_zones, key=lambda z: z["start"])
     changes = [round(float(times[i]), 4) for i in range(1, len(pos)) if (pos[i] - pos[i - 1]) % m != 1]
     agreement = float(np.mean(agree))
     score = float(np.clip(margin / MARGIN_FULL, 0.0, 1.0))
     level = _level(score)
     if agreement < LOW_AGREEMENT:
         level = "low"
-    elif (zones or changes) and level == "high":
+    elif (zones or changes or unstable) and level == "high":
         level = "medium"  # une phase qui bascule quelque part interdit le niveau le plus haut
     downbeats = times[is_down]
     return {

@@ -33,7 +33,7 @@ def test_document_v12(tmp_path: Path) -> None:
     p = tmp_path / "v12.wav"
     synth.write_wav(str(p), y)
     doc = engine.analyze_file(str(p))
-    assert doc["engine"]["version"] == "1.2.0"
+    assert doc["engine"]["version"] == "1.2.1"
     assert doc["meter"]["status"] == "completed", doc["meter"]
     assert doc["meter"]["signature"] == "4/4"
     assert doc["structure"]["status"] == "completed", doc["structure"]

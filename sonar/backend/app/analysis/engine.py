@@ -39,7 +39,7 @@ from . import tempo as tempo_mod
 log = logging.getLogger("sonar.analysis")
 
 ENGINE_NAME = "sonar-musical"
-ENGINE_VERSION = "1.2.0"
+ENGINE_VERSION = "1.2.1"
 SCHEMA_VERSION = 1
 PRIMARY = ("tempo", "beats", "key")
 
@@ -109,8 +109,8 @@ def run_density(features: feat.Features) -> dict[str, Any]:
     return beats_mod.onset_density(features)
 
 
-def run_meter(features: feat.Features, beats: dict[str, Any]) -> dict[str, Any]:
-    return meter_mod.estimate(features, beats)
+def run_meter(features: feat.Features, beats: dict[str, Any], tempo: dict[str, Any] | None = None) -> dict[str, Any]:
+    return meter_mod.estimate(features, beats, tempo)
 
 
 def run_structure(features: feat.Features, meter: dict[str, Any]) -> dict[str, Any]:
@@ -182,7 +182,7 @@ def analyze_file(path: str, source: dict[str, Any] | None = None) -> dict[str, A
     analyses: dict[str, dict[str, Any]] = {}
     analyses["tempo"] = guarded("tempo", lambda: run_tempo(features), timings)
     analyses["beats"] = guarded("beats", lambda: run_beats(features, analyses["tempo"]), timings)
-    analyses["meter"] = guarded("meter", lambda: run_meter(features, analyses["beats"]), timings)
+    analyses["meter"] = guarded("meter", lambda: run_meter(features, analyses["beats"], analyses["tempo"]), timings)
     analyses["structure"] = guarded("structure", lambda: run_structure(features, analyses["meter"]), timings)
     analyses["key"] = guarded("key", lambda: run_key(features), timings)
     analyses["rhythmDensity"] = guarded("rhythmDensity", lambda: run_density(features), timings)

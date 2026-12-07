@@ -421,7 +421,7 @@ def step_meter_detection(ctx: Context, report: StepReporter) -> list[Any]:
     features = ctx.features
     assert features is not None
     beats = ctx.analyses.get("beats") or {"status": "failed"}
-    m = _run_analysis(ctx, "meter", lambda: music.run_meter(features, beats))
+    m = _run_analysis(ctx, "meter", lambda: music.run_meter(features, beats, ctx.analyses.get("tempo")))
     if m["status"] != "completed":
         _set_message(ctx, "meter_detection", m.get("message") or "Mesure indéterminée.")
         return [_insight(ctx, "meter_detection", "Mesure", "Indéterminée")]

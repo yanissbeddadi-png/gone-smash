@@ -188,7 +188,7 @@ Base = { status: AnalysisStatus, reason?: string, message?: string, method?: obj
 
 MusicalAnalysis = {
   id, jobId: string | null, audioAssetId, projectId,
-  engineName: 'sonar-musical', engineVersion: '1.2.0', schemaVersion: 1,
+  engineName: 'sonar-musical', engineVersion: '1.2.1', schemaVersion: 1,
   status: AnalysisStatus, createdAt, durationMs,
   tempo: Base & {
     bpm?, bpmEstimate?, bpmSource?: 'autocorrelation' | 'local-tempo' | 'beat-regression',

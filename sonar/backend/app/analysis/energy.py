@@ -29,6 +29,11 @@ LOW = 0.4
 MID = 0.5
 SLOPE_MIN = 0.15
 LOW_SHARE_DROP = 0.5
+# Contraste minimal (écart percentile 95 − 5 entre mesures) pour oser des rôles : sans cela, la normalisation
+# relative étirerait une boucle uniforme jusqu'à y « voir » intro, break et outro.
+MIN_SPREAD_DB = 3.0
+MIN_SPREAD_LOW = 0.2
+MIN_SPREAD_ONSET_REL = 0.4
 EPS = 1e-10
 
 
@@ -40,7 +45,21 @@ def method_info() -> dict[str, Any]:
         "high": HIGH,
         "low": LOW,
         "slopeMin": SLOPE_MIN,
+        "minContrast": {"levelDb": MIN_SPREAD_DB, "lowShare": MIN_SPREAD_LOW, "onsetRelative": MIN_SPREAD_ONSET_REL},
     }
+
+
+def _spread(x: np.ndarray) -> float:
+    return float(np.percentile(x, 95) - np.percentile(x, 5))
+
+
+def has_contrast(idx: dict[str, np.ndarray]) -> bool:
+    onset_rel = _spread(idx["onset"]) / max(float(np.median(idx["onset"])), EPS)
+    return (
+        _spread(idx["levelDb"]) >= MIN_SPREAD_DB
+        or _spread(idx["lowShare"]) >= MIN_SPREAD_LOW
+        or onset_rel >= MIN_SPREAD_ONSET_REL
+    )
 
 
 def _norm(x: np.ndarray) -> np.ndarray:
@@ -123,6 +142,15 @@ def estimate(features: Features, meter: dict[str, Any], phrases: dict[str, Any])
         for k, (t, v) in enumerate(zip(starts, energy, strict=True))
     ]
     sections: list[dict[str, Any]] = []
+    if not has_contrast(idx):
+        return {
+            "status": "completed",
+            "curve": curve,
+            "sections": [],
+            "reason": "LOW_CONTRAST",
+            "message": "Énergie quasi constante : aucune section distinguée.",
+            "method": method_info(),
+        }
     if phrases.get("status") == "completed":
         cuts = [0] + [b["bar"] for b in phrases.get("boundaries", [])] + [len(starts)]
         for s in label_sections(energy, idx["lowShare"], cuts):

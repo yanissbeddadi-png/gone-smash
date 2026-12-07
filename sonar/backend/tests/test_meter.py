@@ -87,7 +87,7 @@ def test_half_bar_alternative(grid: Analyzer) -> None:
     m = meter.estimate(*grid(y))
     alt = m["alternative"]
     assert alt is not None
-    assert alt["phase"] == (m["phase"] + 2) % 4 or alt["beatsPerBar"] == 3
+    assert alt["beatsPerBar"] == 4 and alt["phase"] == (m["phase"] + 2) % 4, alt
     assert 0 <= m["confidence"]["score"] <= 1
 
 
@@ -111,3 +111,34 @@ def test_silent_intro_no_early_downbeat(grid: Analyzer) -> None:
     assert m["status"] == "completed"
     assert m["downbeats"][0] >= b["times"][0]
     assert hit_rate(m["downbeats"], downbeats + 8.0) >= 0.9
+
+
+@pytest.mark.parametrize("bpm", [120, 125, 130, 135])
+def test_flat_clicks_weak_accents_any_tempo(grid: Analyzer, bpm: int) -> None:
+    m = meter.estimate(*grid(synth.flat_clicks(bpm, 60.0)))
+    assert m["status"] == "unavailable" and m["reason"] == "WEAK_ACCENTS", (m.get("signature"), m.get("confidence"))
+
+
+def test_identical_bars_four_on_the_floor_weak_accents(grid: Analyzer) -> None:
+    """Grosse caisse sur chaque temps + charley à contretemps, mesures identiques : aucun premier temps à inventer."""
+    dur = 60.0
+    y = np.zeros(int(dur * synth.SR), np.float32)
+    for t in synth.beat_times(125, dur):
+        synth.place(y, synth.kick(), t, 0.9)
+        synth.place(y, synth.hat(), t + 0.24, 0.6)
+    m = meter.estimate(*grid(y))
+    assert m["status"] == "unavailable", (m.get("signature"), m.get("confidence"))
+
+
+def test_tempo_change_caps_level_and_flags_zone(tmp_path: Path) -> None:
+    a, _, _ = synth.bar_track(120, 4, 20)
+    b, _, _ = synth.bar_track(132, 4, 20)
+    y = np.concatenate([a[: -int(0.5 * synth.SR)], b[int(0.5 * synth.SR) :]])
+    p = tmp_path / "tc.wav"
+    synth.write_wav(str(p), y)
+    f = feat.extract(str(p))
+    t = tempo_mod.estimate(f)
+    m = meter.estimate(f, beats_mod.track(f, t), t)
+    assert m["status"] == "completed", m.get("reason")
+    assert m["confidence"]["level"] != "high"
+    assert any(z["reason"] == "TEMPO_CHANGE" for z in m["uncertainZones"]), m["uncertainZones"]
