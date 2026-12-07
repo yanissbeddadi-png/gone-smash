@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     sse_heartbeat_seconds: float = 15.0
 
     # Protection basique contre les abus (par IP, en mémoire, par processus API).
-    rate_limit_per_minute: int = Field(default=30, ge=1)
+    rate_limit_per_minute: int = Field(default=300, ge=1)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

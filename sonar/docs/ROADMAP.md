@@ -49,8 +49,9 @@ Voir `BACKEND.md` et `PROGRESS.md`.
 Spec : `docs/superpowers/specs/2026-12-07-sonar-dj-set-builder-design.md`. L’outil analyse une playlist et propose un ordre de passage et des transitions, que le DJ joue lui-même (Pioneer DDJ-FLX4 + rekordbox). La mission 03 ter (corpus élargi) est **suspendue** ; son travail sur la mesure est repris ici.
 
 - **Phase 1a — analyse : livrée** (moteur 1.2.0). Mesure et premiers temps, phrases, énergie et sections, notation Camelot, évaluation des premiers temps sur le corpus. Résultat honnête : premiers temps fiables seulement au niveau « élevé ».
-- **Phase 1b — constructeur** (à planifier) : import en lot depuis le dossier de musique local (bibliothèque dédupliquée par SHA-256), ordre du set (tonalité, tempo, énergie, durée cible optionnelle), fiches de transition expliquées pour débutant, verrouiller/retirer/réordonner ; repli sur des techniques simples quand les phrases sont incertaines.
-- **Phase 1c — export rekordbox XML** (à planifier) : TEMPO, repères mémoire et hot cues, chemins Windows, avertissement avant écrasement.
+- **V1 du constructeur : livrée** (moteur 1.2.1). Page `/sets` : import en lot depuis le navigateur, ordre (Camelot, tempo, intensité ; formes montée/vagues/libre), fiches de transition (fondu long, boucle, écho, coupe) avec gestes FLX4, export XML rekordbox (grille, repères mémoire, hot cues A/B, playlist). Reste ci-dessous ce qui n’y est pas.
+- **Phase 1b — constructeur, suite** (à planifier) : import en lot depuis le dossier de musique local (bibliothèque dédupliquée par SHA-256), ordre du set (tonalité, tempo, énergie, durée cible optionnelle), fiches de transition expliquées pour débutant, verrouiller/retirer/réordonner ; repli sur des techniques simples quand les phrases sont incertaines.
+- **Phase 1c — export rekordbox, suite** : valider l’import dans rekordbox 7 sous Windows (décalage éventuel des repères MP3), avertissement avant écrasement.
 - **Phase 2 — voix et mash-up** (à planifier) : détection des voix, transitions mash-up ; disponibilité des STEMS rekordbox sur le FLX4 à confirmer.
 
 ## Lot 3 bis — Suite des moteurs

@@ -247,6 +247,43 @@ async function importAndConfigure(page, file) {
     expect(res.status === 404, `le projet existe encore (${res.status})`);
   });
 
+  await step('sets DJ : 3 morceaux → analyse, set ordonné, fiches de transition, XML rekordbox', async () => {
+    const files = [118, 120, 122].map((bpm, i) => {
+      const f = path.join(tmp, `Set_${i + 1} ${bpm}.wav`);
+      makeSongWav(f, { seconds: 40, bpm });
+      return f;
+    });
+    await page.goto(BASE + '/sets');
+    await page.getByRole('heading', { name: 'Sets DJ' }).waitFor();
+    await page.getByTestId('sets-file-input').setInputFiles(files);
+    await page.getByText('3 prêt(s) pour le set').waitFor({ timeout: 240000 });
+    const rows = page.getByTestId('sets-tracks').locator('tbody tr');
+    expect((await rows.count()) === 3, 'trois morceaux attendus');
+    expect((await rows.filter({ hasText: /12\d\.\d|11\d\.\d/ }).count()) === 3, 'BPM absents');
+    await page.getByRole('button', { name: 'Construire le set' }).click();
+    const result = page.getByTestId('sets-result');
+    await result.waitFor({ timeout: 30000 });
+    expect((await page.getByTestId('transition-card').count()) === 2, 'deux fiches de transition attendues');
+    await result.getByText(/durée estimée \d+:\d\d/).waitFor();
+    expect((await result.getByText(/\d+ ?%/).filter({ hasText: /confiance/i }).count()) === 0, 'confiance en pourcentage');
+    const names = async () => (await result.locator('ol > li p.truncate').allTextContents()).map((x) => x.trim());
+    const before = await names();
+    await result.getByRole('button', { name: `Monter ${before[1]}` }).click();
+    await page.waitForFunction((first) => document.querySelector('[data-testid="sets-result"] ol > li p.truncate')?.textContent?.trim() !== first, before[0]);
+    const after = await names();
+    expect(after[0] === before[1] && after[1] === before[0], `réordonnancement : ${after.join(', ')}`);
+    await page.getByLabel('Dossier de votre musique (sur ce PC)').fill('C:/Musique/Sets');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Télécharger l’XML rekordbox' }).click()]);
+    const xml = fs.readFileSync(await download.path(), 'utf8');
+    expect(xml.includes('<DJ_PLAYLISTS'), 'XML rekordbox invalide');
+    const locs = [...xml.matchAll(/Location="([^"]+)"/g)].map((m) => m[1]);
+    expect(locs.length === 3 && locs.every((l) => l.startsWith('file://localhost/C:/Musique/Sets/Set_')), `chemins : ${locs.join(' ')}`);
+    expect(locs[0].includes(encodeURIComponent(after[0]).replace(/%2F/g, '/')), 'ordre de la collection ≠ ordre du set');
+    expect((xml.match(/<POSITION_MARK /g) || []).length >= 6, 'repères absents');
+    const store = await page.evaluate(() => JSON.parse(localStorage.getItem('sonar.v1.sets') || '{}'));
+    if (store.state && store.state.projectId) await fetch(`${API}/projects/${store.state.projectId}`, { method: 'DELETE' });
+  });
+
   await step('mode démo toujours disponible', async () => {
     await page.goto(BASE + '/projects/demo-nuit-blanche/report');
     await page.getByText('Synthèse artistique').waitFor();

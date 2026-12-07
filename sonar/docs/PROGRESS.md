@@ -1,6 +1,20 @@
 # Avancement — SONAR
 
-Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-07 (constructeur de sets DJ, phase 1a).
+Ce document répond à « où en est-on, qu’est-ce qui a été vérifié, et comment reprendre ? ». Mis à jour le 2026-12-07 (constructeur de sets DJ, V1).
+
+## Constructeur de sets DJ — V1 fonctionnelle : livrée
+
+Page `/sets` (mode backend). Backend `app/sets/` (sans état) : `builder.py` (faits par morceau, relations Camelot, tempo avec double/moitié, intensité relative au lot, ordre par recherche en faisceau, fiches de transition), `rekordbox.py` (XML de bibliothèque) ; routes `POST /api/v1/sets/{tracks,build,rekordbox}`.
+
+| Élément | Statut | Notes |
+| --- | --- | --- |
+| Import en lot, analyse, suivi de l’état par morceau | ✅ | dans le navigateur ; dédoublonnage par nom + taille seulement |
+| Ordre du set (tonalité, tempo, intensité ; montée/vagues/libre ; ouverture/clôture ; réordonner) | ✅ | heuristique, aucun score en % |
+| Fiches de transition (fondu long, boucle, écho, coupe) + gestes FLX4 | ✅ | « à vérifier » sauf premier temps « élevé » et grille stable |
+| Export XML rekordbox (grille, repères mémoire, hot cues A/B, boucle, playlist) | ✅ | chemins Windows `file://localhost/C:/…` |
+| Import du XML dans un vrai rekordbox 7 | ⏳ | non testé (pas de Windows ici) |
+| Moteur 1.2.1 (correctifs de la revue de la phase 1a) | ✅ | `MUSICAL_BENCHMARK.md` |
+| Limite d’écriture locale relevée à 300 POST/DELETE par minute | ✅ | imports en lot ; le frontend réessaie sur 429 |
 
 ## Constructeur de sets DJ — phase 1a (analyse, moteur 1.2.0) : terminée
 
@@ -106,7 +120,17 @@ Parcours réel vérifié de bout en bout (Docker Compose + navigateur) :
 | Mode démo et projets de démo | ✅ | inchangés, 12/12 e2e |
 | Docker Compose (6 services, volumes persistants, healthchecks) | ✅ | ports liés à 127.0.0.1 |
 
-## Vérifications (dernière exécution : 2026-12-07, fin de la phase 1a DJ)
+## Vérifications (dernière exécution : 2026-12-07, V1 des sets DJ)
+
+| Vérification | Résultat |
+| --- | --- |
+| `pytest` backend | ✅ 163/163 |
+| `ruff check`, `mypy app` | ✅ |
+| `npm run check` | ✅ (43 tests unitaires) |
+| `npm run test:e2e` (démo) | ✅ 12/12 |
+| `npm run test:e2e:api` | ✅ 11/11, dont le parcours sets (3 morceaux → analyse, ordre, fiches, XML) |
+
+### Fin de la phase 1a DJ
 
 | Vérification | Résultat |
 | --- | --- |

@@ -81,7 +81,7 @@ Un moteur lourd (séparation de sources sur GPU, par exemple) devra probablement
 | `MAX_UPLOAD_MB` | 200 | taille maximale d’un fichier |
 | `MIN_DURATION_SECONDS` / `MAX_DURATION_SECONDS` | 5 / 1200 | bornes de durée |
 | `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | origines autorisées (liste séparée par des virgules) |
-| `RATE_LIMIT_PER_MINUTE` | 30 | POST/DELETE par IP et par minute |
+| `RATE_LIMIT_PER_MINUTE` | 300 | POST/DELETE par IP et par minute |
 | `JOB_AUTO_RETRIES` | 2 | reprises automatiques sur erreur transitoire |
 | `JOB_STALE_AFTER_SECONDS` | 900 | délai avant de considérer un worker comme mort |
 | `FFMPEG_TIMEOUT_SECONDS` | 600 | délai maximal d’une commande ffmpeg |

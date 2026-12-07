@@ -45,7 +45,8 @@ Backend (FastAPI, Celery, PostgreSQL, Redis, MinIO, ffmpeg) : `cd infra && cp .e
 6. **/projects/[id]/studio** : forme d’onde multipiste (Original, Voix, Batterie, Basse, Autres), transport, zoom, sélection de zone, boucle, mute/solo, panneau contextuel. En mode backend : rangée « Temps » (grille réelle) et navigation temps par temps.
 7. **/projects/[id]/analysis** : les 8 rubriques d’analyse, chacune avec synthèse, explication accessible, interprétation avancée, mesures, observations horodatées et confiance.
 8. **/assistant** : conversations par projet, suggestions, réponses structurées avec références temporelles et extraits écoutables.
-9. **/settings** : mode d’import (démo ou backend), URL de l’API et test de connexion, stockage local, restauration des démos.
+9. **/sets** (mode backend) : constructeur de sets DJ. Import d’un lot de fichiers, analyse, ordre proposé (montée, vagues ou libre ; ouverture et clôture au choix ; réordonnable), fiche de transition par enchaînement avec les gestes sur DDJ-FLX4, export XML pour rekordbox.
+10. **/settings** : mode d’import (démo ou backend), URL de l’API et test de connexion, stockage local, restauration des démos.
 
 Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 
@@ -61,6 +62,7 @@ Raccourcis : `Espace` lecture/pause, `←/→` ±5 s, `?` aide.
 | Progression du traitement (mode backend) | **réelle** (événements du worker, SSE, reprise après coupure) |
 | Tempo (avec ambiguïtés), grille rythmique et tonalité d’un fichier (mode backend) | **estimés** par le moteur `sonar-musical` (badge « Mesuré (serveur) », confiance en mots, « Indéterminé » si non concluant) ; mesurés sur un corpus réel de 59 extraits (`docs/MUSICAL_BENCHMARK.md`) |
 | Mesure et premiers temps, phrases, énergie et sections, code Camelot (mode backend, moteur 1.2.0) | **estimés**, exposés par l’API seulement (`/analyses/{id}/structure`) ; premiers temps fiables seulement au niveau « élevé », phrases et sections non évaluées sur morceaux réels |
+| Ordre du set et fiches de transition (`/sets`) | **heuristiques** calculées à partir des estimations ci-dessus ; transitions marquées « à vérifier » quand le premier temps n’est pas fiable ; export XML rekordbox pas encore validé dans un vrai rekordbox |
 | Stems d’un fichier importé | **indisponibles** (aucun moteur de séparation, y compris côté backend) |
 | Genre, accords, voix, paroles, interprétations ; signature et sections dans l’interface ; BPM et tonalité des projets de démo et des imports en mode démo | **démo** |
 | Réponses de l’assistant | **démo** (aucun LLM connecté) |

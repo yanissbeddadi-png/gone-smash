@@ -254,6 +254,18 @@ Types d’événements :
 
 Leur forme suit le `JobEvent` du frontend (`src/types/project.ts`). La correspondance est faite dans `src/services/api/mappers.ts` : `measurements` → `local_measurements` avec `origin: 'backend'`, `job_retried` → `job_requeued`.
 
+## Sets DJ (`/api/v1/sets`)
+
+Sans état côté serveur : le navigateur garde la liste des fichiers du set et envoie leurs identifiants (1 à 150). Chaque morceau est lu depuis sa **dernière** analyse musicale. Les scores d’ordre sont heuristiques et ne sont jamais présentés comme des probabilités.
+
+| Route | Corps | Réponse |
+| --- | --- | --- |
+| `POST /sets/tracks` | `{ audioIds }` | `{ items }` : par identifiant, `analysisStatus` (`completed`, `partial`, `pending`, `none`, `missing`…) et, si analysé, les faits utiles (bpm, `gridOk`, camelot, `keyName`, `meterLevel`, `downbeats`, sections, phrases) |
+| `POST /sets/build` | `{ audioIds, shape: rise\|wave\|free, openerId?, closerId?, order? }` | `{ tracks, transitions, excluded, durationSeconds, needsCheckCount, options }` ; `order` impose l’ordre (seules les transitions sont calculées) |
+| `POST /sets/rekordbox` | corps de `build` + `{ musicFolder, name }` | fichier `application/xml` (bibliothèque rekordbox : `COLLECTION` avec `TEMPO` et `POSITION_MARK`, une playlist ordonnée) |
+
+Une fiche de transition (`transitions[]`) contient : `technique` (`blend`, `loop`, `echo`, `cut`), `lengthBars`, `outCue` / `inCue` (`bar`, `beat`, `time`, `label`), `pitch` (facteur, pourcentage, BPM cible), `keyRelation`, raisons, avertissements, `needsCheck` + `checkReasons` (vrai sauf premier temps de niveau « élevé » et grille stable) et `steps` (gestes sur DDJ-FLX4). Erreur : `409 NO_ANALYZED_TRACKS` si aucun morceau de la sélection n’est analysé.
+
 ## Écarts avec la proposition du lot 1
 
 | Proposition (lot 1) | Implémenté (mission 02) | Raison |

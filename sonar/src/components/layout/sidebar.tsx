@@ -1,6 +1,6 @@
 'use client';
 
-import { FlaskConical, FolderKanban, LayoutDashboard, MessageSquareText, Plus, Server, Settings, Star } from 'lucide-react';
+import { Disc3, FlaskConical, FolderKanban, LayoutDashboard, MessageSquareText, Plus, Server, Settings, Star } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Artwork } from '@/components/projects/artwork';
@@ -13,6 +13,7 @@ import { SonarLogo } from './logo';
 
 export const mainNav = [
   { href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+  { href: '/sets', label: 'Sets DJ', icon: Disc3 },
   { href: '/projects', label: 'Projets', icon: FolderKanban },
   { href: '/assistant', label: 'Assistant', icon: MessageSquareText },
   { href: '/settings', label: 'Paramètres', icon: Settings },

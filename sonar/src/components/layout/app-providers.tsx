@@ -10,6 +10,7 @@ import { useAssistantStore } from '@/store/assistant-store';
 import { useConnectionStore } from '@/store/connection-store';
 import { useDraftStore } from '@/store/draft-store';
 import { useProjectsStore } from '@/store/projects-store';
+import { useSetsStore } from '@/store/sets-store';
 import { ShortcutsDialog } from './shortcuts-dialog';
 
 /** Hydrate les stores persistés côté client, injecte les démos, reprend les jobs, synchronise le backend. */
@@ -24,6 +25,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       useAssistantStore.persist.rehydrate(),
       useDraftStore.persist.rehydrate(),
       useConnectionStore.persist.rehydrate(),
+      useSetsStore.persist.rehydrate(),
     ]).finally(() => {
       if (cancelled) return;
       const s = useProjectsStore.getState();
